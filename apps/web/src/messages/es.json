@@ -194,7 +194,12 @@
     "Logout": {
         "errorTitle": "No pudimos cerrar la sesión",
         "submit": "Cerrar sesión",
-        "submitting": "Cerrando sesión..."
+        "submitting": "Cerrando sesión...",
+        "success": "Sesión cerrada",
+        "unconfirmed": {
+            "message": "Vuelve a pulsar «Cerrar sesión» para reintentar.",
+            "title": "No pudimos confirmar el cierre de sesión"
+        }
     },
     "Metadata": {
         "description": "Descubre juegos, reúne a tus amigos y comparte nuevas partidas desde un solo lugar.",

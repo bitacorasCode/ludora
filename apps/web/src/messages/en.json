@@ -194,7 +194,12 @@
     "Logout": {
         "errorTitle": "Couldn't sign out",
         "submit": "Sign out",
-        "submitting": "Signing out..."
+        "submitting": "Signing out...",
+        "success": "Signed out",
+        "unconfirmed": {
+            "message": "Select “Sign out” to try again.",
+            "title": "We couldn't confirm you were signed out"
+        }
     },
     "Metadata": {
         "description": "Discover games, meet up with friends, and share new games in one place.",
