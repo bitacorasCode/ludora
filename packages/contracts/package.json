@@ -15,6 +15,10 @@
         "./profile": {
             "types": "./profile.d.ts",
             "import": "./profile.js"
+        },
+        "./rooms": {
+            "types": "./rooms.d.ts",
+            "import": "./rooms.js"
         }
     },
     "files": [
@@ -23,6 +27,8 @@
         "http.js",
         "http.d.ts",
         "profile.js",
-        "profile.d.ts"
+        "profile.d.ts",
+        "rooms.js",
+        "rooms.d.ts"
     ]
 }

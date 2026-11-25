@@ -157,7 +157,7 @@
         "label": "Language"
     },
     "Login": {
-        "continueToSection": "Sign in with your email to continue to “{section}”.",
+        "continueToSection": "Sign in to continue to “{section}”.",
         "description": "Sign in to your Ludora account.",
         "errors": {
             "AUTH_EMAIL_NOT_VERIFIED": "Verify your email address to sign in.",
@@ -381,6 +381,44 @@
         },
         "verificationCodeNotice": "To activate your account, enter the {length}-digit code we'll send by email."
     },
+    "Rooms": {
+        "backToGames": "Back to games",
+        "create": {
+            "action": "Create private room",
+            "error": "We couldn't create the room",
+            "pending": "Creating room…",
+            "signIn": "Sign in to create a room"
+        },
+        "errors": {
+            "ROOM_FULL": "All seats in this room are taken.",
+            "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link."
+        },
+        "invite": {
+            "accountDescription": "Join the private room with your Ludora account.",
+            "continueAsGuest": "Continue as guest",
+            "copied": "Invitation link copied",
+            "copy": "Copy invitation link",
+            "description": "Sign in to play with your Ludora account, or choose a name to join as a guest.",
+            "error": "We couldn't join the room",
+            "guestName": {
+                "label": "Your name in the room",
+                "required": "Enter a name to join the room."
+            },
+            "join": "Join room",
+            "joining": "Joining room…",
+            "manualCopy": "Copy this link manually",
+            "signIn": "Sign in",
+            "title": "Room invitation"
+        },
+        "loading": "Loading room…",
+        "members": {
+            "count": "{occupied} of {capacity} seats filled",
+            "guest": "Guest",
+            "host": "Host",
+            "title": "Players"
+        },
+        "title": "Private room"
+    },
     "RouteError": {
         "description": "Please try again. If the problem continues, you can return to the home page.",
         "title": "We couldn't load this section"
@@ -389,7 +427,7 @@
         "errors": {
             "AUTH_OAUTH_ACCOUNT_LINK_REQUIRED": "An account already uses this email. Sign in using the method you used to create it.",
             "AUTH_OAUTH_AUTHENTICATION_FAILED": "We couldn't verify your account. Please try again.",
-            "AUTH_OAUTH_CANCELLED": "You cancelled sign-in. You can try again whenever you are ready.",
+            "AUTH_OAUTH_CANCELLED": "You cancelled Google sign-in. Try again or sign in with your email and password.",
             "AUTH_OAUTH_EMAIL_MISMATCH": "Use the email address associated with your account to complete registration.",
             "AUTH_OAUTH_EMAIL_REQUIRED": "Enter an email address to complete registration.",
             "AUTH_OAUTH_FLOW_INVALID": "Your sign-in attempt has expired or is no longer valid. Please start again.",

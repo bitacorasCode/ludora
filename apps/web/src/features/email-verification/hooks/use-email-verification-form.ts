@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { type AccountSection, APP_ROUTES } from '@/config/routes';
+import { APP_ROUTES } from '@/config/routes';
 import { useActionErrorToast, useCountdown } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import {
@@ -15,6 +15,7 @@ import {
     OPERATION_STATUS,
 } from '@/lib/actions';
 import { HTTP_STATUS } from '@/lib/api/constants';
+import type { AuthReturnTo } from '@/lib/auth/return-to';
 import { FORM_ERROR_TYPES, FORM_VALIDATION_OPTIONS } from '@/lib/forms';
 import {
     createEmailVerificationSchema,
@@ -30,7 +31,7 @@ type EmailVerificationFormOptions = {
     verificationId: string;
     initialWaitSeconds: number;
     deliveryUnconfirmed: boolean;
-    returnTo?: AccountSection['href'];
+    returnTo?: AuthReturnTo;
 };
 
 export default function useEmailVerificationForm({

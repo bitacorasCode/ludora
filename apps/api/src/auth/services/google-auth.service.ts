@@ -103,10 +103,27 @@ export class GoogleAuthService {
             AuthProvider.GOOGLE,
         );
 
-        const configuration = await this.getClientConfiguration();
-
         const callbackUrl = new URL(this.settings.redirectUri);
         callbackUrl.search = responseParameters;
+        const { searchParams } = callbackUrl;
+        const [providerError, duplicateProviderError] = searchParams.getAll('error');
+        const [state, duplicateState] = searchParams.getAll('state');
+
+        // Google may omit the issuer when the user declines authorization.
+        if (
+            providerError === GOOGLE_OAUTH.accessDeniedError
+            && duplicateProviderError === undefined
+            && state === flow.state
+            && duplicateState === undefined
+            && !searchParams.has('iss')
+            && !searchParams.has('code')
+        ) {
+            const { message, errorCode } = AUTH_ERRORS.oauthCancelled;
+
+            throw new BadRequestException(message, { errorCode });
+        }
+
+        const configuration = await this.getClientConfiguration();
 
         let claims: unknown;
 

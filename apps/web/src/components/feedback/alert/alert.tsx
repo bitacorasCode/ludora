@@ -5,6 +5,11 @@ import { Alert as BaseAlert, AlertDescription, AlertTitle } from '@/components/u
 type AlertVariant = NonNullable<ComponentProps<typeof BaseAlert>['variant']>;
 
 const statusConfig = {
+  info: {
+    variant: 'default',
+    role: 'status',
+    className: 'border-border bg-muted',
+  },
   success: {
     variant: 'default',
     role: 'status',

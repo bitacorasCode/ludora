@@ -3,12 +3,12 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { z } from 'zod';
 
-import { type AccountSection, APP_ROUTES, findAccountSection } from '@/config/routes';
+import { APP_ROUTES } from '@/config/routes';
 import { EmailVerificationPageContent } from '@/features/email-verification';
 import { EMAIL_VERIFICATION_DELIVERY } from '@/features/email-verification/config';
 import { getVerificationWaitSeconds } from '@/features/email-verification/server/get-verification-wait-seconds';
 import { redirect } from '@/i18n/navigation';
-import { ACCOUNT_RETURN_TO_PARAM } from '@/lib/session/constants';
+import { AUTH_RETURN_TO_PARAM, type AuthReturnTo, getAuthLocation, getAuthReturnTo } from '@/lib/auth/return-to';
 
 import { AuthFormSkeleton } from '../../_components/auth/auth-form-skeleton';
 import { GuestOnly } from '../../_components/auth/guest-only';
@@ -38,13 +38,13 @@ async function VerificationContent({
 }: {
   query: Awaited<PageProps<'/[locale]/verify-email'>['searchParams']>;
   locale: string;
-  returnTo?: AccountSection['href'];
+  returnTo?: AuthReturnTo;
 }) {
   const { verificationId, delivery, resendAvailableAt } = query;
   const validation = z.uuid().safeParse(verificationId);
 
   if (!validation.success) {
-    return redirect({ href: APP_ROUTES.register, locale });
+    return redirect({ href: getAuthLocation(APP_ROUTES.register, returnTo), locale });
   }
 
   const initialWaitSeconds =
@@ -66,7 +66,7 @@ async function VerificationFlow({
   locale,
 }: Pick<PageProps<'/[locale]/verify-email'>, 'searchParams'> & { locale: string }) {
   const query = await searchParams;
-  const returnTo = findAccountSection(query[ACCOUNT_RETURN_TO_PARAM])?.href;
+  const returnTo = getAuthReturnTo(query[AUTH_RETURN_TO_PARAM]);
 
   return (
     <GuestOnly

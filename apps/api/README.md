@@ -162,10 +162,23 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `GET`  | `/auth/me`                  | Returns the authenticated user, nullable `avatarPresetId`, and boolean `hasPassword`; never returns a password hash.      |
 | `GET`  | `/profile`                  | Returns the authenticated user's avatar preset and biography.                                                           |
 | `PUT`  | `/profile`                  | Saves `avatarPresetId` and `bio` for the authenticated user. Requires `expectedUserId` to match the JWT user ID.            |
+| `POST` | `/rooms`                    | Creates a private room for the authenticated host and returns `id`, `capacity`, and `inviteCode` (`201`).                 |
+| `GET`  | `/rooms/:roomId`            | Returns the roster and capacity to an authenticated member (`200`). Only the host receives the invitation code.        |
+| `POST` | `/rooms/join`               | Lets an authenticated user join with an `inviteCode` and returns the room ID (`200`).                                  |
+| `POST` | `/rooms/join/guest`         | Internal. Accepts `inviteCode`, `guestName`, and `guestCredential` and returns the room ID (`200`).                       |
+| `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster and capacity to a guest with the corresponding `guestCredential` (`200`).               |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
-must not be sent in registration or password-reset bodies. Shared validation and
-profile contracts live in `packages/contracts`.
+must not be sent in registration or password-reset bodies. Shared validation,
+profile, and room contracts live in `packages/contracts`.
+
+Room creation uses the database capacity default and reserves the host's
+membership in the same nested Prisma write. Joining locks the room while
+checking existing membership and capacity. Existing members can rejoin a full
+room. The API stores a room-specific hash of each guest credential.
+
+Deferred room coverage includes creation authorization, private reads, duplicate
+joins, guest access, and concurrent requests for the final seat.
 
 ### Authentication and sessions
 

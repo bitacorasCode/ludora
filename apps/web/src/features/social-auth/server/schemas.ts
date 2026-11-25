@@ -5,6 +5,7 @@ import { parseHttpUrl } from '@ludora/security/server';
 import { z } from 'zod';
 
 import { routing } from '@/i18n/routing';
+import { getAuthReturnTo } from '@/lib/auth/return-to';
 import {
     authResponseSchema,
     emailVerificationResponseSchema,
@@ -28,10 +29,13 @@ export const googleAuthorizationResponseSchema = z.object({
     expiresAt: z.iso.datetime(),
 });
 
+const authReturnToSchema = z.unknown().transform(getAuthReturnTo);
+
 export const oauthFlowCookieSchema = z.object({
     flowToken: z.string().min(1),
     state: z.string().min(1),
     locale: z.enum(routing.locales),
+    returnTo: authReturnToSchema.optional(),
 });
 
 export const oauthCallbackCookieSchema = z.object({
@@ -43,6 +47,7 @@ export const oauthCallbackCookieSchema = z.object({
 export const oauthRegistrationCookieSchema = z.object({
     registrationToken: z.string().min(1),
     locale: z.enum(routing.locales),
+    returnTo: authReturnToSchema.optional(),
 });
 
 export const oauthRegistrationContextSchema = z.object({

@@ -17,6 +17,7 @@ import {
     isUnconfirmedApiOutcome,
     OPERATION_STATUS,
 } from '@/lib/actions';
+import { AUTH_RETURN_TO_PARAM, type AuthReturnTo } from '@/lib/auth/return-to';
 import { FORM_ERROR_TYPES, FORM_VALIDATION_OPTIONS } from '@/lib/forms';
 import {
     createRegisterSchema,
@@ -26,7 +27,7 @@ import {
 import { type RegisterResult, registerUser } from '../actions';
 import { REGISTER_FIELD_ERRORS, userDefaultValues } from '../config';
 
-export default function useRegisterForm() {
+export default function useRegisterForm(returnTo?: AuthReturnTo) {
     const locale = useLocale();
     const router = useRouter();
     const validation = useTranslations('Register.validation');
@@ -123,6 +124,7 @@ export default function useRegisterForm() {
                 query: {
                     verificationId,
                     resendAvailableAt,
+                    ...(returnTo && { [AUTH_RETURN_TO_PARAM]: returnTo }),
                     ...(!emailSent && !emailQueued && {
                         [EMAIL_VERIFICATION_QUERY_PARAMS.delivery]: EMAIL_VERIFICATION_DELIVERY.unconfirmed,
                     }),

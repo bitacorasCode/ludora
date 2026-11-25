@@ -157,7 +157,7 @@
         "label": "Idioma"
     },
     "Login": {
-        "continueToSection": "Inicia sesión con tu correo para continuar a «{section}».",
+        "continueToSection": "Inicia sesión para continuar a «{section}».",
         "description": "Accede a tu cuenta de Ludora.",
         "errors": {
             "AUTH_EMAIL_NOT_VERIFIED": "Confirma tu correo electrónico para iniciar sesión.",
@@ -381,6 +381,44 @@
         },
         "verificationCodeNotice": "Para activar tu cuenta, introduce el código de {length} dígitos que te enviaremos por correo."
     },
+    "Rooms": {
+        "backToGames": "Volver a Juegos",
+        "create": {
+            "action": "Crear sala privada",
+            "error": "No pudimos crear la sala",
+            "pending": "Creando sala…",
+            "signIn": "Inicia sesión para crear una sala"
+        },
+        "errors": {
+            "ROOM_FULL": "Todas las plazas de esta sala están ocupadas.",
+            "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión."
+        },
+        "invite": {
+            "accountDescription": "Únete a la sala privada con tu cuenta de Ludora.",
+            "continueAsGuest": "Continuar como invitado",
+            "copied": "Enlace de invitación copiado",
+            "copy": "Copiar enlace de invitación",
+            "description": "Inicia sesión para jugar con tu cuenta de Ludora o elige un nombre para entrar como invitado.",
+            "error": "No pudimos unirte a la sala",
+            "guestName": {
+                "label": "Tu nombre en la sala",
+                "required": "Introduce un nombre para entrar a la sala."
+            },
+            "join": "Entrar a la sala",
+            "joining": "Entrando a la sala…",
+            "manualCopy": "Copia este enlace manualmente",
+            "signIn": "Iniciar sesión",
+            "title": "Invitación a una sala"
+        },
+        "loading": "Cargando sala…",
+        "members": {
+            "count": "{occupied} de {capacity} plazas ocupadas",
+            "guest": "Invitado",
+            "host": "Anfitrión",
+            "title": "Jugadores"
+        },
+        "title": "Sala privada"
+    },
     "RouteError": {
         "description": "Inténtalo de nuevo. Si el problema continúa, puedes volver al inicio.",
         "title": "No pudimos cargar esta sección"
@@ -389,7 +427,7 @@
         "errors": {
             "AUTH_OAUTH_ACCOUNT_LINK_REQUIRED": "Ya existe una cuenta con este correo. Accede con el método que utilizaste al crearla.",
             "AUTH_OAUTH_AUTHENTICATION_FAILED": "No pudimos verificar tu cuenta. Inténtalo de nuevo.",
-            "AUTH_OAUTH_CANCELLED": "Cancelaste el inicio de sesión. Puedes volver a intentarlo cuando quieras.",
+            "AUTH_OAUTH_CANCELLED": "Cancelaste el acceso con Google. Puedes volver a intentarlo o iniciar sesión con correo y contraseña.",
             "AUTH_OAUTH_EMAIL_MISMATCH": "Usa el correo asociado a tu cuenta para completar el registro.",
             "AUTH_OAUTH_EMAIL_REQUIRED": "Introduce un correo electrónico para completar el registro.",
             "AUTH_OAUTH_FLOW_INVALID": "Tu intento de acceso ha caducado o ya no es válido. Vuelve a empezar.",

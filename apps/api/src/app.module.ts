@@ -10,6 +10,7 @@ import { RATE_LIMIT_CONFIG } from './config/rate-limit.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { ProfileModule } from './profile/profile.module.js';
+import { RoomsModule } from './rooms/rooms.module.js';
 
 @Module({
     imports: [
@@ -26,7 +27,9 @@ import { ProfileModule } from './profile/profile.module.js';
             }),
         }),
         AuthModule,
-        ProfileModule],
+        ProfileModule,
+        RoomsModule,
+    ],
     controllers: [AppController],
     providers: [AppService],
 })

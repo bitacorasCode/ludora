@@ -1,6 +1,8 @@
 export const APP_ROUTES = {
     home: '/',
     games: '/games',
+    rooms: '/rooms',
+    roomInvite: '/rooms/invite',
     ranking: '/ranking',
     login: '/login',
     register: '/register',
@@ -26,6 +28,12 @@ export const ACCOUNT_SECTIONS = [
 
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number];
 
+export const AUTH_RETURN_TO_PARAM = 'returnTo';
+
 export function findAccountSection(href: unknown) {
     return ACCOUNT_SECTIONS.find((section) => section.href === href);
+}
+
+export function getRoomInvitationPath(inviteCode: string) {
+    return `${APP_ROUTES.roomInvite}/${inviteCode}` as const;
 }

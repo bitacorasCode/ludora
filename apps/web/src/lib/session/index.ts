@@ -6,4 +6,5 @@ export {
     getRefreshToken,
     getSessionRevision,
     getSessionToken,
+    hasSessionCookie,
 } from './session';

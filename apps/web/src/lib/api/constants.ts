@@ -54,6 +54,7 @@ export const HTTP_STATUS = {
     seeOther: 303,
     badRequest: 400,
     unauthorized: 401,
+    notFound: 404,
     tooManyRequests: 429,
     internalServerError: 500,
     badGateway: 502,

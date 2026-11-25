@@ -411,6 +411,14 @@ are covered by Playwright rather than jsdom alone.
 Browser navigation coverage includes the shared English 404 for unknown
 localized routes and missing root-level files.
 
+An invitation link lets users join with their account or choose a guest name.
+Sign-in and registration preserve the invitation as a validated return
+destination. Guest access uses an HTTP-only browser session cookie, which
+allows a guest to reload a room with the same membership.
+
+Deferred room coverage includes creation, copying invitations, joining through
+sign-in or as a guest, and reloading as a member.
+
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.
 Start Docker Desktop, then run from the monorepo root:

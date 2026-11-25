@@ -13,6 +13,7 @@ import { type Locale, LOCALE_COOKIE_NAME, routing } from '@/i18n/routing';
 import { type ActionError, OPERATION_STATUS } from '@/lib/actions';
 import { HTTP_STATUS, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
+import { AUTH_RETURN_TO_PARAM, type AuthReturnTo } from '@/lib/auth/return-to';
 import { createSession, deleteSession } from '@/lib/session';
 
 import { SOCIAL_AUTH_QUERY_PARAMS } from '../config';
@@ -41,8 +42,8 @@ function redirectResponse(location: string) {
     });
 }
 
-function errorLocation(error: ActionError, locale: Locale) {
-    return getPathname({ locale, href: getSocialAuthErrorLocation(error) });
+function errorLocation(error: ActionError, locale: Locale, returnTo?: AuthReturnTo) {
+    return getPathname({ locale, href: getSocialAuthErrorLocation(error, returnTo) });
 }
 
 export async function handleGoogleCallback(request: NextRequest): Promise<Response> {
@@ -63,7 +64,7 @@ export async function handleGoogleCallback(request: NextRequest): Promise<Respon
     });
 
     if (!saved) {
-        return redirectResponse(errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale));
+        return redirectResponse(errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale, flow.returnTo));
     }
 
     return redirectResponse(getPathname({
@@ -93,7 +94,7 @@ export async function completeGoogleCallback(callbackId: string, fallbackLocale:
     const parsed = parseApiResponse(result, socialAuthCallbackResponseSchema);
 
     if (parsed.status === OPERATION_STATUS.error) {
-        return errorLocation(parsed.error, locale);
+        return errorLocation(parsed.error, locale, flow.returnTo);
     }
 
     const response = parsed.data;
@@ -102,7 +103,7 @@ export async function completeGoogleCallback(callbackId: string, fallbackLocale:
         await createSession(response);
         await deleteOAuthRegistrationCookie();
 
-        return getPathname({ locale, href: APP_ROUTES.home });
+        return getPathname({ locale, href: flow.returnTo ?? APP_ROUTES.home });
     }
 
     await deleteSession();
@@ -117,12 +118,14 @@ export async function completeGoogleCallback(callbackId: string, fallbackLocale:
                 query: {
                     [EMAIL_VERIFICATION_QUERY_PARAMS.verificationId]: response.verification.id,
                     [EMAIL_VERIFICATION_QUERY_PARAMS.resendAvailableAt]: response.verification.resendAvailableAt,
+                    ...(flow.returnTo && { [AUTH_RETURN_TO_PARAM]: flow.returnTo }),
                 },
             },
         });
     }
 
-    await createOAuthRegistrationCookie({ ...response.registration, locale });
+    const { registrationToken, expiresAt } = response.registration;
+    await createOAuthRegistrationCookie({ registrationToken, expiresAt, locale, returnTo: flow.returnTo });
 
     return getPathname({ locale, href: APP_ROUTES.completeRegistration });
 }

@@ -15,6 +15,7 @@ import {
 import { useActionErrorToast, useRequestScope } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import { type ActionError, isUnconfirmedApiOutcome, OPERATION_STATUS } from '@/lib/actions';
+import { AUTH_RETURN_TO_PARAM } from '@/lib/auth/return-to';
 import { FORM_ERROR_TYPES, FORM_VALIDATION_OPTIONS } from '@/lib/forms';
 import { withSessionLock } from '@/lib/session/session-lock';
 
@@ -139,18 +140,19 @@ export function useSocialRegistrationForm(requiresEmail: boolean) {
             form.reset();
 
             if (result.data.nextStep === AUTH_NEXT_STEP.authenticated) {
-                router.replace(APP_ROUTES.home);
+                router.replace(result.data.returnTo ?? APP_ROUTES.home);
                 router.refresh();
                 return;
             }
 
-            const { verificationId, emailQueued, emailSent, resendAvailableAt } = result.data;
+            const { verificationId, emailQueued, emailSent, resendAvailableAt, returnTo } = result.data;
 
             router.replace({
                 pathname: APP_ROUTES.verifyEmail,
                 query: {
                     verificationId,
                     resendAvailableAt,
+                    ...(returnTo && { [AUTH_RETURN_TO_PARAM]: returnTo }),
                     ...(!emailSent && !emailQueued && {
                         [EMAIL_VERIFICATION_QUERY_PARAMS.delivery]: EMAIL_VERIFICATION_DELIVERY.unconfirmed,
                     }),

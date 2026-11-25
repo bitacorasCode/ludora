@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, Suspense } from 'react';
 
 import { SideMenuClose } from '@/components/overlays/side-menu';
 import { buttonVariants } from '@/components/ui/button';
@@ -13,9 +13,26 @@ type HeaderNavLinkProps = {
   isSideMenu?: boolean;
 };
 
-export function HeaderNavLink({ href, children, isSideMenu }: HeaderNavLinkProps) {
+export function HeaderNavLink(props: HeaderNavLinkProps) {
+  return (
+    <Suspense fallback={<HeaderNavLinkContent {...props} />}>
+      <HeaderNavLinkWithActiveState {...props} />
+    </Suspense>
+  );
+}
+
+function HeaderNavLinkWithActiveState(props: HeaderNavLinkProps) {
   const pathname = usePathname();
-  const isActive = pathname === href;
+
+  return <HeaderNavLinkContent {...props} isActive={pathname === props.href} />;
+}
+
+function HeaderNavLinkContent({
+  href,
+  children,
+  isSideMenu,
+  isActive = false,
+}: HeaderNavLinkProps & { isActive?: boolean }) {
   const link = (
     <Link
       href={href}

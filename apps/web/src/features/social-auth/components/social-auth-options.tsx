@@ -1,14 +1,17 @@
 'use client';
 
+import { AUTH_ERROR_CODES } from '@ludora/contracts/auth';
 import { Google_Sans } from 'next/font/google';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 
+import { Alert } from '@/components/feedback';
 import { Button, FieldSeparator, Spinner } from '@/components/ui';
 import { useActionErrorToast } from '@/hooks';
 import { type ActionError, OPERATION_STATUS } from '@/lib/actions';
+import type { AuthReturnTo } from '@/lib/auth/return-to';
 import { cn } from '@/lib/utils';
 
 import { startGoogleAuth } from '../actions';
@@ -23,6 +26,7 @@ const googleSans = Google_Sans({
 type SocialAuthOptionsProps = {
   disabled?: boolean;
   callbackError?: ActionError;
+  returnTo?: AuthReturnTo;
 };
 
 function GoogleSubmitButton({ disabled }: SocialAuthOptionsProps) {
@@ -66,10 +70,12 @@ function GoogleSubmitButton({ disabled }: SocialAuthOptionsProps) {
 export function SocialAuthOptions({
   disabled = false,
   callbackError,
+  returnTo,
 }: SocialAuthOptionsProps) {
   const locale = useLocale();
   const t = useTranslations('SocialAuth');
   const errors = useTranslations('SocialAuth.errors');
+  const wasCancelled = callbackError?.errorCode === AUTH_ERROR_CODES.oauthCancelled;
 
   const { showError, dismissError } = useActionErrorToast({
     title: t('feedback.errorTitle'),
@@ -77,13 +83,13 @@ export function SocialAuthOptions({
   });
 
   useEffect(() => {
-    if (callbackError) showError(callbackError);
-  }, [callbackError, showError]);
+    if (callbackError && !wasCancelled) showError(callbackError);
+  }, [callbackError, showError, wasCancelled]);
 
   async function handleGoogleAction(): Promise<void> {
     dismissError();
 
-    const result = await startGoogleAuth(locale);
+    const result = await startGoogleAuth(locale, returnTo);
 
     if (result.status === OPERATION_STATUS.error) {
       showError(result.error);
@@ -93,6 +99,9 @@ export function SocialAuthOptions({
   return (
     <div className='mb-6 space-y-6'>
       <form action={handleGoogleAction} aria-label={t('google.continue')}>
+        {wasCancelled && (
+          <Alert status='info' message={errors(AUTH_ERROR_CODES.oauthCancelled)} />
+        )}
         <GoogleSubmitButton disabled={disabled} />
       </form>
 

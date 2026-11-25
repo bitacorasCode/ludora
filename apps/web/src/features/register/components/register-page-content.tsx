@@ -7,19 +7,20 @@ import { Button, FieldLegend, FieldSet } from '@/components/ui';
 import { APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
 import { Link } from '@/i18n/navigation';
+import { type AuthReturnTo, getAuthLocation } from '@/lib/auth/return-to';
 
 import { REGISTER_FORM_ID } from '../config';
 import useRegisterForm from '../hooks/use-register-form';
 import { RegisterFormCard } from './register-form-card';
 import RegisterFormData from './register-form-data';
 
-export function RegisterPageContent() {
-  const { form, onSubmit, isSubmitting } = useRegisterForm();
+export function RegisterPageContent({ returnTo }: { returnTo?: AuthReturnTo }) {
+  const { form, onSubmit, isSubmitting } = useRegisterForm(returnTo);
   const t = useTranslations('Register');
 
   return (
     <RegisterFormCard>
-      <SocialAuthOptions disabled={isSubmitting} />
+      <SocialAuthOptions disabled={isSubmitting} returnTo={returnTo} />
       <form
         id={REGISTER_FORM_ID}
         aria-label={t('title')}
@@ -38,7 +39,7 @@ export function RegisterPageContent() {
               submittingText={t('submitting')}
             />
             <Button asChild variant='link' className='self-center'>
-              <Link href={APP_ROUTES.login}>{t('signIn')}</Link>
+              <Link href={getAuthLocation(APP_ROUTES.login, returnTo)}>{t('signIn')}</Link>
             </Button>
           </div>
         </FieldSet>

@@ -60,6 +60,15 @@ export async function getRefreshToken(): Promise<string | undefined> {
     return cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value;
 }
 
+export async function hasSessionCookie(): Promise<boolean> {
+    const cookieStore = await cookies();
+
+    return Boolean(
+        cookieStore.get(SESSION_COOKIE_NAME)?.value
+        || cookieStore.get(REFRESH_TOKEN_COOKIE_NAME)?.value,
+    );
+}
+
 export async function getSessionRevision(): Promise<string | null> {
     const cookieStore = await cookies();
 

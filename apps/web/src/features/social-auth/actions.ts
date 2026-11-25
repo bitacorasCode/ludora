@@ -13,6 +13,7 @@ import {
 } from '@/lib/actions';
 import { API_ERROR_CODES, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
+import { type AuthReturnTo, getAuthReturnTo } from '@/lib/auth/return-to';
 import { createSession } from '@/lib/session';
 
 import { createSocialRegistrationSchema } from './schema';
@@ -32,6 +33,7 @@ export async function completeGoogleAuth(locale: string, callbackId: string): Pr
 
 export async function startGoogleAuth(
     locale: string,
+    returnTo?: string,
 ): Promise<ActionResult> {
     const validLocale = resolveLocale(locale);
 
@@ -63,6 +65,7 @@ export async function startGoogleAuth(
         state,
         expiresAt,
         locale: validLocale,
+        returnTo: getAuthReturnTo(returnTo),
     });
 
     await deleteOAuthRegistrationCookie();
@@ -71,14 +74,16 @@ export async function startGoogleAuth(
 }
 
 export type CompleteSocialRegistrationResult = ActionResult<
-    | { nextStep: typeof AUTH_NEXT_STEP.authenticated }
-    | {
-        nextStep: typeof AUTH_NEXT_STEP.verifyEmail;
-        verificationId: string;
-        emailQueued?: boolean;
-        emailSent: boolean;
-        resendAvailableAt: string;
-    }
+    (
+        | { nextStep: typeof AUTH_NEXT_STEP.authenticated }
+        | {
+            nextStep: typeof AUTH_NEXT_STEP.verifyEmail;
+            verificationId: string;
+            emailQueued?: boolean;
+            emailSent: boolean;
+            resendAvailableAt: string;
+        }
+    ) & { returnTo?: AuthReturnTo }
 >;
 
 export async function completeSocialRegistration(
@@ -120,13 +125,14 @@ export async function completeSocialRegistration(
     }
 
     await deleteOAuthRegistrationCookie();
+    const destination = registration.returnTo ? { returnTo: registration.returnTo } : {};
 
     if (response.data.nextStep === AUTH_NEXT_STEP.authenticated) {
         await createSession(response.data);
 
         return {
             status: OPERATION_STATUS.success,
-            data: { nextStep: AUTH_NEXT_STEP.authenticated },
+            data: { nextStep: AUTH_NEXT_STEP.authenticated, ...destination },
         };
     }
 
@@ -136,6 +142,7 @@ export async function completeSocialRegistration(
         status: OPERATION_STATUS.success,
         data: {
             nextStep: AUTH_NEXT_STEP.verifyEmail,
+            ...destination,
             verificationId,
             ...(emailQueued && { emailQueued }),
             emailSent,

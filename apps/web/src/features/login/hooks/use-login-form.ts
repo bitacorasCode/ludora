@@ -5,22 +5,22 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { type AccountSection, APP_ROUTES } from '@/config/routes';
+import { APP_ROUTES } from '@/config/routes';
 import { useActionErrorToast } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import {
     ACTION_ERROR_CODES,
     OPERATION_STATUS,
 } from '@/lib/actions';
+import { AUTH_RETURN_TO_PARAM, type AuthReturnTo } from '@/lib/auth/return-to';
 import { FORM_VALIDATION_OPTIONS } from '@/lib/forms';
 import { createLoginSchema, type LoginFormData } from '@/lib/schemas';
-import { ACCOUNT_RETURN_TO_PARAM } from '@/lib/session/constants';
 import { withSessionLock } from '@/lib/session/session-lock';
 
 import { type LoginResult, loginUser } from '../actions';
 import { LOGIN_ERROR_CODES } from '../config';
 
-export default function useLoginForm(returnTo?: AccountSection['href']) {
+export default function useLoginForm(returnTo?: AuthReturnTo) {
     const locale = useLocale();
     const router = useRouter();
     const validation = useTranslations('Login.validation');
@@ -108,7 +108,7 @@ export default function useLoginForm(returnTo?: AccountSection['href']) {
                     query: {
                         verificationId,
                         resendAvailableAt,
-                        ...(returnTo ? { [ACCOUNT_RETURN_TO_PARAM]: returnTo } : {}),
+                        ...(returnTo && { [AUTH_RETURN_TO_PARAM]: returnTo }),
                     },
                 });
                 return;

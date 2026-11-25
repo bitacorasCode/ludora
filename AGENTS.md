@@ -6,6 +6,27 @@
   Tests that exercise Spanish translations must retain the corresponding
   localized input and expectations.
 
+# Code organization
+
+- Keep feature UI in `apps/web/src/features/<feature>/components`, even when
+  a single route uses it. Keep data access in the owning feature.
+- Keep `app` focused on route entry points, metadata, and page composition.
+  Colocate adapters in `app` when they coordinate route access, navigation, or
+  layouts.
+- Use one component per file for pages and feature components. Small, tightly
+  coupled helper components may share a file within shared UI primitives.
+- Give each feature component one presentation responsibility. When it renders
+  distinct views with their own controls, give each view its own component
+  and keep the parent focused on choosing and composing them.
+- Put client workflows that coordinate requests, session recovery, submission
+  state, validation, or navigation in feature hooks when they would make the
+  component hard to read. Keep simple display state and event handlers local
+  when they are easier to follow beside their JSX.
+- Prefer guard clauses and early returns for distinct outcomes. Keep the
+  success path and error handling easy to follow, and minimize nested
+  conditionals. Extract a function or component when it has a clear
+  responsibility and makes the flow easier to read.
+
 # Constant conventions
 
 - Give descriptive names to values that represent business rules, limits,

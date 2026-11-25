@@ -4,7 +4,6 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 
 import { NODE_ENVIRONMENT } from '@/config/environment';
-import type { Locale } from '@/i18n/routing';
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
 import { oauthCallbackCookieSchema, oauthFlowCookieSchema, oauthRegistrationCookieSchema } from './schemas';
@@ -115,11 +114,10 @@ export function deleteOAuthCallbackCookie() {
 }
 
 export function createOAuthRegistrationCookie({
-    registrationToken,
-    locale,
     expiresAt,
-}: { registrationToken: string; locale: Locale; expiresAt: string }) {
-    return writeCookie('registration', { registrationToken, locale }, expiresAt);
+    ...data
+}: z.infer<typeof oauthRegistrationCookieSchema> & { expiresAt: string }) {
+    return writeCookie('registration', data, expiresAt);
 }
 
 export function getOAuthRegistrationCookie() {

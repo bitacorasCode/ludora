@@ -23,8 +23,10 @@ model User {
   authIdentities        AuthIdentity[]
   authSessions          AuthSession[]
   emailVerification     EmailVerification?
+  hostedRooms           Room[]
   passwordNotifications PasswordNotificationJob[]
   passwordReset         PasswordReset?
+  roomMemberships       RoomMember[]
 
   @@map("users")
 }
@@ -97,6 +99,37 @@ model UserProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
+}
+
+model Room {
+  id         String   @id @default(uuid()) @db.Uuid
+  hostId     String   @map("host_id") @db.Uuid
+  capacity   Int      @default(6)
+  inviteCode String   @unique @map("invite_code")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  members RoomMember[]
+
+  @@index([hostId])
+  @@map("rooms")
+}
+
+model RoomMember {
+  id                  String   @id @default(uuid()) @db.Uuid
+  roomId              String   @map("room_id") @db.Uuid
+  userId              String?  @map("user_id") @db.Uuid
+  guestName           String?  @map("guest_name")
+  guestCredentialHash String?  @map("guest_credential_hash")
+  joinedAt            DateTime @default(now()) @map("joined_at")
+
+  room Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@unique([roomId, guestCredentialHash])
+  @@index([userId])
+  @@map("room_members")
 }
 
 enum AuthProvider {

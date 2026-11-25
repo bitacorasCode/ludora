@@ -9,6 +9,7 @@ import { type AccountSection, APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
 import { Link } from '@/i18n/navigation';
 import type { ActionError } from '@/lib/actions';
+import { type AuthReturnTo, getAuthLocation } from '@/lib/auth/return-to';
 
 import { LOGIN_ERROR_CODES, LOGIN_FORM_ID } from '../config';
 import useLoginForm from '../hooks/use-login-form';
@@ -16,10 +17,12 @@ import { LoginFormCard, LoginNotice, type LoginNoticeProps } from './login-form-
 
 export function LoginPageContent({
   returnSection,
+  returnTo = returnSection?.href,
   socialAuthError,
   ...notice
 }: LoginNoticeProps & {
   returnSection?: AccountSection;
+  returnTo?: AuthReturnTo;
   socialAuthError?: ActionError;
 }) {
   const t = useTranslations('Login');
@@ -30,7 +33,7 @@ export function LoginPageContent({
     hasInvalidCredentials,
     clearCredentialsError,
     isSubmitting,
-  } = useLoginForm(returnSection?.href);
+  } = useLoginForm(returnTo);
 
   return (
     <LoginFormCard returnSection={returnSection}>
@@ -38,6 +41,7 @@ export function LoginPageContent({
       <SocialAuthOptions
         disabled={isSubmitting}
         callbackError={socialAuthError}
+        returnTo={returnTo}
       />
       <form
         id={LOGIN_FORM_ID}
@@ -90,7 +94,7 @@ export function LoginPageContent({
                 submittingText={t('submitting')}
               />
               <Button asChild variant='link' className='mr-auto'>
-                <Link href={APP_ROUTES.register}>{t('register')}</Link>
+                <Link href={getAuthLocation(APP_ROUTES.register, returnTo)}>{t('register')}</Link>
               </Button>
             </div>
           </FieldGroup>

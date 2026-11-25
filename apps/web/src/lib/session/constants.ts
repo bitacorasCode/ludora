@@ -1,5 +1,5 @@
 import { NODE_ENVIRONMENT } from '@/config/environment';
-import { type AccountSection, APP_ROUTES } from '@/config/routes';
+import { type AccountSection, APP_ROUTES, AUTH_RETURN_TO_PARAM } from '@/config/routes';
 
 export const SESSION_COOKIE_NAME = 'ludora_session';
 export const REFRESH_TOKEN_COOKIE_NAME = process.env.NODE_ENV === NODE_ENVIRONMENT.production
@@ -14,7 +14,7 @@ export const SESSION_EXPIRED_LOGIN_LOCATION = {
     query: { [SESSION_EXPIRED_NOTICE.param]: SESSION_EXPIRED_NOTICE.value },
 };
 
-export const ACCOUNT_RETURN_TO_PARAM = 'returnTo';
+export { AUTH_RETURN_TO_PARAM as ACCOUNT_RETURN_TO_PARAM };
 
 export function getAccountLoginLocation(
     returnTo: AccountSection['href'],
@@ -24,7 +24,7 @@ export function getAccountLoginLocation(
         pathname: APP_ROUTES.login,
         query: {
             ...(sessionExpired ? SESSION_EXPIRED_LOGIN_LOCATION.query : {}),
-            [ACCOUNT_RETURN_TO_PARAM]: returnTo,
+            [AUTH_RETURN_TO_PARAM]: returnTo,
         },
     };
 }
