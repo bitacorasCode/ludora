@@ -5,7 +5,7 @@ import type { SubmitEvent } from 'react';
 
 import { SubmitButton } from '@/components/forms';
 
-import { useRoomJoin } from '../hooks/use-room-join';
+import { useRoomJoin } from '../../hooks/use-room-join';
 
 export function RoomAccountJoinForm({ inviteCode }: { inviteCode: string }) {
   const t = useTranslations('Rooms.invite');

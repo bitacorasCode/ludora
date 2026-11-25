@@ -1,0 +1,87 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import { useProtectedRequest } from '@/hooks';
+import { OPERATION_STATUS } from '@/lib/actions';
+import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/api/constants';
+import { MILLISECONDS_PER_SECOND } from '@/lib/time';
+
+import { loadRoomRoster } from '../client/load-room-roster';
+import type { RoomRoster } from '../schema';
+
+const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
+
+type RosterUpdate = {
+  initialRoster: RoomRoster;
+  roster: RoomRoster;
+};
+
+export function useRoomRoster(roomId: string, initialRoster: RoomRoster): RoomRoster {
+  const router = useRouter();
+  const { execute } = useProtectedRequest();
+  const [update, setUpdate] = useState<RosterUpdate | null>(null);
+
+  useEffect(() => {
+    let timer: number | undefined;
+    let request: AbortController | undefined;
+    let retryAtMs = 0;
+
+    function stopPolling() {
+      window.clearTimeout(timer);
+      request?.abort();
+    }
+
+    function schedule(delayMs = ROSTER_POLL_INTERVAL_MS) {
+      const waitMs = Math.max(delayMs, retryAtMs - Date.now());
+      timer = window.setTimeout(() => { void poll(); }, waitMs);
+    }
+
+    async function poll() {
+      if (document.visibilityState !== 'visible') return;
+
+      const controller = new AbortController();
+      const { signal } = controller;
+      request = controller;
+      const result = await execute(() => loadRoomRoster(roomId, signal), { signal })
+        .catch(() => undefined);
+
+      if (signal.aborted) return;
+      request = undefined;
+      if (result === null) return;
+
+      if (result?.status === OPERATION_STATUS.success) {
+        setUpdate({ initialRoster, roster: result.data });
+      }
+
+      if (result?.status === OPERATION_STATUS.error) {
+        const { errorCode, statusCode, retryAfterSeconds } = result.error;
+        if (statusCode === HTTP_STATUS.notFound && errorCode !== API_ERROR_CODES.invalidResponse) {
+          router.refresh();
+          return;
+        }
+        if (statusCode === HTTP_STATUS.tooManyRequests && retryAfterSeconds) {
+          retryAtMs = Date.now() + retryAfterSeconds * MILLISECONDS_PER_SECOND;
+        }
+      }
+
+      schedule();
+    }
+
+    function onVisibilityChange() {
+      stopPolling();
+      if (document.visibilityState === 'visible') schedule(0);
+    }
+
+    if (document.visibilityState === 'visible') schedule();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [execute, initialRoster, roomId, router]);
+
+  return update?.initialRoster === initialRoster ? update.roster : initialRoster;
+}

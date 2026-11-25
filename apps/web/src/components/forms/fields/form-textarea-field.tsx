@@ -34,7 +34,7 @@ export function FormTextareaField<T extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => {
         const value = typeof field.value === 'string' ? field.value : '';
-        const showCounter = maxLength !== undefined && formatCounter !== undefined;
+        const showCounter = maxLength !== undefined && !!formatCounter;
         const describedBy = [
           showCounter ? counterId : null,
           fieldState.error ? errorId : null,

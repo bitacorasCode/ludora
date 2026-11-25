@@ -67,7 +67,7 @@ export function useActionErrorToast({
 
     if (
       statusCode === HTTP_STATUS.tooManyRequests
-      && retryAfterSeconds !== undefined
+      && retryAfterSeconds
       && Number.isInteger(retryAfterSeconds)
       && retryAfterSeconds > 0
     ) {

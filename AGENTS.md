@@ -10,6 +10,9 @@
 
 - Keep feature UI in `apps/web/src/features/<feature>/components`, even when
   a single route uses it. Keep data access in the owning feature.
+- Group related files in subdirectories named for their workflow or screen
+  when a feature directory grows. Keep the hierarchy shallow and colocate
+  files that change together.
 - Keep `app` focused on route entry points, metadata, and page composition.
   Colocate adapters in `app` when they coordinate route access, navigation, or
   layouts.

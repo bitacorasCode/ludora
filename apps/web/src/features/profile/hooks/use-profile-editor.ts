@@ -126,6 +126,6 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
         onSubmit,
         handleOpenChange,
         saveButtonRef,
-        showUnconfirmedSave: !isSubmitting && saveFailure?.outcomeUnconfirmed === true,
+        showUnconfirmedSave: !isSubmitting && (saveFailure?.outcomeUnconfirmed ?? false),
     };
 }

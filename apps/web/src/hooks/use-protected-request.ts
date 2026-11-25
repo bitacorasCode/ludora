@@ -40,10 +40,7 @@ export function useProtectedRequest() {
             const isCurrent = capture();
 
             function isInterrupted() {
-                return (
-                    !isCurrent()
-                    || signal?.aborted === true
-                );
+                return !isCurrent() || (signal?.aborted ?? false);
             }
 
             async function runOperation() {

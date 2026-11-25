@@ -10,9 +10,8 @@ export const roomReferenceSchema = z.object({
     id: roomIdSchema,
 });
 
-export const roomDetailsSchema = z.object({
+export const roomRosterSchema = z.object({
     capacity: z.int().positive(),
-    inviteCode: roomInviteCodeSchema.nullable(),
     members: z.array(z.object({
         id: z.uuid(),
         name: z.string().nullable(),
@@ -20,5 +19,10 @@ export const roomDetailsSchema = z.object({
     })),
 });
 
+export const roomDetailsSchema = roomRosterSchema.extend({
+    inviteCode: roomInviteCodeSchema.nullable(),
+});
+
 export type RoomReference = z.infer<typeof roomReferenceSchema>;
 export type RoomDetails = z.infer<typeof roomDetailsSchema>;
+export type RoomRoster = z.infer<typeof roomRosterSchema>;

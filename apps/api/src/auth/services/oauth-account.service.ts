@@ -84,7 +84,7 @@ export class OAuthAccountService {
 
         if (
             identity.email !== null
-            && requestedEmail !== undefined
+            && requestedEmail
             && requestedEmail !== identity.email
         ) {
             const { message, errorCode } = AUTH_ERRORS.oauthEmailMismatch;

@@ -186,7 +186,7 @@ export class GoogleAuthService {
             provider: AuthProvider.GOOGLE,
             providerUserId: sub,
             email: email ?? null,
-            emailVerified: email !== undefined && emailVerified === true,
+            emailVerified: Boolean(email && emailVerified),
         };
     }
 }

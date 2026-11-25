@@ -416,8 +416,14 @@ Sign-in and registration preserve the invitation as a validated return
 destination. Guest access uses an HTTP-only browser session cookie, which
 allows a guest to reload a room with the same membership.
 
+The lobby loads an initial roster on the server. While the lobby is visible,
+the browser fetches the roster every eight seconds and updates the list in
+place. Polling pauses in a hidden tab and resumes when the tab becomes visible.
+The roster endpoint checks room membership on each request.
+
 Deferred room coverage includes creation, copying invitations, joining through
-sign-in or as a guest, and reloading as a member.
+sign-in or as a guest, reloading as a member, and updating the visible roster
+from a second browser.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

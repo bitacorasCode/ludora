@@ -20,7 +20,7 @@ export function updateVerificationLocation({
 
   url.searchParams.set(EMAIL_VERIFICATION_QUERY_PARAMS.resendAvailableAt, resendAvailableAt);
 
-  if (deliveryUnconfirmed === true) {
+  if (deliveryUnconfirmed) {
     url.searchParams.set(EMAIL_VERIFICATION_QUERY_PARAMS.delivery, EMAIL_VERIFICATION_DELIVERY.unconfirmed);
   } else if (deliveryUnconfirmed === false) {
     url.searchParams.delete(EMAIL_VERIFICATION_QUERY_PARAMS.delivery);

@@ -19,7 +19,7 @@ export function getSocialAuthErrorLocation(error: ActionError, returnTo?: AuthRe
             ...(returnTo && { [AUTH_RETURN_TO_PARAM]: returnTo }),
             ...(error.statusCode === HTTP_STATUS.tooManyRequests && {
                 [SOCIAL_AUTH_QUERY_PARAMS.statusCode]: String(error.statusCode),
-                ...(error.retryAfterSeconds !== undefined && {
+                ...(error.retryAfterSeconds && {
                     [SOCIAL_AUTH_QUERY_PARAMS.retryAfterSeconds]: String(error.retryAfterSeconds),
                 }),
             }),

@@ -9,8 +9,8 @@ import { Button, Field, FieldError, FieldLabel, Input } from '@/components/ui';
 import { Link } from '@/i18n/navigation';
 import type { getAuthLocation } from '@/lib/auth/return-to';
 
-import { useRoomJoin } from '../hooks/use-room-join';
-import { roomGuestNameSchema } from '../schema';
+import { useRoomJoin } from '../../hooks/use-room-join';
+import { roomGuestNameSchema } from '../../schema';
 
 type RoomGuestJoinFormProps = {
   inviteCode: string;

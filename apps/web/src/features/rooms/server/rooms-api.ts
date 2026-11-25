@@ -31,9 +31,9 @@ export async function joinGuestRoom(inviteCode: string, guestCredential: string,
     return parseApiResponse(result, roomReferenceSchema);
 }
 
-export async function getRoom(roomId: string) {
+export async function getRoom(roomId: string, signal?: AbortSignal) {
     const path = `${ROOMS_ENDPOINT}/${roomId}`;
-    const result = parseApiResponse(await authenticatedApi.get(path), roomDetailsSchema);
+    const result = parseApiResponse(await authenticatedApi.get(path, { signal }), roomDetailsSchema);
 
     if (result.status === OPERATION_STATUS.success) return result;
     if (result.error.statusCode !== HTTP_STATUS.notFound && !isAuthenticationError(result.error)) return result;
@@ -43,7 +43,7 @@ export async function getRoom(roomId: string) {
     if (!guestCredential) return result;
 
     const guestResult = parseApiResponse(
-        await publicApi.post(`${path}/guest-access`, { guestCredential }),
+        await publicApi.post(`${path}/guest-access`, { guestCredential }, { signal }),
         roomDetailsSchema,
     );
 
@@ -51,4 +51,13 @@ export async function getRoom(roomId: string) {
         && guestResult.error.statusCode === HTTP_STATUS.notFound
         ? result
         : guestResult;
+}
+
+export async function getRoomRoster(roomId: string, signal: AbortSignal) {
+    const result = await getRoom(roomId, signal);
+
+    if (result.status === OPERATION_STATUS.error) return result;
+
+    const { capacity, members } = result.data;
+    return { status: OPERATION_STATUS.success, data: { capacity, members } };
 }

@@ -9,6 +9,7 @@ import {
     OPERATION_STATUS,
 } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
+import { createAppRouteResultSchema } from '@/lib/api/read-app-route';
 
 export { BIO_MAX_LENGTH };
 
@@ -21,20 +22,7 @@ export const profileResponseSchema = profilePreferencesSchema.extend({
     userId: z.uuid(),
 });
 
-export const profileLoadResultSchema = z.discriminatedUnion('status', [
-    z.object({
-        status: z.literal(OPERATION_STATUS.success),
-        data: profileResponseSchema,
-    }),
-    z.object({
-        status: z.literal(OPERATION_STATUS.error),
-        error: z.object({
-            errorCode: z.string().min(1),
-            statusCode: z.number().int().optional(),
-            retryAfterSeconds: z.number().int().positive().optional(),
-        }),
-    }),
-]) satisfies z.ZodType<ActionResult<ProfileResponse>>;
+export const profileLoadResultSchema = createAppRouteResultSchema(profileResponseSchema);
 
 export type ProfileResponse = z.infer<typeof profileResponseSchema>;
 

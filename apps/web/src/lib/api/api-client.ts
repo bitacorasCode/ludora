@@ -111,7 +111,7 @@ function createApiClient<TOptions extends PublicApiOptions>(
             body: serializedBody,
             cache,
             signal: options.signal,
-            ...(timeoutMs !== undefined && { timeoutMs }),
+            timeoutMs,
         });
     }
 

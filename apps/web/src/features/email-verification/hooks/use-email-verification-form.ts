@@ -165,7 +165,7 @@ export default function useEmailVerificationForm({
                     const isRateLimited = statusCode === HTTP_STATUS.tooManyRequests
                         || errorCode === EMAIL_VERIFICATION_ERROR_CODES.resendTooSoon;
 
-                    if (isRateLimited && retryAfterSeconds !== undefined) {
+                    if (isRateLimited && retryAfterSeconds) {
                         restart(retryAfterSeconds);
 
                         if (retryAt) {

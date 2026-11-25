@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { RoomInvitation } from '@/features/rooms/components/room-invitation';
+import { RoomInvitation } from '@/features/rooms/components/invitation/room-invitation';
 import { roomInviteCodeSchema } from '@/features/rooms/schema';
 
 type RoomInvitePageProps = Pick<PageProps<'/[locale]/rooms/invite/[inviteCode]'>, 'params'>;

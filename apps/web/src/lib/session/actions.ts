@@ -35,10 +35,10 @@ async function isAccessTokenDueForRenewal(): Promise<boolean> {
 
     try {
         const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-        const { data } = accessTokenPayloadSchema.safeParse(decoded);
+        const parsed = accessTokenPayloadSchema.safeParse(decoded);
 
-        return data !== undefined
-            && data.exp * MILLISECONDS_PER_SECOND - Date.now() <= ACCESS_TOKEN_RENEWAL_WINDOW_MS;
+        return parsed.success
+            && parsed.data.exp * MILLISECONDS_PER_SECOND - Date.now() <= ACCESS_TOKEN_RENEWAL_WINDOW_MS;
     } catch {
         return false;
     }
