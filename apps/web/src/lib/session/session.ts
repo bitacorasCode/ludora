@@ -8,13 +8,13 @@ import { cookies } from 'next/headers';
 import { NODE_ENVIRONMENT } from '@/config/environment';
 import type { SessionCredentials } from '@/lib/auth/schemas';
 
-import { SESSION_REVISION_COOKIE_NAME } from './constants';
+import {
+    REFRESH_TOKEN_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    SESSION_REVISION_COOKIE_NAME,
+} from './constants';
 
 const IS_PRODUCTION = process.env.NODE_ENV === NODE_ENVIRONMENT.production;
-const SESSION_COOKIE_NAME = 'ludora_session';
-const REFRESH_TOKEN_COOKIE_NAME = IS_PRODUCTION
-    ? '__Host-ludora_refresh'
-    : 'ludora_refresh';
 const SESSION_COOKIE_OPTIONS = {
     httpOnly: true,
     sameSite: 'lax',

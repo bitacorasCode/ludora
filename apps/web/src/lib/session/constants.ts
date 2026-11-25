@@ -1,5 +1,10 @@
+import { NODE_ENVIRONMENT } from '@/config/environment';
 import { type AccountSection, APP_ROUTES } from '@/config/routes';
 
+export const SESSION_COOKIE_NAME = 'ludora_session';
+export const REFRESH_TOKEN_COOKIE_NAME = process.env.NODE_ENV === NODE_ENVIRONMENT.production
+    ? '__Host-ludora_refresh'
+    : 'ludora_refresh';
 export const SESSION_REVISION_COOKIE_NAME = 'ludora_session_revision';
 
 export const SESSION_EXPIRED_NOTICE = { param: 'sessionExpired', value: '1' } as const;
