@@ -3,10 +3,11 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { findAccountSection } from '@/config/routes';
 import { LoginFormCard, LoginFormSkeleton, LoginPageContent } from '@/features/login';
 import { PASSWORD_RECOVERY_COMPLETION_PARAM } from '@/features/password-recovery/schema';
 import { getSocialAuthCallbackError } from '@/features/social-auth/locations';
-import { SESSION_EXPIRED_NOTICE } from '@/lib/session/constants';
+import { ACCOUNT_RETURN_TO_PARAM, SESSION_EXPIRED_NOTICE } from '@/lib/session/constants';
 
 import { GuestOnly } from '../../_components/auth/guest-only';
 
@@ -44,14 +45,17 @@ async function LoginContent({
     ? passwordUpdated
     : undefined;
   const sessionExpired = query[SESSION_EXPIRED_NOTICE.param] === SESSION_EXPIRED_NOTICE.value;
+  const returnSection = findAccountSection(query[ACCOUNT_RETURN_TO_PARAM]);
   const notice = { completedPasswordMode, sessionExpired };
 
   return (
     <GuestOnly
       locale={locale}
-      fallback={<LoginFormSkeleton {...notice} />}
+      redirectTo={returnSection?.href}
+      fallback={<LoginFormSkeleton returnSection={returnSection} {...notice} />}
     >
       <LoginPageContent
+        returnSection={returnSection}
         socialAuthError={socialAuthError ?? undefined}
         {...notice}
       />

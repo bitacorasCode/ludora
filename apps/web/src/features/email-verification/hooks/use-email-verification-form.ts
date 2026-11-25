@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import { APP_ROUTES } from '@/config/routes';
+import { type AccountSection, APP_ROUTES } from '@/config/routes';
 import { useActionErrorToast, useCountdown } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import {
@@ -30,12 +30,14 @@ type EmailVerificationFormOptions = {
     verificationId: string;
     initialWaitSeconds: number;
     deliveryUnconfirmed: boolean;
+    returnTo?: AccountSection['href'];
 };
 
 export default function useEmailVerificationForm({
     verificationId,
     initialWaitSeconds,
     deliveryUnconfirmed: initialDeliveryUnconfirmed,
+    returnTo,
 }: EmailVerificationFormOptions) {
     const locale = useLocale();
     const validation = useTranslations('EmailVerification.validation');
@@ -125,7 +127,7 @@ export default function useEmailVerificationForm({
                 }
 
                 form.reset();
-                router.replace(APP_ROUTES.accountProfile);
+                router.replace(returnTo ?? APP_ROUTES.accountProfile);
                 router.refresh();
             } catch {
                 showError({

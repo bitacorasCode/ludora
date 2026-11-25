@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { APP_ROUTES } from '@/config/routes';
 import { PreferencesPageContent } from '@/features/preferences';
 
 import { AccountAccess } from '../_components/account-access';
@@ -27,7 +28,7 @@ export default async function AccountPreferencesPage({
     <>
       <PreferencesPageContent />
       <Suspense fallback={null}>
-        <AccountAccess locale={locale} />
+        <AccountAccess locale={locale} section={APP_ROUTES.accountPreferences} />
       </Suspense>
     </>
   );

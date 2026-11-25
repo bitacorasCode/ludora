@@ -157,6 +157,7 @@
         "label": "Language"
     },
     "Login": {
+        "continueToSection": "Sign in with your email to continue to “{section}”.",
         "description": "Sign in to your Ludora account.",
         "errors": {
             "AUTH_EMAIL_NOT_VERIFIED": "Verify your email address to sign in.",

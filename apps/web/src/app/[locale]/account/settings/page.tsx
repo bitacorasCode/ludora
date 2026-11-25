@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { APP_ROUTES } from '@/config/routes';
 import { UserSettingsPageContent, UserSettingsPageHeading } from '@/features/user-settings';
 
 import { AccountAccess } from '../_components/account-access';
@@ -28,7 +29,7 @@ export default async function AccountSettingsPage({
     <>
       <UserSettingsPageHeading />
       <Suspense fallback={fallback}>
-        <AccountAccess locale={locale} fallback={fallback}>
+        <AccountAccess locale={locale} section={APP_ROUTES.accountSettings} fallback={fallback}>
           {(user) => (
             <UserSettingsPageContent
               key={user.id}

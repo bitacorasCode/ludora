@@ -10,9 +10,10 @@ import {
     SubmitButton,
 } from '@/components/forms';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
-import { APP_ROUTES } from '@/config/routes';
+import { type AccountSection, APP_ROUTES } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
 import { EMAIL_VERIFICATION_CODE_LENGTH } from '@/lib/schemas';
+import { getAccountLoginLocation } from '@/lib/session/constants';
 
 import useEmailVerificationForm from '../hooks/use-email-verification-form';
 import { EmailVerificationResendButton } from './email-verification-resend-button';
@@ -21,6 +22,7 @@ type EmailVerificationPageContentProps = {
     verificationId: string;
     initialWaitSeconds?: number;
     deliveryUnconfirmed?: boolean;
+    returnTo?: AccountSection['href'];
 };
 
 const formId = 'email-verification-form';
@@ -29,6 +31,7 @@ export function EmailVerificationPageContent({
     verificationId,
     initialWaitSeconds = 0,
     deliveryUnconfirmed = false,
+    returnTo,
 }: EmailVerificationPageContentProps) {
     const t = useTranslations('EmailVerification');
     const {
@@ -44,6 +47,7 @@ export function EmailVerificationPageContent({
         verificationId,
         initialWaitSeconds,
         deliveryUnconfirmed,
+        returnTo,
     });
 
     return (
@@ -93,7 +97,9 @@ export function EmailVerificationPageContent({
                         <FormActions
                             secondaryAction={
                                 <Button asChild variant='link'>
-                                    <Link href={APP_ROUTES.login}>{t('backToLogin')}</Link>
+                                    <Link href={returnTo ? getAccountLoginLocation(returnTo) : APP_ROUTES.login}>
+                                        {t('backToLogin')}
+                                    </Link>
                                 </Button>
                             }
                         >

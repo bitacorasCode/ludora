@@ -16,7 +16,7 @@ export default async function AccountPage({
     <>
       <ProfilePageHeading />
       <Suspense fallback={fallback}>
-        <AccountAccess locale={locale} fallback={fallback}>
+        <AccountAccess locale={locale} section={APP_ROUTES.accountProfile} fallback={fallback}>
           {() => redirect({ href: APP_ROUTES.accountProfile, locale })}
         </AccountAccess>
       </Suspense>

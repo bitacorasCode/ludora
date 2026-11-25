@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { TransitionAlert } from '@/components/feedback';
 import { FormTextField, SubmitButton } from '@/components/forms';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
-import { APP_ROUTES } from '@/config/routes';
+import { type AccountSection, APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
 import { Link } from '@/i18n/navigation';
 import type { ActionError } from '@/lib/actions';
@@ -15,9 +15,11 @@ import useLoginForm from '../hooks/use-login-form';
 import { LoginFormCard, LoginNotice, type LoginNoticeProps } from './login-form-card';
 
 export function LoginPageContent({
+  returnSection,
   socialAuthError,
   ...notice
 }: LoginNoticeProps & {
+  returnSection?: AccountSection;
   socialAuthError?: ActionError;
 }) {
   const t = useTranslations('Login');
@@ -28,10 +30,10 @@ export function LoginPageContent({
     hasInvalidCredentials,
     clearCredentialsError,
     isSubmitting,
-  } = useLoginForm();
+  } = useLoginForm(returnSection?.href);
 
   return (
-    <LoginFormCard>
+    <LoginFormCard returnSection={returnSection}>
       <LoginNotice {...notice} />
       <SocialAuthOptions
         disabled={isSubmitting}

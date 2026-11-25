@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 import { z } from 'zod';
 
-import { APP_ROUTES } from '@/config/routes';
+import { type AccountSection, APP_ROUTES, findAccountSection } from '@/config/routes';
 import { EmailVerificationPageContent } from '@/features/email-verification';
 import { EMAIL_VERIFICATION_DELIVERY } from '@/features/email-verification/config';
 import { getVerificationWaitSeconds } from '@/features/email-verification/server/get-verification-wait-seconds';
 import { redirect } from '@/i18n/navigation';
+import { ACCOUNT_RETURN_TO_PARAM } from '@/lib/session/constants';
 
 import { AuthFormSkeleton } from '../../_components/auth/auth-form-skeleton';
 import { GuestOnly } from '../../_components/auth/guest-only';
@@ -30,12 +32,15 @@ export async function generateMetadata({
 }
 
 async function VerificationContent({
-  searchParams,
+  query,
   locale,
-}: Pick<PageProps<'/[locale]/verify-email'>, 'searchParams'> & {
+  returnTo,
+}: {
+  query: Awaited<PageProps<'/[locale]/verify-email'>['searchParams']>;
   locale: string;
+  returnTo?: AccountSection['href'];
 }) {
-  const { verificationId, delivery, resendAvailableAt } = await searchParams;
+  const { verificationId, delivery, resendAvailableAt } = query;
   const validation = z.uuid().safeParse(verificationId);
 
   if (!validation.success) {
@@ -51,7 +56,26 @@ async function VerificationContent({
       verificationId={validation.data}
       initialWaitSeconds={initialWaitSeconds}
       deliveryUnconfirmed={delivery === EMAIL_VERIFICATION_DELIVERY.unconfirmed}
+      returnTo={returnTo}
     />
+  );
+}
+
+async function VerificationFlow({
+  searchParams,
+  locale,
+}: Pick<PageProps<'/[locale]/verify-email'>, 'searchParams'> & { locale: string }) {
+  const query = await searchParams;
+  const returnTo = findAccountSection(query[ACCOUNT_RETURN_TO_PARAM])?.href;
+
+  return (
+    <GuestOnly
+      locale={locale}
+      redirectTo={returnTo ?? APP_ROUTES.accountProfile}
+      fallback={<AuthFormSkeleton fields={VERIFICATION_PLACEHOLDER_FIELDS} />}
+    >
+      <VerificationContent query={query} locale={locale} returnTo={returnTo} />
+    </GuestOnly>
   );
 }
 
@@ -62,12 +86,8 @@ export default async function VerifyEmailPage({
   const { locale } = await params;
 
   return (
-    <GuestOnly
-      locale={locale}
-      redirectTo={APP_ROUTES.accountProfile}
-      fallback={<AuthFormSkeleton fields={VERIFICATION_PLACEHOLDER_FIELDS} />}
-    >
-      <VerificationContent searchParams={searchParams} locale={locale} />
-    </GuestOnly>
+    <Suspense fallback={<AuthFormSkeleton fields={VERIFICATION_PLACEHOLDER_FIELDS} />}>
+      <VerificationFlow searchParams={searchParams} locale={locale} />
+    </Suspense>
   );
 }

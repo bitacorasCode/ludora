@@ -8,6 +8,7 @@ import { Alert } from '@/components/feedback';
 import { FormPageCard, FormPageSkeleton } from '@/components/forms';
 import { Skeleton } from '@/components/ui';
 import { buttonVariants } from '@/components/ui/button';
+import type { AccountSection } from '@/config/routes';
 import { cn } from '@/lib/utils';
 
 import { LOGIN_FORM_ID } from '../config';
@@ -19,7 +20,10 @@ export type LoginNoticeProps = {
   sessionExpired?: boolean;
 };
 
-export function LoginFormCard({ children }: { children?: ReactNode }) {
+export function LoginFormCard({ children, returnSection }: {
+  children?: ReactNode;
+  returnSection?: AccountSection;
+}) {
   const t = useTranslations();
 
   return (
@@ -30,6 +34,11 @@ export function LoginFormCard({ children }: { children?: ReactNode }) {
       description={t('Login.verificationHint')}
       contentClassName='min-h-109 min-[24rem]:min-h-97'
     >
+      {returnSection && (
+        <p className='mb-4 text-sm text-muted-foreground'>
+          {t('Login.continueToSection', { section: t(`Account.${returnSection.label}`) })}
+        </p>
+      )}
       {children ?? (
         <div id={LOGIN_FORM_ID} role='status' tabIndex={-1} className='text-muted-foreground'>
           {t('Common.status.loadingForm')}
@@ -66,7 +75,9 @@ export function LoginNotice({ completedPasswordMode, sessionExpired }: LoginNoti
   return null;
 }
 
-export function LoginFormSkeleton(notice: LoginNoticeProps) {
+export function LoginFormSkeleton({ returnSection, ...notice }: LoginNoticeProps & {
+  returnSection?: AccountSection;
+}) {
   const t = useTranslations('Login');
   const actionClassName = buttonVariants({ variant: 'ghost' });
   const afterFields = (
@@ -87,7 +98,7 @@ export function LoginFormSkeleton(notice: LoginNoticeProps) {
   );
 
   return (
-    <LoginFormCard>
+    <LoginFormCard returnSection={returnSection}>
       {(notice.completedPasswordMode || notice.sessionExpired) && (
         <div aria-hidden='true' className='relative flow-root'>
           <div className='invisible'>

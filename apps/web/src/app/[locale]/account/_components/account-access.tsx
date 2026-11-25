@@ -2,12 +2,12 @@ import 'server-only';
 
 import type { ReactNode } from 'react';
 
-import { APP_ROUTES } from '@/config/routes';
+import type { AccountSection } from '@/config/routes';
 import { redirect } from '@/i18n/navigation';
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
 import { type CurrentUser, getCurrentUserResult } from '@/lib/auth';
 import { getRefreshToken, getSessionToken } from '@/lib/session';
-import { SESSION_EXPIRED_LOGIN_LOCATION } from '@/lib/session/constants';
+import { getAccountLoginLocation } from '@/lib/session/constants';
 
 import { SessionRecovery } from '../../_components/auth/session-recovery';
 
@@ -15,9 +15,10 @@ type AccountAccessProps = {
   children?: (user: CurrentUser) => ReactNode;
   fallback?: ReactNode;
   locale: string;
+  section: AccountSection['href'];
 };
 
-export async function AccountAccess({ children, fallback = null, locale }: AccountAccessProps) {
+export async function AccountAccess({ children, fallback = null, locale, section }: AccountAccessProps) {
   const session = await getCurrentUserResult();
 
   if (session.status === OPERATION_STATUS.success) return children?.(session.data) ?? null;
@@ -30,6 +31,6 @@ export async function AccountAccess({ children, fallback = null, locale }: Accou
     return <SessionRecovery fallback={fallback} inAccount />;
   }
 
-  const href = await getSessionToken() ? SESSION_EXPIRED_LOGIN_LOCATION : APP_ROUTES.login;
+  const href = getAccountLoginLocation(section, Boolean(await getSessionToken()));
   return redirect({ href, locale });
 }

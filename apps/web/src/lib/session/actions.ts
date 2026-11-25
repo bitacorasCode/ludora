@@ -7,6 +7,7 @@ import { SESSION_ACTIVITY_INTERVAL_SECONDS } from '@ludora/security';
 import { redirect, RedirectType } from 'next/navigation';
 import { z } from 'zod';
 
+import { APP_ROUTES, findAccountSection } from '@/config/routes';
 import { getPathname } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/resolve-locale';
 import { type ActionResult, isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
@@ -15,7 +16,7 @@ import { fetchCurrentUser } from '@/lib/auth/get-current-user';
 import { authResponseSchema } from '@/lib/auth/schemas';
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
-import { SESSION_EXPIRED_LOGIN_LOCATION } from './constants';
+import { getAccountLoginLocation, SESSION_EXPIRED_LOGIN_LOCATION } from './constants';
 import { type RefreshSessionResult, SESSION_REFRESH_OUTCOME } from './refresh-result';
 import { createSession, deleteSession, getRefreshToken, getSessionToken } from './session';
 
@@ -110,12 +111,19 @@ export async function refreshSession(): Promise<RefreshSessionResult> {
     return rotation;
 }
 
-export async function refreshAccountSession(locale: string): Promise<RefreshSessionResult> {
+export async function refreshAccountSession(locale: string, returnTo?: string): Promise<RefreshSessionResult> {
     const result = await refreshSession();
 
     if (result.status === OPERATION_STATUS.success && result.data === SESSION_REFRESH_OUTCOME.ended) {
+        const section = findAccountSection(
+            returnTo === APP_ROUTES.account ? APP_ROUTES.accountProfile : returnTo,
+        );
+        const href = section
+            ? getAccountLoginLocation(section.href, true)
+            : SESSION_EXPIRED_LOGIN_LOCATION;
+
         redirect(
-            getPathname({ href: SESSION_EXPIRED_LOGIN_LOCATION, locale: resolveLocale(locale) }),
+            getPathname({ href, locale: resolveLocale(locale) }),
             RedirectType.replace,
         );
     }

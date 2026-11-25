@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { type ReactNode, Suspense } from 'react';
 
+import { APP_ROUTES } from '@/config/routes';
 import { ProfilePageContent, ProfilePageHeading, ProfileSkeleton } from '@/features/profile';
 import { validateProfileOwner } from '@/features/profile/schema';
 import { profileApi } from '@/features/profile/server/profile-api';
@@ -43,7 +44,7 @@ export default async function AccountProfilePage({
     <>
       <ProfilePageHeading />
       <Suspense fallback={fallback}>
-        <AccountAccess locale={locale} fallback={fallback}>
+        <AccountAccess locale={locale} section={APP_ROUTES.accountProfile} fallback={fallback}>
           {(user) => (
             <ProfileContent key={user.id} user={user} fallback={fallback} />
           )}
