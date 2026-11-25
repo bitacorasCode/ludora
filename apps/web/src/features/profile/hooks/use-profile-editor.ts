@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 
 import { useUnsavedChanges } from '@/components/navigation';
 import { useActionErrorToast, useRequestScope } from '@/hooks';
-import { type ActionResult, OPERATION_STATUS } from '@/lib/actions';
+import { type ActionResult, isUnconfirmedApiOutcome, OPERATION_STATUS } from '@/lib/actions';
 import { FORM_VALIDATION_OPTIONS } from '@/lib/forms';
 
 import type { Profile } from '../config';
@@ -32,10 +32,11 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
     const t = useTranslations('Profile');
     const router = useRouter();
     const [isEditing, setIsEditing] = useState(false);
+    const [saveFailure, setSaveFailure] = useState<{
+        outcomeUnconfirmed: boolean;
+    } | null>(null);
+    const saveButtonRef = useRef<HTMLButtonElement>(null);
     const { capture, invalidate } = useRequestScope();
-    const unexpectedErrorToastId = useRef<ReturnType<typeof toast.error> | null>(
-        null,
-    );
 
     const { showError, dismissError } = useActionErrorToast({
         title: t('saveError'),
@@ -49,18 +50,13 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
             bio: profile.bio ?? '',
         },
     });
+    const { isDirty, isSubmitting } = form.formState;
 
-    useUnsavedChanges(
-        isEditing && form.formState.isDirty,
-    );
+    useUnsavedChanges(isEditing && isDirty, t('unsavedChangesDescription'));
 
     const dismissFeedback = useCallback(() => {
         dismissError();
-
-        if (unexpectedErrorToastId.current === null) return;
-
-        toast.dismiss(unexpectedErrorToastId.current);
-        unexpectedErrorToastId.current = null;
+        setSaveFailure(null);
     }, [dismissError]);
 
     useLayoutEffect(
@@ -71,6 +67,12 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
         },
         [dismissFeedback],
     );
+
+    useLayoutEffect(() => {
+        if (isEditing && !isSubmitting && saveFailure) {
+            saveButtonRef.current?.focus();
+        }
+    }, [isEditing, isSubmitting, saveFailure]);
 
     function handleOpenChange(open: boolean) {
         dismissFeedback();
@@ -101,7 +103,10 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
             if (!result || !isCurrent()) return;
 
             if (result.status === OPERATION_STATUS.error) {
-                showError(result.error);
+                const outcomeUnconfirmed = isUnconfirmedApiOutcome(result.error);
+                setSaveFailure({ outcomeUnconfirmed });
+
+                if (!outcomeUnconfirmed) showError(result.error);
                 return;
             }
 
@@ -111,11 +116,16 @@ export function useProfileEditor({ profile, onSave }: UseProfileEditorOptions) {
         } catch {
             if (!isCurrent()) return;
 
-            unexpectedErrorToastId.current = toast.error(t('saveError'), {
-                duration: Infinity,
-            });
+            setSaveFailure({ outcomeUnconfirmed: true });
         }
     }
 
-    return { form, isEditing, onSubmit, handleOpenChange };
+    return {
+        form,
+        isEditing,
+        onSubmit,
+        handleOpenChange,
+        saveButtonRef,
+        showUnconfirmedSave: !isSubmitting && saveFailure?.outcomeUnconfirmed === true,
+    };
 }

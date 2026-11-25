@@ -149,3 +149,13 @@ model RefreshToken {
   @@index([sessionId])
   @@map("refresh_tokens")
 }
+
+model RateLimitBucket {
+  key          String    @id
+  hitExpiresAt DateTime[] @map("hit_expires_at") @db.Timestamptz(3)
+  blockedUntil DateTime?  @map("blocked_until") @db.Timestamptz(3)
+  expiresAt    DateTime   @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}

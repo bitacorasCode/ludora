@@ -16,8 +16,14 @@ const NavigationGuardContext =
 
 export function NavigationGuardProvider({ children }: { children: ReactNode }) {
   const t = useTranslations('Common.unsavedChanges');
-  const { value, isOpen, handleOpenChange, confirmNavigation } =
-    useNavigationGuardController();
+  const {
+    value,
+    isOpen,
+    description,
+    handleOpenChange,
+    confirmNavigation,
+    restoreFocus,
+  } = useNavigationGuardController();
 
   return (
     <NavigationGuardContext.Provider value={value}>
@@ -27,10 +33,11 @@ export function NavigationGuardProvider({ children }: { children: ReactNode }) {
         open={isOpen}
         onOpenChange={handleOpenChange}
         title={t('title')}
-        description={t('description')}
+        description={description ?? t('description')}
         confirmText={t('confirm')}
         cancelText={t('cancel')}
         onConfirm={confirmNavigation}
+        onCloseAutoFocus={restoreFocus}
       />
     </NavigationGuardContext.Provider>
   );
@@ -48,14 +55,17 @@ export function useNavigationGuard() {
   return context;
 }
 
-export function useUnsavedChanges(hasUnsavedChanges: boolean) {
+export function useUnsavedChanges(
+  hasUnsavedChanges: boolean,
+  description?: string,
+) {
   const { registerBlocker, requestNavigation } = useNavigationGuard();
 
   useEffect(() => {
     if (!hasUnsavedChanges) return;
 
-    return registerBlocker();
-  }, [hasUnsavedChanges, registerBlocker]);
+    return registerBlocker(description);
+  }, [description, hasUnsavedChanges, registerBlocker]);
 
   return { requestNavigation };
 }

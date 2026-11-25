@@ -284,8 +284,14 @@ their socket IP; Render web-service requests have a separate platform-header pat
 These rules live in `ClientIpService` and `InternalRequestService`. The internal
 secret authenticates this metadata and does not replace the user's JWT.
 
-The current throttler storage is in memory per API process. Multiple replicas
-will need shared storage to enforce the same limits collectively.
+All API replicas share rate-limit counters in PostgreSQL. The guard keeps its
+existing limits, rolling hit windows, and block durations. Nest hashes the
+client tracker and route into a bucket key. PostgreSQL serializes updates for
+that key and uses its own clock for expiry and `Retry-After`. Each running API
+instance periodically removes expired buckets in batches, skipping rows locked
+by other requests or cleanup runs. Apply the shared rate-limit migration before
+starting the new API version. Once all replicas run it, they enforce the same
+limits collectively.
 
 ## Email
 
@@ -451,9 +457,8 @@ connection, and exits. See [Render Cron Jobs](https://render.com/docs/cronjobs).
 
 Verify client-IP handling, email delivery, and database access in the deployed
 environment. Configure Render's health check path as `/health`. The mail workers
-start with Nest and require no separate service. Add shared rate-limit storage
-before scaling replicas. Document how to back up and restore the deployment
-database.
+start with Nest and require no separate service. Verify the shared rate-limit
+migration and keep a usable [database backup](docs/postgresql-backup.md).
 
 ### Observability
 
@@ -477,4 +482,5 @@ identifiers. Request IDs are diagnostic IDs. Count and aggregate these events
 in the log platform to track volume and latency.
 
 The API smoke suite covers request ID handling. Dedicated assertions for timing,
-`429` records, and refresh outcome logs are deferred.
+`429` records, refresh outcome logs, and shared rate-limit behavior across
+replicas are deferred.

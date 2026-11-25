@@ -19,6 +19,7 @@ type ConfirmationDialogProps = {
   confirmText: string;
   cancelText: string;
   onConfirm: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
 export function ConfirmationDialog({
@@ -29,20 +30,23 @@ export function ConfirmationDialog({
   confirmText,
   cancelText,
   onConfirm,
+  onCloseAutoFocus,
 }: ConfirmationDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
 
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel type='button'>{cancelText}</AlertDialogCancel>
+        <AlertDialogFooter className='flex-col'>
+          <AlertDialogCancel type='button' variant='default'>
+            {cancelText}
+          </AlertDialogCancel>
 
-          <AlertDialogAction type='button' onClick={onConfirm}>
+          <AlertDialogAction type='button' variant='outline' onClick={onConfirm}>
             {confirmText}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Controller, type ControllerProps } from 'react-hook-form';
 
+import { Alert } from '@/components/feedback';
 import { FormTextareaField, SubmitButton } from '@/components/forms';
 import {
   ContentDialogClose,
@@ -28,10 +29,14 @@ export function ProfileEditor({
 }: ProfileEditorProps) {
   const t = useTranslations('Profile');
   const common = useTranslations('Common');
-  const { form, isEditing, onSubmit, handleOpenChange } = useProfileEditor({
-    profile,
-    onSave,
-  });
+  const {
+    form,
+    isEditing,
+    onSubmit,
+    handleOpenChange,
+    saveButtonRef,
+    showUnconfirmedSave,
+  } = useProfileEditor({ profile, onSave });
 
   function formatBioCounter(count: number, max: number) {
     return t('bio.counter', { count, max });
@@ -93,17 +98,27 @@ export function ProfileEditor({
             formatCounter={formatBioCounter}
           />
 
-          <div className='flex flex-wrap gap-3'>
-            <SubmitButton
-              isSubmitting={form.formState.isSubmitting}
-              mainText={common('actions.saveChanges')}
-              submittingText={common('status.saving')}
-            />
-            <ContentDialogClose asChild>
-              <Button type='button' variant='outline'>
-                {common('actions.cancel')}
-              </Button>
-            </ContentDialogClose>
+          <div>
+            {showUnconfirmedSave && (
+              <Alert
+                status='error'
+                title={t('saveUnconfirmed.title')}
+                message={t('saveUnconfirmed.message')}
+              />
+            )}
+            <div className='flex flex-wrap gap-3'>
+              <SubmitButton
+                ref={saveButtonRef}
+                isSubmitting={form.formState.isSubmitting}
+                mainText={common('actions.saveChanges')}
+                submittingText={common('status.saving')}
+              />
+              <ContentDialogClose asChild>
+                <Button type='button' variant='outline'>
+                  {common('actions.cancel')}
+                </Button>
+              </ContentDialogClose>
+            </div>
           </div>
         </fieldset>
       </form>

@@ -308,8 +308,13 @@
         "loadError": "We couldn't load your profile",
         "loading": "Loading profile",
         "saveError": "Your changes could not be saved. Please try again.",
+        "saveUnconfirmed": {
+            "message": "Your edits are still here. Select “Save changes” to try again.",
+            "title": "We couldn't confirm the save"
+        },
         "saved": "Profile updated.",
-        "title": "My profile"
+        "title": "My profile",
+        "unsavedChangesDescription": "Your avatar and bio will revert to the last saved version."
     },
     "Ranking": {
         "description": "Game rankings will appear here once matches begin.",

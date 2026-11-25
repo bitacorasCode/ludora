@@ -9,9 +9,11 @@ type NavigationAction = () => void;
 const BEFORE_UNLOAD_EVENT = 'beforeunload';
 
 export function useNavigationGuardController() {
-  const blockers = useRef(new Set<symbol>());
+  const blockers = useRef(new Map<symbol, string | undefined>());
   const pendingAction = useRef<NavigationAction | null>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [description, setDescription] = useState<string>();
 
   const isBlocked = useCallback(() => blockers.current.size > 0, []);
 
@@ -27,10 +29,10 @@ export function useNavigationGuardController() {
     [isBlocked],
   );
 
-  const registerBlocker = useCallback(() => {
+  const registerBlocker = useCallback((description?: string) => {
     const token = Symbol();
 
-    blockers.current.add(token);
+    blockers.current.set(token, description);
 
     if (blockers.current.size === 1) {
       window.addEventListener(BEFORE_UNLOAD_EVENT, handleBeforeUnload);
@@ -43,6 +45,7 @@ export function useNavigationGuardController() {
         window.removeEventListener(BEFORE_UNLOAD_EVENT, handleBeforeUnload);
 
         pendingAction.current = null;
+        previousFocus.current = null;
         setIsOpen(false);
       }
     };
@@ -57,7 +60,11 @@ export function useNavigationGuardController() {
 
       if (pendingAction.current !== null) return;
 
+      const focusedElement = document.activeElement;
+      previousFocus.current =
+        focusedElement instanceof HTMLElement ? focusedElement : null;
       pendingAction.current = action;
+      setDescription(Array.from(blockers.current.values()).at(-1));
       setIsOpen(true);
     },
     [isBlocked],
@@ -80,8 +87,19 @@ export function useNavigationGuardController() {
   function confirmNavigation() {
     const action = pendingAction.current;
 
+    previousFocus.current = null;
     closeDialog();
     action?.();
+  }
+
+  function restoreFocus(event: Event) {
+    const target = previousFocus.current;
+    previousFocus.current = null;
+
+    if (!target?.isConnected) return;
+
+    event.preventDefault();
+    target.focus({ preventScroll: true });
   }
 
   const value = useMemo(
@@ -97,5 +115,12 @@ export function useNavigationGuardController() {
     if (!open) closeDialog();
   }
 
-  return { value, isOpen, handleOpenChange, confirmNavigation };
+  return {
+    value,
+    isOpen,
+    description,
+    handleOpenChange,
+    confirmNavigation,
+    restoreFocus,
+  };
 }

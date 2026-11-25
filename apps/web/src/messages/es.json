@@ -308,8 +308,13 @@
         "loadError": "No pudimos cargar tu perfil",
         "loading": "Cargando perfil",
         "saveError": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+        "saveUnconfirmed": {
+            "message": "Tus cambios siguen aquí. Vuelve a pulsar «Guardar cambios».",
+            "title": "No pudimos confirmar el guardado"
+        },
         "saved": "Perfil actualizado.",
-        "title": "Mi perfil"
+        "title": "Mi perfil",
+        "unsavedChangesDescription": "Tu avatar y tu biografía volverán a la última versión guardada."
     },
     "Ranking": {
         "description": "Aquí aparecerán las clasificaciones de los juegos cuando comiencen las partidas.",
