@@ -1,0 +1,99 @@
+import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
+
+import type { Prisma, Room } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
+import { RoomPresenceRepository } from './repositories/room-presence.repository.js';
+import { getRoomPresenceCutoffs, ROOM_CLEANUP_INTERVAL_MS } from './room-presence.config.js';
+import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
+
+type RoomPresenceCutoffs = ReturnType<typeof getRoomPresenceCutoffs>;
+
+@Injectable()
+export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDestroy {
+    private readonly logger = new Logger(RoomPresenceService.name);
+    private cleanupTimer?: ReturnType<typeof setInterval>;
+    private activeCleanup?: Promise<void>;
+
+    constructor(
+        private readonly rooms: RoomRepository,
+        private readonly presence: RoomPresenceRepository,
+        private readonly prisma: PrismaService,
+    ) {}
+
+    onApplicationBootstrap(): void {
+        this.cleanupTimer = setInterval(() => {
+            this.activeCleanup ??= this.deleteIdleRooms()
+                .catch(() => this.logger.error('Idle room cleanup failed.'))
+                .finally(() => { this.activeCleanup = undefined; });
+        }, ROOM_CLEANUP_INTERVAL_MS).unref();
+    }
+
+    async onModuleDestroy(): Promise<void> {
+        clearInterval(this.cleanupTimer);
+        await this.activeCleanup;
+    }
+
+    async record(roomId: string, memberId: string, identity: RoomMemberIdentity) {
+        const accepted = await this.prisma.$transaction(async (tx) => {
+            const room = await this.rooms.lockById(roomId, tx);
+            const now = new Date();
+            const cutoffs = getRoomPresenceCutoffs(now.getTime());
+
+            if (!room || room.lastActiveAt <= cutoffs.idleSince) return false;
+
+            const member = await this.rooms.findMembership(room.id, identity, tx);
+
+            if (member?.id !== memberId) return false;
+
+            if (
+                member.lastSeenAt <= cutoffs.inactiveSince
+                && await this.presence.hasConnectedMember(room.id, cutoffs.connectedSince, tx)
+            ) {
+                await this.releaseInactiveMembers(room, cutoffs, tx);
+                return false;
+            }
+
+            await this.presence.touchMember(memberId, now, tx);
+            await this.rooms.touchRoom(room.id, now, tx);
+
+            return this.releaseInactiveMembers(room, cutoffs, tx);
+        }, ROOM_TRANSACTION_OPTIONS);
+
+        if (!accepted) throw new NotFoundException('This room membership is no longer available.');
+
+        return { accepted: true };
+    }
+
+    private async releaseInactiveMembers(
+        room: Pick<Room, 'id' | 'hostId'>,
+        { connectedSince, inactiveSince }: RoomPresenceCutoffs,
+        tx: Prisma.TransactionClient,
+    ) {
+        const inactive = await this.presence.findInactiveMembers(room.id, inactiveSince, tx);
+
+        if (!inactive.length) return true;
+
+        const departingHost = inactive.find(({ userId }) => userId === room.hostId);
+
+        if (departingHost) {
+            const successor = await this.rooms.findNextHost(room.id, departingHost.id, connectedSince, tx);
+
+            if (!successor?.userId) {
+                await this.rooms.deleteRoom(room.id, tx);
+                return false;
+            }
+
+            await this.rooms.assignHost(room.id, successor.userId, tx);
+        }
+
+        await this.presence.removeMembers(room.id, inactive.map(({ id }) => id), tx);
+
+        return true;
+    }
+
+    private async deleteIdleRooms() {
+        const { idleSince } = getRoomPresenceCutoffs();
+        await this.presence.deleteIdleRooms(idleSince);
+    }
+}

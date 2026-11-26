@@ -169,6 +169,8 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster and capacity to a guest with the corresponding `guestCredential` (`200`).               |
 | `POST` | `/rooms/:roomId/leave`       | Removes the authenticated membership identified by `memberId` and returns `{ accepted: true }` (`200`).             |
 | `POST` | `/rooms/:roomId/leave/guest` | Internal. Removes the guest membership using `memberId` and `guestCredential` (`200`).                             |
+| `POST` | `/rooms/:roomId/presence`    | Records a heartbeat for the authenticated `memberId` and returns `{ accepted: true }` (`200`).                       |
+| `POST` | `/rooms/:roomId/presence/guest` | Internal. Records a heartbeat for `memberId` using its `guestCredential` (`200`).                                  |
 | `POST` | `/rooms/:roomId/host`        | The current host can transfer ownership using `memberId` and a registered `targetMemberId` in the same room (`200`). |
 | `POST` | `/rooms/:roomId/kick`        | The current host can remove and block a member using `memberId` and `targetMemberId` (`200`).                          |
 | `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
@@ -188,9 +190,17 @@ Existing guest memberships were assigned numbers in join order. Registration
 reserves the localized guest alias format.
 
 Leaving and transferring ownership lock the same room row as joining. When
-the host leaves, the earliest-joined remaining registered member becomes
-host. If no registered member remains, closing the room removes its
+the host leaves, the earliest-joined connected registered member becomes
+host. If no eligible member remains, closing the room removes its
 memberships and invalidates its invitation.
+
+Heartbeats update the member and room timestamps under the room lock. A
+member is connected if its last signal is less than two minutes old. While
+the room has connected members, a heartbeat releases seats that have been
+inactive for five minutes and applies the same host succession rule. If the
+whole room disconnects, its seats are kept until 30 minutes after the last
+room activity. Nest sweeps expired rooms once a minute. Reads and joins apply
+the expiration deadline even between sweeps.
 
 Removing a member stores a room-scoped ban for the account or guest credential
 and frees the seat in the same transaction. Joining checks this ban even after
@@ -198,7 +208,8 @@ the host regenerates the invitation. A ban is removed when its room is deleted.
 
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host
-transfers, as well as bans, invitation rotation, and guest alias assignment.
+transfers, as well as bans, invitation rotation, guest alias assignment,
+presence, and room expiration.
 
 ### Authentication and sessions
 

@@ -7,6 +7,8 @@ import { CRYPTO_ENCODING, HASH_ALGORITHM } from '../common/constants/crypto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
+import { getRoomPresenceCutoffs } from './room-presence.config.js';
+import { RoomPresenceService } from './room-presence.service.js';
 import type { JoinGuestRoomDto } from './room-requests.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
@@ -27,6 +29,7 @@ export class RoomsService {
     constructor(
         private readonly roomRepository: RoomRepository,
         private readonly prisma: PrismaService,
+        private readonly presence: RoomPresenceService,
     ) { }
 
     create(hostId: string) {
@@ -60,11 +63,21 @@ export class RoomsService {
         return this.leave(roomId, memberId, getGuestIdentity(roomId, guestCredential));
     }
 
+    recordUserPresence(roomId: string, memberId: string, userId: string) {
+        return this.presence.record(roomId, memberId, { userId });
+    }
+
+    recordGuestPresence(roomId: string, memberId: string, guestCredential: string) {
+        return this.presence.record(roomId, memberId, getGuestIdentity(roomId, guestCredential));
+    }
+
     private join(inviteCode: string, member: JoiningMember) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.roomRepository.lockByInviteCode(inviteCode, tx);
+            const now = new Date();
+            const { idleSince } = getRoomPresenceCutoffs(now.getTime());
 
-            if (!room) {
+            if (!room || room.lastActiveAt <= idleSince) {
                 throw new NotFoundException('This invitation is no longer valid.', {
                     errorCode: ROOM_ERROR_CODES.invitationInvalid,
                 });
@@ -90,6 +103,7 @@ export class RoomsService {
                 ? identity
                 : { ...identity, guestNumber: await this.getAvailableGuestNumber(id, tx) };
             await this.roomRepository.addMember(id, newMember, tx);
+            await this.roomRepository.touchRoom(id, now, tx);
 
             return { id };
         }, ROOM_TRANSACTION_OPTIONS);
@@ -110,8 +124,9 @@ export class RoomsService {
     private leave(roomId: string, memberId: string, identity: RoomMemberIdentity) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.roomRepository.lockById(roomId, tx);
+            const { connectedSince, idleSince } = getRoomPresenceCutoffs();
 
-            if (!room) return { accepted: true };
+            if (!room || room.lastActiveAt <= idleSince) return { accepted: true };
 
             const membership = await this.roomRepository.findMembership(room.id, identity, tx);
 
@@ -123,7 +138,7 @@ export class RoomsService {
             }
 
             if ('userId' in identity && identity.userId === room.hostId) {
-                const nextHost = await this.roomRepository.findNextHost(room.id, membership.id, tx);
+                const nextHost = await this.roomRepository.findNextHost(room.id, membership.id, connectedSince, tx);
 
                 if (!nextHost?.userId) {
                     await this.roomRepository.deleteRoom(room.id, tx);
@@ -141,6 +156,7 @@ export class RoomsService {
 
     private async getForMember(roomId: string, identity: RoomMemberIdentity) {
         const membership = await this.roomRepository.findForMember(roomId, identity);
+        const { connectedSince, idleSince } = getRoomPresenceCutoffs();
 
         if (!membership) {
             await this.assertNotBanned(roomId, identity);
@@ -148,6 +164,8 @@ export class RoomsService {
         }
 
         const { room, id: memberId, userId } = membership;
+
+        if (room.lastActiveAt <= idleSince) throw new NotFoundException();
 
         return {
             capacity: room.capacity,
@@ -159,6 +177,7 @@ export class RoomsService {
                 guestNumber: member.guestNumber,
                 isHost: member.userId === room.hostId,
                 isRegistered: member.userId !== null,
+                isConnected: member.lastSeenAt > connectedSince,
             })),
         };
     }

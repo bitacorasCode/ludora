@@ -178,6 +178,7 @@
         },
         "forgotPassword": "Forgot your password?",
         "register": "Create an account",
+        "returnToRoomInvitation": "After signing in, you'll return to the invitation to join the room.",
         "sessionExpired": {
             "message": "Sign in again to continue.",
             "title": "Your session expired"
@@ -394,7 +395,7 @@
         "errors": {
             "ROOM_FULL": "All seats in this room are taken.",
             "ROOM_HOST_REQUIRED": "Only the current host can manage this room.",
-            "ROOM_HOST_TARGET_INVALID": "That player can no longer become the host. Choose another registered player.",
+            "ROOM_HOST_TARGET_INVALID": "That player can no longer become the host. Choose another connected player with an account.",
             "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link.",
             "ROOM_KICK_TARGET_INVALID": "That player can no longer be removed from the room.",
             "ROOM_MEMBERSHIP_CHANGED": "Your room membership has changed. Try again once the player list updates.",
@@ -402,10 +403,10 @@
         },
         "invite": {
             "accountDescription": "Join the private room with your Ludora account.",
-            "continueAsGuest": "Continue as guest",
+            "continueAsGuest": "Join as a guest",
             "copied": "Invitation link copied",
             "copy": "Copy invitation link",
-            "description": "Sign in with your Ludora account or join as a guest. The room assigns guest names automatically.",
+            "description": "Join with your account or as a guest. Guests get an automatically assigned name.",
             "error": "We couldn't join the room",
             "join": "Join room",
             "joining": "Joining room…",
@@ -429,7 +430,7 @@
         "leave": {
             "action": "Leave room",
             "description": "Leaving makes your seat available to another player.",
-            "hostDescription": "The registered player who joined earliest will become host. If no other registered player remains, the room will close.",
+            "hostDescription": "The longest-standing connected player with an account will become host. If none is connected, the room will close.",
             "title": "Leave this room?"
         },
         "loading": "Loading room…",
@@ -438,16 +439,18 @@
             "guest": "Guest",
             "guestAlias": "Guest #{number}",
             "host": "Host",
+            "offline": "Offline",
             "title": "Players"
         },
         "title": "Private room",
         "transfer": {
             "action": "Transfer host",
-            "description": "Another registered player will manage the room. You'll stay in the room as a player.",
+            "description": "Another connected player with an account will manage the room. You'll stay in the room as a player.",
             "player": "New host",
             "selectPlayer": "Choose a player",
             "submitting": "Transferring…"
-        }
+        },
+        "unavailable": "This room is no longer available."
     },
     "RouteError": {
         "description": "Please try again. If the problem continues, you can return to the home page.",

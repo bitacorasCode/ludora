@@ -59,10 +59,12 @@ export async function getRoom(roomId: string, signal?: AbortSignal) {
     return guestResult;
 }
 
-export async function leaveRoomMember(roomId: string, { memberId, isGuest }: RoomViewer) {
-    const path = `${ROOMS_ENDPOINT}/${roomId}/leave`;
+async function mutateRoomAsMember(path: string, { memberId, isGuest }: RoomViewer, signal?: AbortSignal) {
+    const options = { signal };
 
-    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, { memberId }), roomMutationSchema);
+    if (!isGuest) {
+        return parseApiResponse(await authenticatedApi.post(path, { memberId }, options), roomMutationSchema);
+    }
 
     const guestCredential = await getRoomGuestCredential();
 
@@ -71,9 +73,17 @@ export async function leaveRoomMember(roomId: string, { memberId, isGuest }: Roo
     }
 
     return parseApiResponse(
-        await publicApi.post(`${path}/guest`, { memberId, guestCredential }),
+        await publicApi.post(`${path}/guest`, { memberId, guestCredential }, options),
         roomMutationSchema,
     );
+}
+
+export function leaveRoomMember(roomId: string, viewer: RoomViewer) {
+    return mutateRoomAsMember(`${ROOMS_ENDPOINT}/${roomId}/leave`, viewer);
+}
+
+export function recordRoomPresence(roomId: string, viewer: RoomViewer, signal: AbortSignal) {
+    return mutateRoomAsMember(`${ROOMS_ENDPOINT}/${roomId}/presence`, viewer, signal);
 }
 
 export async function assignRoomHost(roomId: string, memberId: string, targetMemberId: string) {

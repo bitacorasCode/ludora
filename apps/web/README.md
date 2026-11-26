@@ -429,10 +429,18 @@ the browser fetches the roster every eight seconds and updates the list in
 place. Polling pauses in a hidden tab and resumes when the tab becomes visible.
 The roster endpoint checks room membership on each request.
 
+The lobby sends a presence heartbeat every 30 seconds and when the tab becomes
+visible. Presence is separate from roster polling and continues in a hidden tab
+while its browser allows timers and network requests. A player appears offline
+after two minutes without a signal. If others remain connected, the seat is
+released after five minutes. A room with everyone disconnected expires after
+30 minutes of inactivity.
+
 Registered members and guests can leave from the lobby. The host can hand
-over control to another registered member and remain in the room. When the
-host leaves, the longest-standing remaining registered member takes over.
-The room closes if no registered member remains.
+over control to another connected member with an account and remain in the
+room. When the host leaves or their seat expires, the longest-standing
+connected member with an account takes over. The room closes if nobody
+qualifies.
 
 The host can remove a player to free their seat and block the same account
 or guest session from rejoining. Regenerating the invitation invalidates the
@@ -441,7 +449,8 @@ previous link and keeps existing players in the room.
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, reloading as a member, updating the visible roster
 from a second browser, leaving, transferring ownership, removing members,
-regenerating invitations, and allocating distinct guest aliases.
+regenerating invitations, allocating distinct guest aliases, and tracking
+presence through disconnects and room expiration.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

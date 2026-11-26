@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { TransitionAlert } from '@/components/feedback';
 import { FormTextField, SubmitButton } from '@/components/forms';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
-import { type AccountSection, APP_ROUTES } from '@/config/routes';
+import { APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
 import { Link } from '@/i18n/navigation';
 import type { ActionError } from '@/lib/actions';
@@ -13,15 +13,14 @@ import { type AuthReturnTo, getAuthLocation } from '@/lib/auth/return-to';
 
 import { LOGIN_ERROR_CODES, LOGIN_FORM_ID } from '../config';
 import useLoginForm from '../hooks/use-login-form';
-import { LoginFormCard, LoginNotice, type LoginNoticeProps } from './login-form-card';
+import { LoginFormCard } from './login-form-card';
+import { LoginNotice, type LoginNoticeProps } from './login-notice';
 
 export function LoginPageContent({
-  returnSection,
-  returnTo = returnSection?.href,
+  returnTo,
   socialAuthError,
   ...notice
 }: LoginNoticeProps & {
-  returnSection?: AccountSection;
   returnTo?: AuthReturnTo;
   socialAuthError?: ActionError;
 }) {
@@ -36,7 +35,7 @@ export function LoginPageContent({
   } = useLoginForm(returnTo);
 
   return (
-    <LoginFormCard returnSection={returnSection}>
+    <LoginFormCard returnTo={returnTo}>
       <LoginNotice {...notice} />
       <SocialAuthOptions
         disabled={isSubmitting}

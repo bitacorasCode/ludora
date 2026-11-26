@@ -23,6 +23,7 @@ type RosterUpdate = {
 };
 
 export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomDetails {
+  const t = useTranslations('Rooms');
   const errors = useTranslations('Rooms.errors');
   const router = useRouter();
   const { execute } = useProtectedRequest();
@@ -68,7 +69,8 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
           return;
         }
         if (statusCode === HTTP_STATUS.notFound && errorCode !== API_ERROR_CODES.invalidResponse) {
-          router.refresh();
+          toast.error(t('unavailable'));
+          router.replace(APP_ROUTES.games);
           return;
         }
         if (statusCode === HTTP_STATUS.tooManyRequests && retryAfterSeconds) {
@@ -91,7 +93,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       stopPolling();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [errors, execute, initialRoster, roomId, router]);
+  }, [errors, execute, initialRoster, roomId, router, t]);
 
   return update?.initialRoster === initialRoster ? update.roster : initialRoster;
 }

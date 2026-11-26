@@ -30,8 +30,8 @@ export class RoomRepository {
     }
 
     async lockByInviteCode(inviteCode: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity'>[]>`
-            SELECT id, capacity
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity' | 'lastActiveAt'>[]>`
+            SELECT id, capacity, last_active_at AS "lastActiveAt"
             FROM rooms
             WHERE invite_code = ${inviteCode}
             FOR UPDATE
@@ -41,8 +41,8 @@ export class RoomRepository {
     }
 
     async lockById(roomId: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode'>[]>`
-            SELECT id, host_id AS "hostId", invite_code AS "inviteCode"
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode' | 'lastActiveAt'>[]>`
+            SELECT id, host_id AS "hostId", invite_code AS "inviteCode", last_active_at AS "lastActiveAt"
             FROM rooms
             WHERE id = ${roomId}::uuid
             FOR UPDATE
@@ -54,7 +54,7 @@ export class RoomRepository {
     findMembership(roomId: string, identity: RoomMemberIdentity, tx: Prisma.TransactionClient) {
         return tx.roomMember.findFirst({
             where: { roomId, ...identity },
-            select: { id: true },
+            select: { id: true, lastSeenAt: true },
         });
     }
 
@@ -88,7 +88,7 @@ export class RoomRepository {
     findMemberById(roomId: string, memberId: string, tx: Prisma.TransactionClient) {
         return tx.roomMember.findUnique({
             where: { id: memberId, roomId },
-            select: { userId: true, guestCredentialHash: true },
+            select: { userId: true, guestCredentialHash: true, lastSeenAt: true },
         });
     }
 
@@ -109,12 +109,13 @@ export class RoomRepository {
         return tx.roomBan.create({ data: { roomId, userId, guestCredentialHash }, select: { id: true } });
     }
 
-    findNextHost(roomId: string, departingMemberId: string, tx: Prisma.TransactionClient) {
+    findNextHost(roomId: string, departingMemberId: string, connectedSince: Date, tx: Prisma.TransactionClient) {
         return tx.roomMember.findFirst({
             where: {
                 roomId,
                 id: { not: departingMemberId },
                 userId: { not: null },
+                lastSeenAt: { gt: connectedSince },
             },
             orderBy: MEMBERSHIP_ORDER,
             select: { userId: true },
@@ -125,6 +126,14 @@ export class RoomRepository {
         return tx.room.update({
             where: { id: roomId },
             data: { hostId },
+            select: { id: true },
+        });
+    }
+
+    touchRoom(roomId: string, lastActiveAt: Date, tx: Prisma.TransactionClient) {
+        return tx.room.update({
+            where: { id: roomId },
+            data: { lastActiveAt },
             select: { id: true },
         });
     }
@@ -152,12 +161,14 @@ export class RoomRepository {
                         capacity: true,
                         hostId: true,
                         inviteCode: true,
+                        lastActiveAt: true,
                         members: {
                             orderBy: MEMBERSHIP_ORDER,
                             select: {
                                 id: true,
                                 userId: true,
                                 guestNumber: true,
+                                lastSeenAt: true,
                                 user: { select: { nickname: true } },
                             },
                         },

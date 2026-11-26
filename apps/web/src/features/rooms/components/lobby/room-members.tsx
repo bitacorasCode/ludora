@@ -35,7 +35,12 @@ export function RoomMembers({ roster: { capacity, members }, isPending, onRemove
                 key={member.id}
                 className='flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0'
               >
-                <span className='min-w-0 wrap-break-word font-medium'>{displayName}</span>
+                <div className='min-w-0'>
+                  <span className='wrap-break-word font-medium'>{displayName}</span>
+                  {!member.isConnected && (
+                    <span className='block text-sm text-muted-foreground'>{t('offline')}</span>
+                  )}
+                </div>
                 {member.isHost && <span className='text-muted-foreground'>{t('host')}</span>}
                 {onRemoveMember && !member.isHost && (
                   <KickRoomMemberButton

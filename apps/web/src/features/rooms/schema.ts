@@ -23,6 +23,7 @@ export const roomRosterSchema = z.object({
         guestNumber: z.int().positive().nullable(),
         isHost: z.boolean(),
         isRegistered: z.boolean(),
+        isConnected: z.boolean(),
     })),
 });
 

@@ -19,14 +19,14 @@ import { RoomModerationService } from './room-moderation.service.js';
 import {
     type GuestRoomAccessDto,
     guestRoomAccessSchema,
+    type GuestRoomMemberDto,
+    guestRoomMemberSchema,
     type JoinGuestRoomDto,
     joinGuestRoomSchema,
     type JoinRoomDto,
     joinRoomSchema,
-    type LeaveGuestRoomDto,
-    leaveGuestRoomSchema,
-    type LeaveRoomDto,
-    leaveRoomSchema,
+    type RoomMemberDto,
+    roomMemberSchema,
     type RoomMemberTargetDto,
     roomMemberTargetSchema,
     type RotateRoomInviteDto,
@@ -95,7 +95,7 @@ export class RoomsController {
     @Header('Cache-Control', 'no-store')
     leaveRoom(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: leaveRoomSchema }) { memberId }: LeaveRoomDto,
+        @Body({ schema: roomMemberSchema }) { memberId }: RoomMemberDto,
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
         return this.roomsService.leaveAsUser(roomId, memberId, userId);
@@ -107,9 +107,32 @@ export class RoomsController {
     @Header('Cache-Control', 'no-store')
     leaveGuestRoom(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: leaveGuestRoomSchema }) { memberId, guestCredential }: LeaveGuestRoomDto,
+        @Body({ schema: guestRoomMemberSchema }) { memberId, guestCredential }: GuestRoomMemberDto,
     ) {
         return this.roomsService.leaveAsGuest(roomId, memberId, guestCredential);
+    }
+
+    @Post(':roomId/presence')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    recordPresence(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: roomMemberSchema }) { memberId }: RoomMemberDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomsService.recordUserPresence(roomId, memberId, userId);
+    }
+
+    @Post(':roomId/presence/guest')
+    @UseGuards(InternalRequestGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    recordGuestPresence(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestRoomMemberSchema }) { memberId, guestCredential }: GuestRoomMemberDto,
+    ) {
+        return this.roomsService.recordGuestPresence(roomId, memberId, guestCredential);
     }
 
     @Post(':roomId/host')

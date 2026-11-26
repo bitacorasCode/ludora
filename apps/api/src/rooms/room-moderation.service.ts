@@ -6,6 +6,7 @@ import { ConflictException, ForbiddenException, Injectable } from '@nestjs/commo
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
+import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import type { RoomMemberTargetDto, RotateRoomInviteDto } from './room-requests.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
@@ -21,8 +22,8 @@ export class RoomModerationService {
             const room = await this.lockRoomForHost(roomId, userId, memberId, tx);
             const target = await this.roomRepository.findMemberById(room.id, targetMemberId, tx);
 
-            if (!target?.userId || target.userId === userId) {
-                throw new ConflictException('Choose another registered member of this room.', {
+            if (!target?.userId || target.userId === userId || target.lastSeenAt <= getRoomPresenceCutoffs().connectedSince) {
+                throw new ConflictException('Choose another connected registered member of this room.', {
                     errorCode: ROOM_ERROR_CODES.hostTargetInvalid,
                 });
             }
@@ -65,7 +66,8 @@ export class RoomModerationService {
 
     private async lockRoomForHost(roomId: string, userId: string, memberId: string, tx: Prisma.TransactionClient) {
         const room = await this.roomRepository.lockById(roomId, tx);
-        const host = room?.hostId === userId
+        const { idleSince } = getRoomPresenceCutoffs();
+        const host = room?.hostId === userId && room.lastActiveAt > idleSince
             ? await this.roomRepository.findMembership(room.id, { userId }, tx)
             : null;
 

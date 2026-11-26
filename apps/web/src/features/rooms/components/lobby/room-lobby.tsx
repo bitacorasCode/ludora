@@ -8,6 +8,7 @@ import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 
 import { useRoomMembershipActions } from '../../hooks/use-room-membership-actions';
+import { useRoomPresence } from '../../hooks/use-room-presence';
 import { useRoomRoster } from '../../hooks/use-room-roster';
 import type { RoomDetails } from '../../schema';
 import { CopyRoomInvite } from './host/copy-room-invite';
@@ -23,10 +24,14 @@ export function RoomLobby({ roomId, initialRoom, locale }: RoomLobbyProps) {
   const room = useRoomRoster(roomId, initialRoom);
   const { leave, transferHost, removePlayer, regenerateInvite, isPending } = useRoomMembershipActions(roomId);
   const { inviteCode, members, viewer } = room;
+  useRoomPresence(roomId, viewer);
+
   const invitationPath = inviteCode
     ? getPathname({ href: getRoomInvitationPath(inviteCode), locale })
     : null;
-  const hostCandidates = members.filter((member) => member.isRegistered && member.id !== viewer.memberId);
+  const hostCandidates = members.filter(
+    (member) => member.isRegistered && member.isConnected && member.id !== viewer.memberId,
+  );
 
   function leaveCurrentRoom() {
     leave(viewer);

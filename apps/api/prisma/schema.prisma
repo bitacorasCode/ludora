@@ -103,17 +103,19 @@ model UserProfile {
 }
 
 model Room {
-  id         String   @id @default(uuid()) @db.Uuid
-  hostId     String   @map("host_id") @db.Uuid
-  capacity   Int      @default(6)
-  inviteCode String   @unique @map("invite_code")
-  createdAt  DateTime @default(now()) @map("created_at")
+  id           String   @id @default(uuid()) @db.Uuid
+  hostId       String   @map("host_id") @db.Uuid
+  capacity     Int      @default(6)
+  inviteCode   String   @unique @map("invite_code")
+  createdAt    DateTime @default(now()) @map("created_at")
+  lastActiveAt DateTime @default(now()) @map("last_active_at")
 
   host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
   members RoomMember[]
   bans    RoomBan[]
 
   @@index([hostId])
+  @@index([lastActiveAt])
   @@map("rooms")
 }
 
@@ -126,6 +128,7 @@ model RoomMember {
   guestNumber         Int?     @map("guest_number")
   guestCredentialHash String?  @map("guest_credential_hash")
   joinedAt            DateTime @default(now()) @map("joined_at")
+  lastSeenAt          DateTime @default(now()) @map("last_seen_at")
 
   room Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
