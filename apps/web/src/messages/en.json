@@ -393,7 +393,7 @@
             "signIn": "Sign in to create a room"
         },
         "errors": {
-            "ROOM_FULL": "All seats in this room are taken.",
+            "ROOM_FULL": "The room is full. Try again when a seat becomes available.",
             "ROOM_HOST_REQUIRED": "Only the current host can manage this room.",
             "ROOM_HOST_TARGET_INVALID": "That player can no longer become the host. Choose another connected player with an account.",
             "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link.",

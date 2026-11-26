@@ -1,33 +1,45 @@
-'use client';
-
+import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { useTranslations } from 'next-intl';
-import type { SubmitEvent } from 'react';
+import { type SubmitEvent, useEffect, useRef } from 'react';
 
+import { Alert } from '@/components/feedback';
 import { SubmitButton } from '@/components/forms';
 import { cn } from '@/lib/utils';
 
-import { useRoomJoin } from '../../hooks/use-room-join';
+export function RoomJoinForm({ asGuest, isPending, isRoomFull, onJoin }: {
+  asGuest: boolean;
+  isPending: boolean;
+  isRoomFull: boolean;
+  onJoin: () => void;
+}) {
+  const t = useTranslations('Rooms');
+  const submitButton = useRef<HTMLButtonElement>(null);
+  const hadSubmitFocus = useRef(false);
 
-export function RoomJoinForm({ inviteCode, asGuest = false }: { inviteCode: string; asGuest?: boolean }) {
-  const t = useTranslations('Rooms.invite');
-  const { joinWithAccount, joinAsGuest, isPending } = useRoomJoin(inviteCode);
-  const join = asGuest ? joinAsGuest : joinWithAccount;
+  useEffect(() => {
+    if (!isPending && isRoomFull && hadSubmitFocus.current && document.activeElement === document.body) {
+      submitButton.current?.focus({ preventScroll: true });
+    }
+  }, [isPending, isRoomFull]);
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    join();
+    hadSubmitFocus.current = document.activeElement === submitButton.current;
+    onJoin();
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-busy={isPending}>
+    <form className='flex min-w-0 flex-col items-start gap-3' onSubmit={handleSubmit} aria-busy={isPending}>
       <SubmitButton
+        ref={submitButton}
         className={cn('min-h-11', asGuest && 'w-full sm:w-auto')}
         size='lg'
         variant={asGuest ? 'outline' : 'default'}
         isSubmitting={isPending}
-        mainText={t(asGuest ? 'continueAsGuest' : 'join')}
-        submittingText={t('joining')}
+        mainText={t(asGuest ? 'invite.continueAsGuest' : 'invite.join')}
+        submittingText={t('invite.joining')}
       />
+      {isRoomFull && <Alert status='warning' message={t(`errors.${ROOM_ERROR_CODES.full}`)} />}
     </form>
   );
 }

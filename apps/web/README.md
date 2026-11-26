@@ -444,13 +444,16 @@ qualifies.
 
 The host can remove a player to free their seat and block the same account
 or guest session from rejoining. Regenerating the invitation invalidates the
-previous link and keeps existing players in the room.
+previous link and keeps existing players in the room. When the API confirms an
+invalid invitation, the page replaces the join choices with instructions to ask
+the host for a new link and keeps the link back to Games.
 
 Deferred room coverage includes creation, copying invitations, joining through
-sign-in or as a guest, reloading as a member, updating the visible roster
-from a second browser, leaving, transferring ownership, removing members,
-regenerating invitations, allocating distinct guest aliases, and tracking
-presence through disconnects and room expiration.
+sign-in or as a guest, retrying from the inline full-room notice after a seat
+opens, invalid-link recovery, reloading as a member, updating the visible
+roster from a second browser, leaving, transferring ownership,
+removing members, regenerating invitations, allocating distinct guest aliases,
+and tracking presence through disconnects and room expiration.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

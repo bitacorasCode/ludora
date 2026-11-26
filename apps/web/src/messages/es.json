@@ -393,7 +393,7 @@
             "signIn": "Inicia sesión para crear una sala"
         },
         "errors": {
-            "ROOM_FULL": "Todas las plazas de esta sala están ocupadas.",
+            "ROOM_FULL": "La sala está llena. Vuelve a intentarlo cuando se libere una plaza.",
             "ROOM_HOST_REQUIRED": "Solo el anfitrión actual puede gestionar esta sala.",
             "ROOM_HOST_TARGET_INVALID": "Ese jugador ya no puede ser anfitrión. Elige a otro jugador conectado con cuenta.",
             "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión.",

@@ -1,7 +1,8 @@
 'use client';
 
+import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { APP_ROUTES } from '@/config/routes';
 import { useActionErrorToast, useProtectedRequest, useRequestScope } from '@/hooks';
@@ -13,6 +14,7 @@ import { joinRoomAsGuest, joinRoomWithAccount, prepareRoomGuest } from '../actio
 import type { RoomReference } from '../schema';
 
 type JoinOperation = (isCurrent: () => boolean) => Promise<ActionResult<RoomReference> | null>;
+type JoinErrorCode = typeof ROOM_ERROR_CODES.full | typeof ROOM_ERROR_CODES.invitationInvalid;
 
 export function useRoomJoin(inviteCode: string) {
   const t = useTranslations('Rooms.invite');
@@ -21,10 +23,12 @@ export function useRoomJoin(inviteCode: string) {
   const { execute } = useProtectedRequest();
   const { capture } = useRequestScope();
   const router = useRouter();
+  const [joinErrorCode, setJoinErrorCode] = useState<JoinErrorCode | null>(null);
   const [isPending, startTransition] = useTransition();
+  const isInvitationInvalid = joinErrorCode === ROOM_ERROR_CODES.invitationInvalid;
 
   function submit(operation: JoinOperation) {
-    if (isPending) return;
+    if (isPending || isInvitationInvalid) return;
 
     dismissError();
     const isCurrent = capture();
@@ -35,13 +39,24 @@ export function useRoomJoin(inviteCode: string) {
 
         if (!result || !isCurrent()) return;
         if (result.status === OPERATION_STATUS.error) {
+          const { errorCode } = result.error;
+
+          if (errorCode === ROOM_ERROR_CODES.full || errorCode === ROOM_ERROR_CODES.invitationInvalid) {
+            setJoinErrorCode(errorCode);
+            return;
+          }
+
+          setJoinErrorCode(null);
           showError(result.error);
           return;
         }
 
         router.replace(`${APP_ROUTES.rooms}/${result.data.id}`);
       } catch {
-        if (isCurrent()) showError({ errorCode: ACTION_ERROR_CODES.unexpected });
+        if (!isCurrent()) return;
+
+        setJoinErrorCode(null);
+        showError({ errorCode: ACTION_ERROR_CODES.unexpected });
       }
     });
   }
@@ -60,5 +75,11 @@ export function useRoomJoin(inviteCode: string) {
     }));
   }
 
-  return { joinWithAccount, joinAsGuest, isPending };
+  return {
+    joinWithAccount,
+    joinAsGuest,
+    isInvitationInvalid,
+    isPending,
+    isRoomFull: joinErrorCode === ROOM_ERROR_CODES.full,
+  };
 }
