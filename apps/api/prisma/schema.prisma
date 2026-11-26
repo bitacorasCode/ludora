@@ -121,7 +121,9 @@ model RoomMember {
   id                  String   @id @default(uuid()) @db.Uuid
   roomId              String   @map("room_id") @db.Uuid
   userId              String?  @map("user_id") @db.Uuid
+  /// Preserved for memberships created before automatic guest aliases.
   guestName           String?  @map("guest_name")
+  guestNumber         Int?     @map("guest_number")
   guestCredentialHash String?  @map("guest_credential_hash")
   joinedAt            DateTime @default(now()) @map("joined_at")
 
@@ -130,6 +132,7 @@ model RoomMember {
 
   @@unique([roomId, userId])
   @@unique([roomId, guestCredentialHash])
+  @@unique([roomId, guestNumber])
   @@index([userId])
   @@map("room_members")
 }

@@ -376,6 +376,7 @@
             "confirmPasswordRequired": "Repeat your password.",
             "emailInvalid": "Enter a valid email address.",
             "nicknameMin": "Use at least {minLength} characters.",
+            "nicknameReserved": "Choose a different nickname. This format is reserved for room guests.",
             "passwordMin": "Use at least {minLength} characters.",
             "passwordMismatch": "The passwords do not match."
         },
@@ -404,12 +405,8 @@
             "continueAsGuest": "Continue as guest",
             "copied": "Invitation link copied",
             "copy": "Copy invitation link",
-            "description": "Sign in to play with your Ludora account, or choose a name to join as a guest.",
+            "description": "Sign in with your Ludora account or join as a guest. The room assigns guest names automatically.",
             "error": "We couldn't join the room",
-            "guestName": {
-                "label": "Your name in the room",
-                "required": "Enter a name to join the room."
-            },
             "join": "Join room",
             "joining": "Joining room…",
             "manualCopy": "Copy this link manually",
@@ -439,6 +436,7 @@
         "members": {
             "count": "{occupied} of {capacity} seats filled",
             "guest": "Guest",
+            "guestAlias": "Guest #{number}",
             "host": "Host",
             "title": "Players"
         },
@@ -462,7 +460,7 @@
             "AUTH_OAUTH_CANCELLED": "You cancelled Google sign-in. Try again or sign in with your email and password.",
             "AUTH_OAUTH_EMAIL_MISMATCH": "Use the email address associated with your account to complete registration.",
             "AUTH_OAUTH_EMAIL_REQUIRED": "Enter an email address to complete registration.",
-            "AUTH_OAUTH_FLOW_INVALID": "Your sign-in attempt has expired or is no longer valid. Please start again.",
+            "AUTH_OAUTH_FLOW_INVALID": "Your Google sign-in attempt has expired or is no longer valid. Select “Continue with Google” to start a new attempt.",
             "AUTH_OAUTH_IDENTITY_ALREADY_LINKED": "This account is already registered. Please sign in again.",
             "AUTH_OAUTH_REGISTRATION_INVALID": "Your pending registration has expired or is no longer valid. Please start again.",
             "AUTH_OAUTH_UNAVAILABLE": "Google sign-in is temporarily unavailable. Try again with Google, or sign in with your email if your account has a password."

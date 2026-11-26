@@ -6,6 +6,12 @@
   Tests that exercise Spanish translations must retain the corresponding
   localized input and expectations.
 
+# Pre-release data
+
+- Treat existing records as development data until the user confirms the
+  first public release. Skip compatibility paths for hypothetical legacy
+  records. The user will handle the database reset before launch.
+
 # Code organization
 
 - Keep feature UI in `apps/web/src/features/<feature>/components`, even when

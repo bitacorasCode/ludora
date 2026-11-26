@@ -4,9 +4,10 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 
 import { NODE_ENVIRONMENT } from '@/config/environment';
+import { findAccountSection } from '@/config/routes';
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
-import { oauthCallbackCookieSchema, oauthFlowCookieSchema, oauthRegistrationCookieSchema } from './schemas';
+import { oauthCallbackCookieSchema, oauthFlowCookieSchema, oauthRegistrationCookieSchema, oauthRetryCookieSchema } from './schemas';
 
 const EXPIRED_COOKIE_MAX_AGE_SECONDS = 0;
 const OAUTH_CALLBACK_TTL_SECONDS = 120;
@@ -23,6 +24,10 @@ const OAUTH_COOKIE_NAMES = {
     registration: {
         production: '__Host-ludora_oauth_registration',
         local: 'ludora_oauth_registration',
+    },
+    retry: {
+        production: '__Host-ludora_oauth_retry',
+        local: 'ludora_oauth_retry',
     },
 } as const;
 
@@ -59,13 +64,13 @@ async function readCookie<TSchema extends z.ZodType>(
     return result.success ? result.data : null;
 }
 
-async function writeCookie(kind: CookieKind, data: unknown, expiresAt: string) {
+async function writeCookie(kind: CookieKind, data: unknown, expiresAt?: string) {
     const cookieStore = await cookies();
     const { name, options } = getCookieSettings(kind);
 
     cookieStore.set(name, JSON.stringify(data), {
         ...options,
-        expires: new Date(expiresAt),
+        expires: expiresAt ? new Date(expiresAt) : undefined,
     });
 }
 
@@ -79,11 +84,14 @@ async function deleteCookie(kind: CookieKind) {
     });
 }
 
-export function createOAuthFlowCookie({
+export async function createOAuthFlowCookie({
     expiresAt,
     ...data
 }: z.infer<typeof oauthFlowCookieSchema> & { expiresAt: string }) {
-    return writeCookie('flow', data, expiresAt);
+    await writeCookie('flow', data, expiresAt);
+
+    const { state, locale, returnTo } = data;
+    await writeCookie('retry', { state, locale, returnTo: findAccountSection(returnTo)?.href });
 }
 
 export function getOAuthFlowCookie() {
@@ -92,6 +100,18 @@ export function getOAuthFlowCookie() {
 
 export function deleteOAuthFlowCookie() {
     return deleteCookie('flow');
+}
+
+export async function getOAuthRetryContext(state?: string) {
+    if (!state) return null;
+
+    const context = await readCookie('retry', oauthRetryCookieSchema);
+
+    return context?.state === state ? context : null;
+}
+
+export function deleteOAuthRetryCookie() {
+    return deleteCookie('retry');
 }
 
 export async function createOAuthCallbackCookie(data: z.infer<typeof oauthCallbackCookieSchema>) {

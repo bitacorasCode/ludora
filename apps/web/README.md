@@ -255,17 +255,19 @@ expiration. The staged callback expires after two minutes. The continuation
 page receives its callback ID and destination information. Production cookies
 are Secure and use the `__Host-` prefix. Deletion preserves their Secure and path
 attributes. Callback redirects are local, noncached, and suppress referrers.
-Errors return to localized login with safe error metadata. Google cancellation
-and temporary unavailability appear in the form above the Google button. The
-continuation page uses the matching callback and flow cookies to preserve the
-locale and validated destination even if the completion request is interrupted.
-A callback with a missing or mismatched state leaves the active authorization
-cookie intact.
+Errors return to localized login with safe error metadata. Google cancellation,
+temporary unavailability, and expired or invalid attempts appear above the
+Google button. A separate browser-session cookie stores the attempt state,
+locale, and allowed Account destination for retry navigation. It can restore
+that context after the authorization cookie expires if the state still matches.
+The continuation page uses matching cookies to preserve the origin even if
+the completion request is interrupted. A callback with a missing or mismatched
+state leaves the active authorization cookie intact.
 
 Updating callback coverage for the staging redirect, matching ID and state,
-cookie consumption, interrupted completion, and serialization with a concurrent
-refresh is deferred until requested. A live Google sign-in remains a separate
-deployment check.
+cookie consumption, interrupted completion, retry navigation after expiry,
+and serialization with a concurrent refresh is deferred until requested.
+A live Google sign-in remains a separate deployment check.
 
 ## Account settings
 
@@ -415,7 +417,9 @@ are covered by Playwright rather than jsdom alone.
 Browser navigation coverage includes the shared English 404 for unknown
 localized routes and missing root-level files.
 
-An invitation link lets users join with their account or choose a guest name.
+An invitation link lets users join with their account or as a guest. The lobby
+shows a localized name such as `Guest #1`, assigned automatically by the API.
+Reloading keeps the same alias while the guest is a member of the room.
 Sign-in and registration preserve the invitation as a validated return
 destination. Guest access uses an HTTP-only browser session cookie, which
 allows a guest to reload a room with the same membership.
@@ -436,8 +440,8 @@ previous link and keeps existing players in the room.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, reloading as a member, updating the visible roster
-from a second browser, leaving, transferring ownership, removing members, and
-regenerating invitations.
+from a second browser, leaving, transferring ownership, removing members,
+regenerating invitations, and allocating distinct guest aliases.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

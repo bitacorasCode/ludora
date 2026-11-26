@@ -376,6 +376,7 @@
             "confirmPasswordRequired": "Repite la contraseña.",
             "emailInvalid": "Introduce un correo válido.",
             "nicknameMin": "Usa al menos {minLength} caracteres.",
+            "nicknameReserved": "Elige otro apodo. Este formato está reservado para los invitados de las salas.",
             "passwordMin": "Usa al menos {minLength} caracteres.",
             "passwordMismatch": "Las contraseñas no coinciden."
         },
@@ -404,12 +405,8 @@
             "continueAsGuest": "Continuar como invitado",
             "copied": "Enlace de invitación copiado",
             "copy": "Copiar enlace de invitación",
-            "description": "Inicia sesión para jugar con tu cuenta de Ludora o elige un nombre para entrar como invitado.",
+            "description": "Inicia sesión con tu cuenta de Ludora o entra como invitado. La sala asigna automáticamente el nombre de los invitados.",
             "error": "No pudimos unirte a la sala",
-            "guestName": {
-                "label": "Tu nombre en la sala",
-                "required": "Introduce un nombre para entrar a la sala."
-            },
             "join": "Entrar a la sala",
             "joining": "Entrando a la sala…",
             "manualCopy": "Copia este enlace manualmente",
@@ -439,6 +436,7 @@
         "members": {
             "count": "{occupied} de {capacity} plazas ocupadas",
             "guest": "Invitado",
+            "guestAlias": "Invitado #{number}",
             "host": "Anfitrión",
             "title": "Jugadores"
         },
@@ -462,7 +460,7 @@
             "AUTH_OAUTH_CANCELLED": "Cancelaste el acceso con Google. Puedes volver a intentarlo o iniciar sesión con correo y contraseña.",
             "AUTH_OAUTH_EMAIL_MISMATCH": "Usa el correo asociado a tu cuenta para completar el registro.",
             "AUTH_OAUTH_EMAIL_REQUIRED": "Introduce un correo electrónico para completar el registro.",
-            "AUTH_OAUTH_FLOW_INVALID": "Tu intento de acceso ha caducado o ya no es válido. Vuelve a empezar.",
+            "AUTH_OAUTH_FLOW_INVALID": "Tu intento de acceso con Google caducó o ya no es válido. Pulsa «Continuar con Google» para iniciar uno nuevo.",
             "AUTH_OAUTH_IDENTITY_ALREADY_LINKED": "Esta cuenta ya está registrada. Vuelve a iniciar sesión.",
             "AUTH_OAUTH_REGISTRATION_INVALID": "Tu registro pendiente ha caducado o ya no es válido. Vuelve a empezar.",
             "AUTH_OAUTH_UNAVAILABLE": "El acceso con Google no está disponible ahora. Vuelve a intentarlo con Google o entra con tu correo si tu cuenta tiene contraseña."

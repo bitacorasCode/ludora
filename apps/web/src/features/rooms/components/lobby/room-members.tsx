@@ -26,7 +26,9 @@ export function RoomMembers({ roster: { capacity, members }, isPending, onRemove
       <CardContent>
         <ul className='divide-y divide-border'>
           {members.map((member) => {
-            const displayName = member.name ?? t('guest');
+            const displayName = member.guestNumber === null
+              ? member.name ?? t('guest')
+              : t('guestAlias', { number: member.guestNumber });
 
             return (
               <li

@@ -75,8 +75,10 @@ export function SocialAuthOptions({
   const locale = useLocale();
   const t = useTranslations('SocialAuth');
   const errors = useTranslations('SocialAuth.errors');
-  const wasCancelled = callbackError?.errorCode === AUTH_ERROR_CODES.oauthCancelled;
-  const isUnavailable = callbackError?.errorCode === AUTH_ERROR_CODES.oauthUnavailable;
+  const errorCode = callbackError?.errorCode;
+  const wasCancelled = errorCode === AUTH_ERROR_CODES.oauthCancelled;
+  const showRetryNotice = errorCode === AUTH_ERROR_CODES.oauthUnavailable
+    || errorCode === AUTH_ERROR_CODES.oauthFlowInvalid;
 
   const { showError, dismissError } = useActionErrorToast({
     title: t('feedback.errorTitle'),
@@ -84,8 +86,8 @@ export function SocialAuthOptions({
   });
 
   useEffect(() => {
-    if (callbackError && !wasCancelled && !isUnavailable) showError(callbackError);
-  }, [callbackError, isUnavailable, showError, wasCancelled]);
+    if (callbackError && !wasCancelled && !showRetryNotice) showError(callbackError);
+  }, [callbackError, showError, showRetryNotice, wasCancelled]);
 
   async function handleGoogleAction(): Promise<void> {
     dismissError();
@@ -103,8 +105,8 @@ export function SocialAuthOptions({
         {wasCancelled && (
           <Alert status='info' message={errors(AUTH_ERROR_CODES.oauthCancelled)} />
         )}
-        {isUnavailable && (
-          <Alert status='warning' message={errors(AUTH_ERROR_CODES.oauthUnavailable)} />
+        {showRetryNotice && (
+          <Alert status='warning' message={errors(errorCode)} />
         )}
         <GoogleSubmitButton disabled={disabled} />
       </form>

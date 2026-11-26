@@ -4,6 +4,7 @@ import { AUTH_NEXT_STEP } from '@ludora/contracts/auth';
 import { parseHttpUrl } from '@ludora/security/server';
 import { z } from 'zod';
 
+import { findAccountSection } from '@/config/routes';
 import { routing } from '@/i18n/routing';
 import { getAuthReturnTo } from '@/lib/auth/return-to';
 import {
@@ -31,11 +32,18 @@ export const googleAuthorizationResponseSchema = z.object({
 
 const authReturnToSchema = z.unknown().transform(getAuthReturnTo);
 
-export const oauthFlowCookieSchema = z.object({
-    flowToken: z.string().min(1),
+const oauthAttemptSchema = z.object({
     state: z.string().min(1),
     locale: z.enum(routing.locales),
+});
+
+export const oauthFlowCookieSchema = oauthAttemptSchema.extend({
+    flowToken: z.string().min(1),
     returnTo: authReturnToSchema.optional(),
+});
+
+export const oauthRetryCookieSchema = oauthAttemptSchema.extend({
+    returnTo: z.unknown().transform((href) => findAccountSection(href)?.href).optional(),
 });
 
 export const oauthCallbackCookieSchema = z.object({

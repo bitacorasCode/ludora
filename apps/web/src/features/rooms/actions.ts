@@ -5,7 +5,7 @@ import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
 
-import { roomGuestNameSchema, roomIdSchema, roomInviteCodeSchema, type RoomViewer, roomViewerSchema } from './schema';
+import { roomIdSchema, roomInviteCodeSchema, type RoomViewer, roomViewerSchema } from './schema';
 import { ensureRoomGuestCredential, getRoomGuestCredential } from './server/guest-cookie';
 import {
     assignRoomHost,
@@ -41,21 +41,18 @@ export async function prepareRoomGuest() {
     await ensureRoomGuestCredential();
 }
 
-export async function joinRoomAsGuest(inviteCode: string, guestName: string) {
+export async function joinRoomAsGuest(inviteCode: string) {
     const code = roomInviteCodeSchema.safeParse(inviteCode);
 
     if (!code.success) {
         return { status: OPERATION_STATUS.error, error: { errorCode: ROOM_ERROR_CODES.invitationInvalid } };
     }
 
-    const name = roomGuestNameSchema.safeParse(guestName);
     const credential = await getRoomGuestCredential();
 
-    if (!name.success || !credential) {
-        return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.invalidRequest } };
-    }
+    if (!credential) return invalidRoomRequest;
 
-    return joinGuestRoom(code.data, credential, name.data);
+    return joinGuestRoom(code.data, credential);
 }
 
 export async function leaveRoom(roomId: string, viewer: RoomViewer) {

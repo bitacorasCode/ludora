@@ -1,4 +1,8 @@
-export const ROOM_GUEST_NAME_MAX_LENGTH = 32;
+const RESERVED_GUEST_NICKNAME_PATTERN = /^(?:guest|invitado)\s+#\s*\p{Decimal_Number}+$/iu;
+
+export function isReservedGuestNickname(nickname) {
+    return RESERVED_GUEST_NICKNAME_PATTERN.test(nickname.normalize('NFKC').trim());
+}
 
 export const ROOM_ERROR_CODES = Object.freeze({
     full: 'ROOM_FULL',

@@ -10,7 +10,9 @@ import { type RoomMemberIdentity, RoomRepository } from './repositories/room.rep
 import type { JoinGuestRoomDto } from './room-requests.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
-type JoiningMember = { userId: string } | { guestCredential: string; guestName: string };
+type JoiningMember = { userId: string } | { guestCredential: string };
+
+const FIRST_GUEST_NUMBER = 1;
 
 function getGuestIdentity(roomId: string, guestCredential: string) {
     const guestCredentialHash = createHmac(HASH_ALGORITHM.sha256, guestCredential)
@@ -38,8 +40,8 @@ export class RoomsService {
         return this.join(inviteCode, { userId });
     }
 
-    joinAsGuest({ inviteCode, guestCredential, guestName }: JoinGuestRoomDto) {
-        return this.join(inviteCode, { guestCredential, guestName });
+    joinAsGuest({ inviteCode, guestCredential }: JoinGuestRoomDto) {
+        return this.join(inviteCode, { guestCredential });
     }
 
     getForUser(roomId: string, userId: string) {
@@ -69,12 +71,9 @@ export class RoomsService {
             }
 
             const { id, capacity } = room;
-            const newMember = 'userId' in member
+            const identity = 'userId' in member
                 ? member
-                : { ...getGuestIdentity(id, member.guestCredential), guestName: member.guestName };
-            const identity = 'userId' in newMember
-                ? newMember
-                : { guestCredentialHash: newMember.guestCredentialHash };
+                : getGuestIdentity(id, member.guestCredential);
             await this.assertNotBanned(id, identity, tx);
 
             const existingMembership = await this.roomRepository.findMembership(id, identity, tx);
@@ -87,10 +86,25 @@ export class RoomsService {
                 throw new ConflictException('This room is full.', { errorCode: ROOM_ERROR_CODES.full });
             }
 
+            const newMember = 'userId' in identity
+                ? identity
+                : { ...identity, guestNumber: await this.getAvailableGuestNumber(id, tx) };
             await this.roomRepository.addMember(id, newMember, tx);
 
             return { id };
         }, ROOM_TRANSACTION_OPTIONS);
+    }
+
+    private async getAvailableGuestNumber(roomId: string, tx: Prisma.TransactionClient) {
+        const guests = await this.roomRepository.findGuestNumbers(roomId, tx);
+        let guestNumber = FIRST_GUEST_NUMBER;
+
+        for (const guest of guests) {
+            if (guest.guestNumber !== guestNumber) break;
+            guestNumber += 1;
+        }
+
+        return guestNumber;
     }
 
     private leave(roomId: string, memberId: string, identity: RoomMemberIdentity) {
@@ -141,7 +155,8 @@ export class RoomsService {
             viewer: { memberId, isGuest: userId === null },
             members: room.members.map((member) => ({
                 id: member.id,
-                name: member.user?.nickname ?? member.guestName,
+                name: member.user?.nickname ?? null,
+                guestNumber: member.guestNumber,
                 isHost: member.userId === room.hostId,
                 isRegistered: member.userId !== null,
             })),

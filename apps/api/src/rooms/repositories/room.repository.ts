@@ -64,12 +64,20 @@ export class RoomRepository {
 
     addMember(
         roomId: string,
-        member: { userId: string } | { guestName: string; guestCredentialHash: string },
+        member: { userId: string } | { guestCredentialHash: string; guestNumber: number },
         tx: Prisma.TransactionClient,
     ) {
         return tx.roomMember.create({
             data: { roomId, ...member },
             select: { id: true },
+        });
+    }
+
+    findGuestNumbers(roomId: string, tx: Prisma.TransactionClient) {
+        return tx.roomMember.findMany({
+            where: { roomId, guestNumber: { not: null } },
+            orderBy: { guestNumber: 'asc' },
+            select: { guestNumber: true },
         });
     }
 
@@ -149,7 +157,7 @@ export class RoomRepository {
                             select: {
                                 id: true,
                                 userId: true,
-                                guestName: true,
+                                guestNumber: true,
                                 user: { select: { nickname: true } },
                             },
                         },

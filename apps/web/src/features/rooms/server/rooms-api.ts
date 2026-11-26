@@ -22,11 +22,10 @@ export async function joinUserRoom(inviteCode: string) {
     return parseApiResponse(result, roomReferenceSchema);
 }
 
-export async function joinGuestRoom(inviteCode: string, guestCredential: string, guestName: string) {
+export async function joinGuestRoom(inviteCode: string, guestCredential: string) {
     const result = await publicApi.post(`${ROOMS_ENDPOINT}/join/guest`, {
         inviteCode,
         guestCredential,
-        guestName,
     });
 
     return parseApiResponse(result, roomReferenceSchema);

@@ -50,15 +50,15 @@ export function useRoomJoin(inviteCode: string) {
     submit(() => execute(() => joinRoomWithAccount(inviteCode), { lockSession: true }));
   }
 
-  function joinAsGuest(guestName: string) {
+  function joinAsGuest() {
     submit((isCurrent) => withSessionLock(async () => {
       if (!isCurrent()) return null;
 
       await prepareRoomGuest();
 
-      return isCurrent() ? joinRoomAsGuest(inviteCode, guestName) : null;
+      return isCurrent() ? joinRoomAsGuest(inviteCode) : null;
     }));
   }
 
-  return { joinWithAccount, joinAsGuest, isPending, dismissError };
+  return { joinWithAccount, joinAsGuest, isPending };
 }

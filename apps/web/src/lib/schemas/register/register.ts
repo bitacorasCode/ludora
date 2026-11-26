@@ -1,4 +1,5 @@
 import { AUTH_VALIDATION, normalizeEmail, normalizeNickname } from '@ludora/contracts/auth';
+import { isReservedGuestNickname } from '@ludora/contracts/rooms';
 import { z } from 'zod';
 
 import esMessages from '@/messages/es.json';
@@ -14,7 +15,8 @@ export function createRegisterSchema(
     return z.object({
         nickname: z.string()
             .overwrite(normalizeNickname)
-            .min(nicknameMinLength, t('nicknameMin', { minLength: nicknameMinLength })),
+            .min(nicknameMinLength, t('nicknameMin', { minLength: nicknameMinLength }))
+            .refine((nickname) => !isReservedGuestNickname(nickname), t('nicknameReserved')),
         email: z.string(invalidEmail).overwrite(normalizeEmail).pipe(z.email(invalidEmail)),
         password: z.string().min(passwordMinLength, t('passwordMin', { minLength: passwordMinLength })),
         confirmPassword: z.string().min(1, t('confirmPasswordRequired')),

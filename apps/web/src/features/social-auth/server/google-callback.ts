@@ -25,8 +25,10 @@ import {
     deleteOAuthCallbackCookie,
     deleteOAuthFlowCookie,
     deleteOAuthRegistrationCookie,
+    deleteOAuthRetryCookie,
     getOAuthCallbackCookie,
     getOAuthFlowCookie,
+    getOAuthRetryContext,
 } from './cookies';
 import { socialAuthCallbackResponseSchema } from './schemas';
 
@@ -48,14 +50,19 @@ function errorLocation(error: ActionError, locale: Locale, returnTo?: AuthReturn
 
 export async function handleGoogleCallback(request: NextRequest): Promise<Response> {
     const flow = await getOAuthFlowCookie();
-    const locale = flow?.locale ?? resolveLocale(
-        request.cookies.get(LOCALE_COOKIE_NAME)?.value ?? routing.defaultLocale,
-    );
+    const states = request.nextUrl.searchParams.getAll('state');
+    const state = states.length === 1 ? states[0] : undefined;
 
-    if (!flow || request.nextUrl.searchParams.get('state') !== flow.state) {
-        return redirectResponse(errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale));
+    if (!flow || state !== flow.state) {
+        const retry = await getOAuthRetryContext(state);
+        const locale = retry?.locale ?? flow?.locale ?? resolveLocale(
+            request.cookies.get(LOCALE_COOKIE_NAME)?.value ?? routing.defaultLocale,
+        );
+
+        return redirectResponse(errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale, retry?.returnTo));
     }
 
+    const { locale } = flow;
     const callbackId = randomUUID();
     const saved = await createOAuthCallbackCookie({
         id: callbackId,
@@ -78,36 +85,38 @@ export async function handleGoogleCallback(request: NextRequest): Promise<Respon
 
 async function readGoogleCallback(callbackId: string) {
     const [flow, callback] = await Promise.all([getOAuthFlowCookie(), getOAuthCallbackCookie()]);
+    const matchingCallback = callback?.id === callbackId ? callback : null;
 
     return {
-        flow,
-        callback: flow && callback?.id === callbackId && callback.state === flow.state
-            ? callback
-            : null,
+        flow: matchingCallback && matchingCallback.state === flow?.state ? flow : null,
+        callback: matchingCallback,
     };
 }
 
 export async function getGoogleCallbackUnavailableLocation(callbackId: string, fallbackLocale: Locale): Promise<string> {
     const { flow, callback } = await readGoogleCallback(callbackId);
-    const activeFlow = callback ? flow : null;
+    const context = flow ?? await getOAuthRetryContext(callback?.state);
 
     return errorLocation(
         { errorCode: AUTH_ERROR_CODES.oauthUnavailable },
-        activeFlow?.locale ?? fallbackLocale,
-        activeFlow?.returnTo,
+        context?.locale ?? fallbackLocale,
+        context?.returnTo,
     );
 }
 
 export async function completeGoogleCallback(callbackId: string, fallbackLocale: Locale): Promise<string> {
     const { flow, callback } = await readGoogleCallback(callbackId);
-    const locale = flow?.locale ?? fallbackLocale;
 
     if (!flow || !callback) {
-        return errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale);
+        const retry = await getOAuthRetryContext(callback?.state);
+
+        return errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, retry?.locale ?? fallbackLocale, retry?.returnTo);
     }
 
+    const { locale } = flow;
     await deleteOAuthCallbackCookie();
     await deleteOAuthFlowCookie();
+    await deleteOAuthRetryCookie();
 
     const result = await publicApi.post(SOCIAL_AUTH_ENDPOINTS.googleCallback, {
         flowToken: flow.flowToken,
