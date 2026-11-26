@@ -27,6 +27,7 @@ model User {
   passwordNotifications PasswordNotificationJob[]
   passwordReset         PasswordReset?
   roomMemberships       RoomMember[]
+  roomBans              RoomBan[]
 
   @@map("users")
 }
@@ -110,6 +111,7 @@ model Room {
 
   host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
   members RoomMember[]
+  bans    RoomBan[]
 
   @@index([hostId])
   @@map("rooms")
@@ -130,6 +132,21 @@ model RoomMember {
   @@unique([roomId, guestCredentialHash])
   @@index([userId])
   @@map("room_members")
+}
+
+model RoomBan {
+  id                  String  @id @default(uuid()) @db.Uuid
+  roomId              String  @map("room_id") @db.Uuid
+  userId              String? @map("user_id") @db.Uuid
+  guestCredentialHash String? @map("guest_credential_hash")
+
+  room Room  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@unique([roomId, guestCredentialHash])
+  @@index([userId])
+  @@map("room_bans")
 }
 
 enum AuthProvider {

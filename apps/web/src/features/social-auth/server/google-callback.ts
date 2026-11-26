@@ -76,11 +76,33 @@ export async function handleGoogleCallback(request: NextRequest): Promise<Respon
     }));
 }
 
-export async function completeGoogleCallback(callbackId: string, fallbackLocale: Locale): Promise<string> {
+async function readGoogleCallback(callbackId: string) {
     const [flow, callback] = await Promise.all([getOAuthFlowCookie(), getOAuthCallbackCookie()]);
+
+    return {
+        flow,
+        callback: flow && callback?.id === callbackId && callback.state === flow.state
+            ? callback
+            : null,
+    };
+}
+
+export async function getGoogleCallbackUnavailableLocation(callbackId: string, fallbackLocale: Locale): Promise<string> {
+    const { flow, callback } = await readGoogleCallback(callbackId);
+    const activeFlow = callback ? flow : null;
+
+    return errorLocation(
+        { errorCode: AUTH_ERROR_CODES.oauthUnavailable },
+        activeFlow?.locale ?? fallbackLocale,
+        activeFlow?.returnTo,
+    );
+}
+
+export async function completeGoogleCallback(callbackId: string, fallbackLocale: Locale): Promise<string> {
+    const { flow, callback } = await readGoogleCallback(callbackId);
     const locale = flow?.locale ?? fallbackLocale;
 
-    if (!flow || !callback || callback.id !== callbackId || callback.state !== flow.state) {
+    if (!flow || !callback) {
         return errorLocation({ errorCode: AUTH_ERROR_CODES.oauthFlowInvalid }, locale);
     }
 

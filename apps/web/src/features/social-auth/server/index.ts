@@ -6,7 +6,11 @@ export {
     deleteOAuthRegistrationCookie,
     getOAuthRegistrationCookie,
 } from './cookies';
-export { completeGoogleCallback, handleGoogleCallback } from './google-callback';
+export {
+    completeGoogleCallback,
+    getGoogleCallbackUnavailableLocation,
+    handleGoogleCallback,
+} from './google-callback';
 export { getOAuthRegistrationContext } from './registration-context';
 export {
     googleAuthorizationResponseSchema,

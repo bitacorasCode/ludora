@@ -1,10 +1,11 @@
 import 'server-only';
 
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
-import { authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
+import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
+import { getRefreshToken } from '@/lib/session';
 
-import { roomDetailsSchema, roomReferenceSchema } from '../schema';
+import { roomDetailsSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
 import { getRoomGuestCredential } from './guest-cookie';
 
 const ROOMS_ENDPOINT = '/rooms';
@@ -47,17 +48,49 @@ export async function getRoom(roomId: string, signal?: AbortSignal) {
         roomDetailsSchema,
     );
 
-    return guestResult.status === OPERATION_STATUS.error
+    if (
+        guestResult.status === OPERATION_STATUS.error
         && guestResult.error.statusCode === HTTP_STATUS.notFound
-        ? result
-        : guestResult;
+        && isAuthenticationError(result.error)
+        && await getRefreshToken()
+    ) {
+        return result;
+    }
+
+    return guestResult;
 }
 
-export async function getRoomRoster(roomId: string, signal: AbortSignal) {
-    const result = await getRoom(roomId, signal);
+export async function leaveRoomMember(roomId: string, { memberId, isGuest }: RoomViewer) {
+    const path = `${ROOMS_ENDPOINT}/${roomId}/leave`;
 
-    if (result.status === OPERATION_STATUS.error) return result;
+    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, { memberId }), roomMutationSchema);
 
-    const { capacity, members } = result.data;
-    return { status: OPERATION_STATUS.success, data: { capacity, members } };
+    const guestCredential = await getRoomGuestCredential();
+
+    if (!guestCredential) {
+        return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
+    }
+
+    return parseApiResponse(
+        await publicApi.post(`${path}/guest`, { memberId, guestCredential }),
+        roomMutationSchema,
+    );
+}
+
+export async function assignRoomHost(roomId: string, memberId: string, targetMemberId: string) {
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/host`, { memberId, targetMemberId });
+
+    return parseApiResponse(result, roomMutationSchema);
+}
+
+export async function kickRoomMember(roomId: string, memberId: string, targetMemberId: string) {
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/kick`, { memberId, targetMemberId });
+
+    return parseApiResponse(result, roomMutationSchema);
+}
+
+export async function changeRoomInvite(roomId: string, memberId: string, inviteCode: string) {
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/invite/rotate`, { memberId, inviteCode });
+
+    return parseApiResponse(result, roomMutationSchema);
 }

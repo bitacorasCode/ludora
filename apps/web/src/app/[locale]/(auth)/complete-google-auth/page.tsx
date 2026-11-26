@@ -7,7 +7,8 @@ import { PageContainer, PageSection } from '@/components/layout';
 import { GoogleCallbackCompletion } from '@/features/social-auth/components/google-callback-completion';
 import { SOCIAL_AUTH_QUERY_PARAMS } from '@/features/social-auth/config';
 import { getSocialAuthErrorLocation } from '@/features/social-auth/locations';
-import { getPathname, redirect } from '@/i18n/navigation';
+import { getGoogleCallbackUnavailableLocation } from '@/features/social-auth/server';
+import { redirect } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/resolve-locale';
 import type { Locale } from '@/i18n/routing';
 
@@ -31,10 +32,7 @@ async function GoogleCallbackContent({
         });
     }
 
-    const errorLocation = getPathname({
-        locale,
-        href: getSocialAuthErrorLocation({ errorCode: AUTH_ERROR_CODES.oauthUnavailable }),
-    });
+    const errorLocation = await getGoogleCallbackUnavailableLocation(callbackId, locale);
 
     return (
         <GoogleCallbackCompletion

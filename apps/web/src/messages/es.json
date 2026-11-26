@@ -382,6 +382,7 @@
         "verificationCodeNotice": "Para activar tu cuenta, introduce el código de {length} dígitos que te enviaremos por correo."
     },
     "Rooms": {
+        "actionError": "No pudimos actualizar la sala",
         "backToGames": "Volver a Juegos",
         "create": {
             "action": "Crear sala privada",
@@ -391,7 +392,12 @@
         },
         "errors": {
             "ROOM_FULL": "Todas las plazas de esta sala están ocupadas.",
-            "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión."
+            "ROOM_HOST_REQUIRED": "Solo el anfitrión actual puede gestionar esta sala.",
+            "ROOM_HOST_TARGET_INVALID": "Ese jugador ya no puede ser anfitrión. Elige a otro jugador registrado.",
+            "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión.",
+            "ROOM_KICK_TARGET_INVALID": "Ya no puedes expulsar a ese jugador de la sala.",
+            "ROOM_MEMBERSHIP_CHANGED": "Tu membresía en la sala cambió. Inténtalo de nuevo cuando se actualice la lista de jugadores.",
+            "ROOM_PLAYER_REMOVED": "El anfitrión te expulsó de esta sala."
         },
         "invite": {
             "accountDescription": "Únete a la sala privada con tu cuenta de Ludora.",
@@ -407,8 +413,27 @@
             "join": "Entrar a la sala",
             "joining": "Entrando a la sala…",
             "manualCopy": "Copia este enlace manualmente",
+            "regenerate": {
+                "action": "Regenerar enlace",
+                "description": "El enlace anterior dejará de funcionar. Los jugadores que ya están en la sala conservarán su plaza.",
+                "success": "Enlace de invitación regenerado",
+                "title": "¿Regenerar el enlace de invitación?"
+            },
             "signIn": "Iniciar sesión",
             "title": "Invitación a una sala"
+        },
+        "kick": {
+            "action": "Expulsar",
+            "actionForPlayer": "Expulsar a {name}",
+            "description": "Se liberará su plaza y esa cuenta no podrá volver a entrar a la sala.",
+            "guestDescription": "Se liberará su plaza y no podrá volver a entrar con la misma sesión de invitado.",
+            "title": "¿Expulsar a {name} de la sala?"
+        },
+        "leave": {
+            "action": "Salir de la sala",
+            "description": "Al salir, tu plaza quedará disponible para otro jugador.",
+            "hostDescription": "El jugador registrado que entró primero será el nuevo anfitrión. Si no queda nadie con cuenta, la sala se cerrará.",
+            "title": "¿Salir de esta sala?"
         },
         "loading": "Cargando sala…",
         "members": {
@@ -417,7 +442,14 @@
             "host": "Anfitrión",
             "title": "Jugadores"
         },
-        "title": "Sala privada"
+        "title": "Sala privada",
+        "transfer": {
+            "action": "Ceder control",
+            "description": "Otro jugador registrado quedará a cargo de la sala. Tú seguirás en ella como jugador.",
+            "player": "Nuevo anfitrión",
+            "selectPlayer": "Elige un jugador",
+            "submitting": "Cediendo control…"
+        }
     },
     "RouteError": {
         "description": "Inténtalo de nuevo. Si el problema continúa, puedes volver al inicio.",
@@ -433,7 +465,7 @@
             "AUTH_OAUTH_FLOW_INVALID": "Tu intento de acceso ha caducado o ya no es válido. Vuelve a empezar.",
             "AUTH_OAUTH_IDENTITY_ALREADY_LINKED": "Esta cuenta ya está registrada. Vuelve a iniciar sesión.",
             "AUTH_OAUTH_REGISTRATION_INVALID": "Tu registro pendiente ha caducado o ya no es válido. Vuelve a empezar.",
-            "AUTH_OAUTH_UNAVAILABLE": "El acceso no está disponible en este momento. Inténtalo de nuevo más tarde."
+            "AUTH_OAUTH_UNAVAILABLE": "El acceso con Google no está disponible ahora. Vuelve a intentarlo con Google o entra con tu correo si tu cuenta tiene contraseña."
         },
         "feedback": {
             "errorTitle": "No pudimos iniciar sesión"

@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 
 import { Button, Input, Label } from '@/components/ui';
 
-export function CopyRoomInvite({ invitationPath }: { invitationPath: string }) {
+export function CopyRoomInvite({ invitationPath, disabled }: { invitationPath: string; disabled: boolean }) {
   const t = useTranslations('Rooms.invite');
   const inputId = useId();
   const [manualLink, setManualLink] = useState<string | null>(null);
@@ -31,7 +31,7 @@ export function CopyRoomInvite({ invitationPath }: { invitationPath: string }) {
 
   return (
     <div className='flex w-full min-w-0 flex-col items-start gap-2 sm:w-auto'>
-      <Button type='button' size='lg' className='min-h-11' onClick={copyInvite}>
+      <Button type='button' size='lg' className='min-h-11' disabled={disabled} onClick={copyInvite}>
         <HugeiconsIcon icon={Copy01Icon} aria-hidden='true' />
         {t('copy')}
       </Button>

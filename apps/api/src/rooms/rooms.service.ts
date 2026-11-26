@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from 'node:crypto';
 
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { CRYPTO_ENCODING, HASH_ALGORITHM } from '../common/constants/crypto.js';
-import { Prisma } from '../generated/prisma/client.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
 import type { JoinGuestRoomDto } from './room-requests.js';
+import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 type JoiningMember = { userId: string } | { guestCredential: string; guestName: string };
 
@@ -49,6 +50,14 @@ export class RoomsService {
         return this.getForMember(roomId, getGuestIdentity(roomId, guestCredential));
     }
 
+    leaveAsUser(roomId: string, memberId: string, userId: string) {
+        return this.leave(roomId, memberId, { userId });
+    }
+
+    leaveAsGuest(roomId: string, memberId: string, guestCredential: string) {
+        return this.leave(roomId, memberId, getGuestIdentity(roomId, guestCredential));
+    }
+
     private join(inviteCode: string, member: JoiningMember) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.roomRepository.lockByInviteCode(inviteCode, tx);
@@ -66,6 +75,8 @@ export class RoomsService {
             const identity = 'userId' in newMember
                 ? newMember
                 : { guestCredentialHash: newMember.guestCredentialHash };
+            await this.assertNotBanned(id, identity, tx);
+
             const existingMembership = await this.roomRepository.findMembership(id, identity, tx);
 
             if (existingMembership) return { id };
@@ -79,24 +90,69 @@ export class RoomsService {
             await this.roomRepository.addMember(id, newMember, tx);
 
             return { id };
-        }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+        }, ROOM_TRANSACTION_OPTIONS);
+    }
+
+    private leave(roomId: string, memberId: string, identity: RoomMemberIdentity) {
+        return this.prisma.$transaction(async (tx) => {
+            const room = await this.roomRepository.lockById(roomId, tx);
+
+            if (!room) return { accepted: true };
+
+            const membership = await this.roomRepository.findMembership(room.id, identity, tx);
+
+            if (!membership) return { accepted: true };
+            if (membership.id !== memberId) {
+                throw new ConflictException('Your room membership has changed.', {
+                    errorCode: ROOM_ERROR_CODES.membershipChanged,
+                });
+            }
+
+            if ('userId' in identity && identity.userId === room.hostId) {
+                const nextHost = await this.roomRepository.findNextHost(room.id, membership.id, tx);
+
+                if (!nextHost?.userId) {
+                    await this.roomRepository.deleteRoom(room.id, tx);
+                    return { accepted: true };
+                }
+
+                await this.roomRepository.assignHost(room.id, nextHost.userId, tx);
+            }
+
+            await this.roomRepository.removeMember(membership.id, tx);
+
+            return { accepted: true };
+        }, ROOM_TRANSACTION_OPTIONS);
     }
 
     private async getForMember(roomId: string, identity: RoomMemberIdentity) {
-        const room = await this.roomRepository.findForMember(roomId, identity);
+        const membership = await this.roomRepository.findForMember(roomId, identity);
 
-        if (!room) throw new NotFoundException();
+        if (!membership) {
+            await this.assertNotBanned(roomId, identity);
+            throw new NotFoundException();
+        }
 
-        const isHost = 'userId' in identity && identity.userId === room.hostId;
+        const { room, id: memberId, userId } = membership;
 
         return {
             capacity: room.capacity,
-            inviteCode: isHost ? room.inviteCode : null,
+            inviteCode: userId === room.hostId ? room.inviteCode : null,
+            viewer: { memberId, isGuest: userId === null },
             members: room.members.map((member) => ({
                 id: member.id,
                 name: member.user?.nickname ?? member.guestName,
                 isHost: member.userId === room.hostId,
+                isRegistered: member.userId !== null,
             })),
         };
+    }
+
+    private async assertNotBanned(roomId: string, identity: RoomMemberIdentity, tx?: Prisma.TransactionClient) {
+        if (await this.roomRepository.isBanned(roomId, identity, tx)) {
+            throw new ForbiddenException('The host removed you from this room.', {
+                errorCode: ROOM_ERROR_CODES.playerRemoved,
+            });
+        }
     }
 }

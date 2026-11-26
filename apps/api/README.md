@@ -167,6 +167,11 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/join`               | Lets an authenticated user join with an `inviteCode` and returns the room ID (`200`).                                  |
 | `POST` | `/rooms/join/guest`         | Internal. Accepts `inviteCode`, `guestName`, and `guestCredential` and returns the room ID (`200`).                       |
 | `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster and capacity to a guest with the corresponding `guestCredential` (`200`).               |
+| `POST` | `/rooms/:roomId/leave`       | Removes the authenticated membership identified by `memberId` and returns `{ accepted: true }` (`200`).             |
+| `POST` | `/rooms/:roomId/leave/guest` | Internal. Removes the guest membership using `memberId` and `guestCredential` (`200`).                             |
+| `POST` | `/rooms/:roomId/host`        | The current host can transfer ownership using `memberId` and a registered `targetMemberId` in the same room (`200`). |
+| `POST` | `/rooms/:roomId/kick`        | The current host can remove and block a member using `memberId` and `targetMemberId` (`200`).                          |
+| `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -177,8 +182,18 @@ membership in the same nested Prisma write. Joining locks the room while
 checking existing membership and capacity. Existing members can rejoin a full
 room. The API stores a room-specific hash of each guest credential.
 
+Leaving and transferring ownership lock the same room row as joining. When
+the host leaves, the earliest-joined remaining registered member becomes
+host. If no registered member remains, closing the room removes its
+memberships and invalidates its invitation.
+
+Removing a member stores a room-scoped ban for the account or guest credential
+and frees the seat in the same transaction. Joining checks this ban even after
+the host regenerates the invitation. A ban is removed when its room is deleted.
+
 Deferred room coverage includes creation authorization, private reads, duplicate
-joins, guest access, and concurrent requests for the final seat.
+joins, guest access, concurrent requests for the final seat, leaving, and host
+transfers, as well as bans and invitation rotation.
 
 ### Authentication and sessions
 

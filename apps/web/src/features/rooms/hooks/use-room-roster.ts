@@ -1,24 +1,29 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
+import { APP_ROUTES } from '@/config/routes';
 import { useProtectedRequest } from '@/hooks';
+import { useRouter } from '@/i18n/navigation';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/api/constants';
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
 import { loadRoomRoster } from '../client/load-room-roster';
-import type { RoomRoster } from '../schema';
+import type { RoomDetails } from '../schema';
 
 const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
 
 type RosterUpdate = {
-  initialRoster: RoomRoster;
-  roster: RoomRoster;
+  initialRoster: RoomDetails;
+  roster: RoomDetails;
 };
 
-export function useRoomRoster(roomId: string, initialRoster: RoomRoster): RoomRoster {
+export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomDetails {
+  const errors = useTranslations('Rooms.errors');
   const router = useRouter();
   const { execute } = useProtectedRequest();
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
@@ -57,6 +62,11 @@ export function useRoomRoster(roomId: string, initialRoster: RoomRoster): RoomRo
 
       if (result?.status === OPERATION_STATUS.error) {
         const { errorCode, statusCode, retryAfterSeconds } = result.error;
+        if (errorCode === ROOM_ERROR_CODES.playerRemoved) {
+          toast.error(errors(ROOM_ERROR_CODES.playerRemoved));
+          router.replace(APP_ROUTES.games);
+          return;
+        }
         if (statusCode === HTTP_STATUS.notFound && errorCode !== API_ERROR_CODES.invalidResponse) {
           router.refresh();
           return;
@@ -81,7 +91,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomRoster): RoomRo
       stopPolling();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [execute, initialRoster, roomId, router]);
+  }, [errors, execute, initialRoster, roomId, router]);
 
   return update?.initialRoster === initialRoster ? update.roster : initialRoster;
 }

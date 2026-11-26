@@ -15,6 +15,7 @@ import {
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.js';
 import { InternalRequestGuard, RateLimitGuard } from '../common/guards/index.js';
+import { RoomModerationService } from './room-moderation.service.js';
 import {
     type GuestRoomAccessDto,
     guestRoomAccessSchema,
@@ -22,13 +23,24 @@ import {
     joinGuestRoomSchema,
     type JoinRoomDto,
     joinRoomSchema,
+    type LeaveGuestRoomDto,
+    leaveGuestRoomSchema,
+    type LeaveRoomDto,
+    leaveRoomSchema,
+    type RoomMemberTargetDto,
+    roomMemberTargetSchema,
+    type RotateRoomInviteDto,
+    rotateRoomInviteSchema,
 } from './room-requests.js';
 import { RoomsService } from './rooms.service.js';
 
 @Controller('rooms')
 @UseGuards(RateLimitGuard)
 export class RoomsController {
-    constructor(private readonly roomsService: RoomsService) { }
+    constructor(
+        private readonly roomsService: RoomsService,
+        private readonly roomModerationService: RoomModerationService,
+    ) { }
 
     @Post()
     @UseGuards(JwtAuthGuard)
@@ -75,5 +87,64 @@ export class RoomsController {
         @Body({ schema: guestRoomAccessSchema }) { guestCredential }: GuestRoomAccessDto,
     ) {
         return this.roomsService.getForGuest(roomId, guestCredential);
+    }
+
+    @Post(':roomId/leave')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    leaveRoom(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: leaveRoomSchema }) { memberId }: LeaveRoomDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomsService.leaveAsUser(roomId, memberId, userId);
+    }
+
+    @Post(':roomId/leave/guest')
+    @UseGuards(InternalRequestGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    leaveGuestRoom(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: leaveGuestRoomSchema }) { memberId, guestCredential }: LeaveGuestRoomDto,
+    ) {
+        return this.roomsService.leaveAsGuest(roomId, memberId, guestCredential);
+    }
+
+    @Post(':roomId/host')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    transferHost(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: roomMemberTargetSchema }) data: RoomMemberTargetDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomModerationService.transferHost(roomId, userId, data);
+    }
+
+    @Post(':roomId/kick')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    kick(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: roomMemberTargetSchema }) data: RoomMemberTargetDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomModerationService.kick(roomId, userId, data);
+    }
+
+    @Post(':roomId/invite/rotate')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    rotateInvite(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: rotateRoomInviteSchema }) data: RotateRoomInviteDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomModerationService.rotateInvite(roomId, userId, data);
     }
 }

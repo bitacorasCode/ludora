@@ -255,13 +255,17 @@ expiration. The staged callback expires after two minutes. The continuation
 page receives its callback ID and destination information. Production cookies
 are Secure and use the `__Host-` prefix. Deletion preserves their Secure and path
 attributes. Callback redirects are local, noncached, and suppress referrers.
-Errors return to localized login with safe error metadata for the existing
-toast presentation. A callback with a missing or mismatched state leaves the
-active authorization cookie intact.
+Errors return to localized login with safe error metadata. Google cancellation
+and temporary unavailability appear in the form above the Google button. The
+continuation page uses the matching callback and flow cookies to preserve the
+locale and validated destination even if the completion request is interrupted.
+A callback with a missing or mismatched state leaves the active authorization
+cookie intact.
 
 Updating callback coverage for the staging redirect, matching ID and state,
-cookie consumption, and serialization with a concurrent refresh is deferred
-until requested. A live Google sign-in remains a separate deployment check.
+cookie consumption, interrupted completion, and serialization with a concurrent
+refresh is deferred until requested. A live Google sign-in remains a separate
+deployment check.
 
 ## Account settings
 
@@ -421,9 +425,19 @@ the browser fetches the roster every eight seconds and updates the list in
 place. Polling pauses in a hidden tab and resumes when the tab becomes visible.
 The roster endpoint checks room membership on each request.
 
+Registered members and guests can leave from the lobby. The host can hand
+over control to another registered member and remain in the room. When the
+host leaves, the longest-standing remaining registered member takes over.
+The room closes if no registered member remains.
+
+The host can remove a player to free their seat and block the same account
+or guest session from rejoining. Regenerating the invitation invalidates the
+previous link and keeps existing players in the room.
+
 Deferred room coverage includes creation, copying invitations, joining through
-sign-in or as a guest, reloading as a member, and updating the visible roster
-from a second browser.
+sign-in or as a guest, reloading as a member, updating the visible roster
+from a second browser, leaving, transferring ownership, removing members, and
+regenerating invitations.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

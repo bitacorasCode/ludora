@@ -1,3 +1,4 @@
+import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { notFound } from 'next/navigation';
 
 import { APP_ROUTES } from '@/config/routes';
@@ -26,7 +27,7 @@ export async function RoomScreen({ roomId, locale }: { roomId: string; locale: s
 
   const { error } = result;
 
-  if (error.statusCode === HTTP_STATUS.notFound) notFound();
+  if (error.statusCode === HTTP_STATUS.notFound || error.errorCode === ROOM_ERROR_CODES.playerRemoved) notFound();
   if (!isAuthenticationError(error)) throw new Error('Unable to load the room.');
   if (!await getRefreshToken()) return redirect({ href: APP_ROUTES.login, locale });
 

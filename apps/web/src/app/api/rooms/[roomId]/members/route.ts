@@ -1,5 +1,5 @@
 import { roomIdSchema } from '@/features/rooms/schema';
-import { getRoomRoster } from '@/features/rooms/server/rooms-api';
+import { getRoom } from '@/features/rooms/server/rooms-api';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/api';
 import { privateRouteResponse } from '@/lib/api/private-route-response';
@@ -15,5 +15,5 @@ export async function GET(request: Request, { params }: RouteContext<'/api/rooms
         });
     }
 
-    return privateRouteResponse(await getRoomRoster(id.data, request.signal));
+    return privateRouteResponse(await getRoom(id.data, request.signal));
 }

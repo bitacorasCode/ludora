@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import type { Prisma, Room } from '../../generated/prisma/client.js';
+import type { Prisma, Room, RoomMember } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 export type RoomMemberIdentity = { userId: string } | { guestCredentialHash: string };
+
+const MEMBERSHIP_ORDER = [
+    { joinedAt: 'asc' },
+    { id: 'asc' },
+] satisfies Prisma.RoomMemberOrderByWithRelationInput[];
 
 @Injectable()
 export class RoomRepository {
@@ -35,6 +40,17 @@ export class RoomRepository {
         return room;
     }
 
+    async lockById(roomId: string, tx: Prisma.TransactionClient) {
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode'>[]>`
+            SELECT id, host_id AS "hostId", invite_code AS "inviteCode"
+            FROM rooms
+            WHERE id = ${roomId}::uuid
+            FOR UPDATE
+        `;
+
+        return room;
+    }
+
     findMembership(roomId: string, identity: RoomMemberIdentity, tx: Prisma.TransactionClient) {
         return tx.roomMember.findFirst({
             where: { roomId, ...identity },
@@ -57,23 +73,86 @@ export class RoomRepository {
         });
     }
 
-    findForMember(roomId: string, identity: RoomMemberIdentity) {
-        return this.prisma.room.findUnique({
+    removeMember(memberId: string, tx: Prisma.TransactionClient) {
+        return tx.roomMember.delete({ where: { id: memberId }, select: { id: true } });
+    }
+
+    findMemberById(roomId: string, memberId: string, tx: Prisma.TransactionClient) {
+        return tx.roomMember.findUnique({
+            where: { id: memberId, roomId },
+            select: { userId: true, guestCredentialHash: true },
+        });
+    }
+
+    async isBanned(roomId: string, identity: RoomMemberIdentity, tx: Prisma.TransactionClient = this.prisma) {
+        const ban = await tx.roomBan.findFirst({
+            where: { roomId, ...identity },
+            select: { id: true },
+        });
+
+        return Boolean(ban);
+    }
+
+    banMember(
+        roomId: string,
+        { userId, guestCredentialHash }: Pick<RoomMember, 'userId' | 'guestCredentialHash'>,
+        tx: Prisma.TransactionClient,
+    ) {
+        return tx.roomBan.create({ data: { roomId, userId, guestCredentialHash }, select: { id: true } });
+    }
+
+    findNextHost(roomId: string, departingMemberId: string, tx: Prisma.TransactionClient) {
+        return tx.roomMember.findFirst({
             where: {
-                id: roomId,
-                members: { some: identity },
+                roomId,
+                id: { not: departingMemberId },
+                userId: { not: null },
             },
+            orderBy: MEMBERSHIP_ORDER,
+            select: { userId: true },
+        });
+    }
+
+    assignHost(roomId: string, hostId: string, tx: Prisma.TransactionClient) {
+        return tx.room.update({
+            where: { id: roomId },
+            data: { hostId },
+            select: { id: true },
+        });
+    }
+
+    setInviteCode(roomId: string, inviteCode: string, tx: Prisma.TransactionClient) {
+        return tx.room.update({
+            where: { id: roomId },
+            data: { inviteCode },
+            select: { id: true },
+        });
+    }
+
+    deleteRoom(roomId: string, tx: Prisma.TransactionClient) {
+        return tx.room.delete({ where: { id: roomId }, select: { id: true } });
+    }
+
+    findForMember(roomId: string, identity: RoomMemberIdentity) {
+        return this.prisma.roomMember.findFirst({
+            where: { roomId, ...identity },
             select: {
-                capacity: true,
-                hostId: true,
-                inviteCode: true,
-                members: {
-                    orderBy: [{ joinedAt: 'asc' }, { id: 'asc' }],
+                id: true,
+                userId: true,
+                room: {
                     select: {
-                        id: true,
-                        userId: true,
-                        guestName: true,
-                        user: { select: { nickname: true } },
+                        capacity: true,
+                        hostId: true,
+                        inviteCode: true,
+                        members: {
+                            orderBy: MEMBERSHIP_ORDER,
+                            select: {
+                                id: true,
+                                userId: true,
+                                guestName: true,
+                                user: { select: { nickname: true } },
+                            },
+                        },
                     },
                 },
             },

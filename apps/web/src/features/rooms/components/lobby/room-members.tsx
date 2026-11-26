@@ -1,21 +1,19 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
 
 import { BodyText, SectionTitle } from '@/components/typography';
 import { Card, CardContent, CardHeader } from '@/components/ui';
 
-import { useRoomRoster } from '../../hooks/use-room-roster';
 import type { RoomRoster } from '../../schema';
+import { KickRoomMemberButton } from './host/kick-room-member-button';
 
 type RoomMembersProps = {
-  roomId: string;
-  initialRoster: RoomRoster;
+  roster: RoomRoster;
+  isPending: boolean;
+  onRemoveMember?: (memberId: string) => void;
 };
 
-export function RoomMembers({ roomId, initialRoster }: RoomMembersProps) {
+export function RoomMembers({ roster: { capacity, members }, isPending, onRemoveMember }: RoomMembersProps) {
   const t = useTranslations('Rooms.members');
-  const { capacity, members } = useRoomRoster(roomId, initialRoster);
 
   return (
     <Card>
@@ -27,17 +25,27 @@ export function RoomMembers({ roomId, initialRoster }: RoomMembersProps) {
       </CardHeader>
       <CardContent>
         <ul className='divide-y divide-border'>
-          {members.map((member) => (
-            <li
-              key={member.id}
-              className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0'
-            >
-              <span className='min-w-0 wrap-break-word font-medium'>
-                {member.name ?? t('guest')}
-              </span>
-              {member.isHost && <span className='text-muted-foreground'>{t('host')}</span>}
-            </li>
-          ))}
+          {members.map((member) => {
+            const displayName = member.name ?? t('guest');
+
+            return (
+              <li
+                key={member.id}
+                className='flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0'
+              >
+                <span className='min-w-0 wrap-break-word font-medium'>{displayName}</span>
+                {member.isHost && <span className='text-muted-foreground'>{t('host')}</span>}
+                {onRemoveMember && !member.isHost && (
+                  <KickRoomMemberButton
+                    member={member}
+                    displayName={displayName}
+                    disabled={isPending}
+                    onRemove={onRemoveMember}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       </CardContent>
     </Card>
