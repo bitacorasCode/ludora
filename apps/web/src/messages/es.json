@@ -32,10 +32,14 @@
     },
     "Catalog": {
         "description": "Catálogo de Ludora, una plataforma de juegos de mesa en desarrollo.",
-        "empty": {
-            "description": "Estamos preparando los primeros juegos de mesa de Ludora.",
-            "title": "Aún no hay juegos"
+        "games": {
+            "territorial-conquest": {
+                "description": "Disputa territorios por turnos en un mapa mundial. Los dados deciden los combates.",
+                "title": "Conquista territorial"
+            }
         },
+        "inDevelopment": "En desarrollo",
+        "playerRange": "{minPlayers} a {maxPlayers} jugadores",
         "title": "Catálogo de juegos"
     },
     "Common": {
@@ -394,12 +398,24 @@
         },
         "errors": {
             "ROOM_FULL": "La sala está llena. Vuelve a intentarlo cuando se libere una plaza.",
+            "ROOM_GAME_INVALID": "Elige un juego del catálogo.",
+            "ROOM_GAME_PLAYER_COUNT_INVALID": "Cambió la cantidad de jugadores conectados. Revisa cuántos necesita el juego.",
             "ROOM_HOST_REQUIRED": "Solo el anfitrión actual puede gestionar esta sala.",
             "ROOM_HOST_TARGET_INVALID": "Ese jugador ya no puede ser anfitrión. Elige a otro jugador conectado con cuenta.",
             "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión.",
             "ROOM_KICK_TARGET_INVALID": "Ya no puedes expulsar a ese jugador de la sala.",
+            "ROOM_MATCH_IN_PROGRESS": "La partida ya empezó. La sala está cerrada a nuevos jugadores.",
             "ROOM_MEMBERSHIP_CHANGED": "Tu membresía en la sala cambió. Inténtalo de nuevo cuando se actualice la lista de jugadores.",
             "ROOM_PLAYER_REMOVED": "El anfitrión te expulsó de esta sala."
+        },
+        "game": {
+            "choose": "Elegir juego",
+            "select": "Elegir juego {game}",
+            "selected": "Juego elegido",
+            "title": "Selección de juego",
+            "tooFew": "Se necesitan al menos {minPlayers} jugadores conectados.",
+            "tooMany": "Este juego admite hasta {maxPlayers} jugadores.",
+            "waiting": "El anfitrión elegirá el juego."
         },
         "invite": {
             "accountDescription": "Únete a la sala privada con tu cuenta de Ludora.",
@@ -434,6 +450,11 @@
             "title": "¿Salir de esta sala?"
         },
         "loading": "Cargando sala…",
+        "match": {
+            "inDevelopment": "En desarrollo",
+            "start": "Iniciar partida",
+            "title": "Partida"
+        },
         "members": {
             "count": "{occupied} de {capacity} plazas ocupadas",
             "guest": "Invitado",

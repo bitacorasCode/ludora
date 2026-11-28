@@ -103,12 +103,14 @@ model UserProfile {
 }
 
 model Room {
-  id           String   @id @default(uuid()) @db.Uuid
-  hostId       String   @map("host_id") @db.Uuid
-  capacity     Int      @default(6)
-  inviteCode   String   @unique @map("invite_code")
-  createdAt    DateTime @default(now()) @map("created_at")
-  lastActiveAt DateTime @default(now()) @map("last_active_at")
+  id             String   @id @default(uuid()) @db.Uuid
+  hostId         String   @map("host_id") @db.Uuid
+  capacity       Int      @default(6)
+  inviteCode     String   @unique @map("invite_code")
+  selectedGameId String?  @map("selected_game_id")
+  activeMatchId  String?  @map("active_match_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  lastActiveAt   DateTime @default(now()) @map("last_active_at")
 
   host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
   members RoomMember[]

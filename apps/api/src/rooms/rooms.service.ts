@@ -10,6 +10,7 @@ import { type RoomMemberIdentity, RoomRepository } from './repositories/room.rep
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import { RoomPresenceService } from './room-presence.service.js';
 import type { JoinGuestRoomDto } from './room-requests.js';
+import { assertLobbyOpen } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 type JoiningMember = { userId: string } | { guestCredential: string };
@@ -93,6 +94,8 @@ export class RoomsService {
 
             if (existingMembership) return { id };
 
+            assertLobbyOpen(room.activeMatchId);
+
             const members = await this.roomRepository.countMembers(id, tx);
 
             if (members >= capacity) {
@@ -137,6 +140,8 @@ export class RoomsService {
                 });
             }
 
+            assertLobbyOpen(room.activeMatchId);
+
             if ('userId' in identity && identity.userId === room.hostId) {
                 const nextHost = await this.roomRepository.findNextHost(room.id, membership.id, connectedSince, tx);
 
@@ -168,8 +173,10 @@ export class RoomsService {
         if (room.lastActiveAt <= idleSince) throw new NotFoundException();
 
         return {
+            activeMatchId: room.activeMatchId,
             capacity: room.capacity,
-            inviteCode: userId === room.hostId ? room.inviteCode : null,
+            inviteCode: !room.activeMatchId && userId === room.hostId ? room.inviteCode : null,
+            selectedGameId: room.selectedGameId,
             viewer: { memberId, isGuest: userId === null },
             members: room.members.map((member) => ({
                 id: member.id,

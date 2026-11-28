@@ -1,7 +1,9 @@
 'use server';
 
+import type { GameId } from '@ludora/contracts/games';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 
+import { gameIdSchema } from '@/features/games/schema';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
 
@@ -15,6 +17,8 @@ import {
     joinUserRoom,
     kickRoomMember,
     leaveRoomMember,
+    setRoomGame,
+    startMatch,
 } from './server/rooms-api';
 
 const invalidRoomRequest = {
@@ -92,4 +96,26 @@ export async function regenerateRoomInvite(roomId: string, memberId: string, inv
     if (!room.success || !member.success || !code.success) return invalidRoomRequest;
 
     return changeRoomInvite(room.data, member.data, code.data);
+}
+
+export async function selectRoomGame(roomId: string, memberId: string, gameId: GameId) {
+    const room = roomIdSchema.safeParse(roomId);
+    const member = roomIdSchema.safeParse(memberId);
+    const game = gameIdSchema.safeParse(gameId);
+
+    if (!room.success || !member.success) return invalidRoomRequest;
+    if (!game.success) {
+        return { status: OPERATION_STATUS.error, error: { errorCode: ROOM_ERROR_CODES.gameInvalid } };
+    }
+
+    return setRoomGame(room.data, member.data, game.data);
+}
+
+export async function startRoomMatch(roomId: string, memberId: string) {
+    const room = roomIdSchema.safeParse(roomId);
+    const member = roomIdSchema.safeParse(memberId);
+
+    if (!room.success || !member.success) return invalidRoomRequest;
+
+    return startMatch(room.data, member.data);
 }

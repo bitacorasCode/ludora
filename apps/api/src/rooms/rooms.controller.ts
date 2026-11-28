@@ -31,6 +31,8 @@ import {
     roomMemberTargetSchema,
     type RotateRoomInviteDto,
     rotateRoomInviteSchema,
+    type SelectRoomGameDto,
+    selectRoomGameSchema,
 } from './room-requests.js';
 import { RoomsService } from './rooms.service.js';
 
@@ -169,5 +171,29 @@ export class RoomsController {
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
         return this.roomModerationService.rotateInvite(roomId, userId, data);
+    }
+
+    @Post(':roomId/game')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    selectGame(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: selectRoomGameSchema }) data: SelectRoomGameDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomModerationService.selectGame(roomId, userId, data);
+    }
+
+    @Post(':roomId/match/start')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    startMatch(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: roomMemberSchema }) { memberId }: RoomMemberDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomModerationService.startMatch(roomId, userId, memberId);
     }
 }

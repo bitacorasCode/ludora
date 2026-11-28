@@ -30,8 +30,8 @@ export class RoomRepository {
     }
 
     async lockByInviteCode(inviteCode: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity' | 'lastActiveAt'>[]>`
-            SELECT id, capacity, last_active_at AS "lastActiveAt"
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity' | 'lastActiveAt' | 'activeMatchId'>[]>`
+            SELECT id, capacity, last_active_at AS "lastActiveAt", active_match_id AS "activeMatchId"
             FROM rooms
             WHERE invite_code = ${inviteCode}
             FOR UPDATE
@@ -41,8 +41,9 @@ export class RoomRepository {
     }
 
     async lockById(roomId: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode' | 'lastActiveAt'>[]>`
-            SELECT id, host_id AS "hostId", invite_code AS "inviteCode", last_active_at AS "lastActiveAt"
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode' | 'lastActiveAt' | 'selectedGameId' | 'activeMatchId'>[]>`
+            SELECT id, host_id AS "hostId", invite_code AS "inviteCode", last_active_at AS "lastActiveAt",
+                selected_game_id AS "selectedGameId", active_match_id AS "activeMatchId"
             FROM rooms
             WHERE id = ${roomId}::uuid
             FOR UPDATE
@@ -60,6 +61,10 @@ export class RoomRepository {
 
     countMembers(roomId: string, tx: Prisma.TransactionClient) {
         return tx.roomMember.count({ where: { roomId } });
+    }
+
+    countConnectedMembers(roomId: string, connectedSince: Date, tx: Prisma.TransactionClient) {
+        return tx.roomMember.count({ where: { roomId, lastSeenAt: { gt: connectedSince } } });
     }
 
     addMember(
@@ -146,6 +151,22 @@ export class RoomRepository {
         });
     }
 
+    setSelectedGame(roomId: string, selectedGameId: string, tx: Prisma.TransactionClient) {
+        return tx.room.update({
+            where: { id: roomId },
+            data: { selectedGameId },
+            select: { id: true },
+        });
+    }
+
+    startMatch(roomId: string, activeMatchId: string, lastActiveAt: Date, tx: Prisma.TransactionClient) {
+        return tx.room.update({
+            where: { id: roomId },
+            data: { activeMatchId, lastActiveAt },
+            select: { id: true },
+        });
+    }
+
     deleteRoom(roomId: string, tx: Prisma.TransactionClient) {
         return tx.room.delete({ where: { id: roomId }, select: { id: true } });
     }
@@ -158,10 +179,12 @@ export class RoomRepository {
                 userId: true,
                 room: {
                     select: {
+                        activeMatchId: true,
                         capacity: true,
                         hostId: true,
                         inviteCode: true,
                         lastActiveAt: true,
+                        selectedGameId: true,
                         members: {
                             orderBy: MEMBERSHIP_ORDER,
                             select: {

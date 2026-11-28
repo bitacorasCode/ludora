@@ -1,11 +1,13 @@
 import 'server-only';
 
+import type { GameId } from '@ludora/contracts/games';
+
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
 import { getRefreshToken } from '@/lib/session';
 
-import { roomDetailsSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
+import { roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
 import { getRoomGuestCredential } from './guest-cookie';
 
 const ROOMS_ENDPOINT = '/rooms';
@@ -102,4 +104,16 @@ export async function changeRoomInvite(roomId: string, memberId: string, inviteC
     const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/invite/rotate`, { memberId, inviteCode });
 
     return parseApiResponse(result, roomMutationSchema);
+}
+
+export async function setRoomGame(roomId: string, memberId: string, gameId: GameId) {
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/game`, { memberId, gameId });
+
+    return parseApiResponse(result, roomMutationSchema);
+}
+
+export async function startMatch(roomId: string, memberId: string) {
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/match/start`, { memberId });
+
+    return parseApiResponse(result, roomMatchSchema);
 }

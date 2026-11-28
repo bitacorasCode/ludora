@@ -47,7 +47,8 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
             if (member?.id !== memberId) return false;
 
             if (
-                member.lastSeenAt <= cutoffs.inactiveSince
+                !room.activeMatchId
+                && member.lastSeenAt <= cutoffs.inactiveSince
                 && await this.presence.hasConnectedMember(room.id, cutoffs.connectedSince, tx)
             ) {
                 await this.releaseInactiveMembers(room, cutoffs, tx);
@@ -57,7 +58,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
             await this.presence.touchMember(memberId, now, tx);
             await this.rooms.touchRoom(room.id, now, tx);
 
-            return this.releaseInactiveMembers(room, cutoffs, tx);
+            return room.activeMatchId ? true : this.releaseInactiveMembers(room, cutoffs, tx);
         }, ROOM_TRANSACTION_OPTIONS);
 
         if (!accepted) throw new NotFoundException('This room membership is no longer available.');

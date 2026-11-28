@@ -448,12 +448,25 @@ previous link and keeps existing players in the room. When the API confirms an
 invalid invitation, the page replaces the join choices with instructions to ask
 the host for a new link and keeps the link back to Games.
 
+The game catalog introduces Territorial Conquest for three to six players. The
+host can choose a game from the lobby, where compatible options appear first
+and unavailable options explain their player requirements. Other members see
+the selected game on the next roster refresh. Connected guests count toward
+the player limit.
+
+The host can start the selected game once enough players are connected. The
+host navigates immediately and other members follow on their next roster
+refresh. The match page currently shows an in-development message and keeps
+the existing room membership active. New players cannot join while a match is
+active.
+
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
 opens, invalid-link recovery, reloading as a member, updating the visible
 roster from a second browser, leaving, transferring ownership,
 removing members, regenerating invitations, allocating distinct guest aliases,
-and tracking presence through disconnects and room expiration.
+tracking presence through disconnects and room expiration, and following the
+host's game selection and match start across browsers.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { APP_ROUTES } from '@/config/routes';
+import { APP_ROUTES, getRoomMatchPath } from '@/config/routes';
 import { useProtectedRequest } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import { OPERATION_STATUS } from '@/lib/actions';
@@ -58,7 +58,14 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       if (result === null) return;
 
       if (result?.status === OPERATION_STATUS.success) {
-        setUpdate({ initialRoster, roster: result.data });
+        const roster = result.data;
+
+        if (roster.activeMatchId) {
+          router.replace(getRoomMatchPath(roomId, roster.activeMatchId));
+          return;
+        }
+
+        setUpdate({ initialRoster, roster });
       }
 
       if (result?.status === OPERATION_STATUS.error) {

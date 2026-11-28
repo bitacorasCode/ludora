@@ -163,10 +163,10 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `GET`  | `/profile`                  | Returns the authenticated user's avatar preset and biography.                                                           |
 | `PUT`  | `/profile`                  | Saves `avatarPresetId` and `bio` for the authenticated user. Requires `expectedUserId` to match the JWT user ID.            |
 | `POST` | `/rooms`                    | Creates a private room for the authenticated host and returns `id`, `capacity`, and `inviteCode` (`201`).                 |
-| `GET`  | `/rooms/:roomId`            | Returns the roster and capacity to an authenticated member (`200`). Only the host receives the invitation code.        |
+| `GET`  | `/rooms/:roomId`            | Returns the roster, capacity, and nullable `selectedGameId` and `activeMatchId` to an authenticated member (`200`). Only the host of an open lobby receives the invitation code. |
 | `POST` | `/rooms/join`               | Lets an authenticated user join with an `inviteCode` and returns the room ID (`200`).                                  |
 | `POST` | `/rooms/join/guest`         | Internal. Accepts `inviteCode` and `guestCredential` and returns the room ID (`200`).                                     |
-| `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster and capacity to a guest with the corresponding `guestCredential` (`200`).               |
+| `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster, capacity, and nullable `selectedGameId` and `activeMatchId` to a guest with the corresponding `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/leave`       | Removes the authenticated membership identified by `memberId` and returns `{ accepted: true }` (`200`).             |
 | `POST` | `/rooms/:roomId/leave/guest` | Internal. Removes the guest membership using `memberId` and `guestCredential` (`200`).                             |
 | `POST` | `/rooms/:roomId/presence`    | Records a heartbeat for the authenticated `memberId` and returns `{ accepted: true }` (`200`).                       |
@@ -174,10 +174,12 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/host`        | The current host can transfer ownership using `memberId` and a registered `targetMemberId` in the same room (`200`). |
 | `POST` | `/rooms/:roomId/kick`        | The current host can remove and block a member using `memberId` and `targetMemberId` (`200`).                          |
 | `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
+| `POST` | `/rooms/:roomId/game`        | The current host selects a compatible game using `memberId` and `gameId`. Returns `{ accepted: true }` (`200`). |
+| `POST` | `/rooms/:roomId/match/start` | Starts the selected game for the current host using `memberId`. Rechecks connected player limits and returns `{ matchId }` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
-profile, and room contracts live in `packages/contracts`.
+game, profile, and room contracts live in `packages/contracts`.
 
 Room creation uses the database capacity default and reserves the host's
 membership in the same nested Prisma write. Joining locks the room while
@@ -206,10 +208,20 @@ Removing a member stores a room-scoped ban for the account or guest credential
 and frees the seat in the same transaction. Joining checks this ban even after
 the host regenerates the invitation. A ban is removed when its room is deleted.
 
+Game selection locks the room while it checks host membership and counts
+connected players, including guests. Each game's player limits come from
+`@ludora/contracts/games`. The selection stays on the room if players disconnect.
+
+Starting a match assigns one active match ID while holding the same room lock.
+New members and lobby changes are blocked while that ID is set. Current
+members can reconnect, and heartbeats preserve their seats while the match is
+active. The room still expires after 30 minutes without a heartbeat.
+
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host
 transfers, as well as bans, invitation rotation, guest alias assignment,
-presence, and room expiration.
+presence, room expiration, host-only game selection, and match start with
+player limits and concurrent joins.
 
 ### Authentication and sessions
 

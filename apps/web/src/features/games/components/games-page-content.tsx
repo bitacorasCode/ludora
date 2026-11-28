@@ -1,17 +1,16 @@
+import { GAME_DEFINITIONS } from '@ludora/contracts/games';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
-import { EmptyState } from '@/components/feedback';
 import { PageContainer, PageSection } from '@/components/layout';
 import { PageTitle } from '@/components/typography';
-import { Button, Skeleton } from '@/components/ui';
-import { APP_ROUTES } from '@/config/routes';
+import { Skeleton } from '@/components/ui';
 import { CreateRoomEntry } from '@/features/rooms/components/create-room-entry';
-import { Link } from '@/i18n/navigation';
+
+import { GameSummaryCard } from './game-summary-card';
 
 export function GamesPageContent() {
   const t = useTranslations('Catalog');
-  const common = useTranslations('Common');
 
   return (
     <PageContainer>
@@ -22,15 +21,16 @@ export function GamesPageContent() {
             <CreateRoomEntry />
           </Suspense>
         </div>
-        <EmptyState
-          title={t('empty.title')}
-          description={t('empty.description')}
-          action={
-            <Button asChild variant='link' className='h-11 underline'>
-              <Link href={APP_ROUTES.home}>{common('actions.backHome')}</Link>
-            </Button>
-          }
-        />
+        <ul role='list' className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+          {GAME_DEFINITIONS.map((game) => (
+            <li key={game.id}>
+              <GameSummaryCard
+                game={game}
+                footer={<p className='text-sm text-muted-foreground'>{t('inDevelopment')}</p>}
+              />
+            </li>
+          ))}
+        </ul>
       </PageSection>
     </PageContainer>
   );

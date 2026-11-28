@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { gameIdSchema } from '@/features/games/schema';
+
 export const roomIdSchema = z.uuid();
 export const roomInviteCodeSchema = z.uuidv4();
 export const roomGuestCredentialSchema = z.uuidv4();
@@ -9,6 +11,7 @@ export const roomReferenceSchema = z.object({
 });
 
 export const roomMutationSchema = z.object({ accepted: z.literal(true) });
+export const roomMatchSchema = z.object({ matchId: z.uuid() });
 
 export const roomViewerSchema = z.object({
     memberId: z.uuid(),
@@ -28,7 +31,9 @@ export const roomRosterSchema = z.object({
 });
 
 export const roomDetailsSchema = roomRosterSchema.extend({
+    activeMatchId: roomMatchSchema.shape.matchId.nullable(),
     inviteCode: roomInviteCodeSchema.nullable(),
+    selectedGameId: gameIdSchema.nullable(),
     viewer: roomViewerSchema,
 });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import type { GameId } from '@ludora/contracts/games';
 import { useTranslations } from 'next-intl';
 
 import { PageTitle } from '@/components/typography';
@@ -15,6 +16,7 @@ import { CopyRoomInvite } from './host/copy-room-invite';
 import { RegenerateRoomInviteButton } from './host/regenerate-room-invite-button';
 import { TransferRoomHostDialog } from './host/transfer-room-host-dialog';
 import { LeaveRoomButton } from './leave-room-button';
+import { RoomGameSelection } from './room-game-selection';
 import { RoomMembers } from './room-members';
 
 type RoomLobbyProps = { roomId: string; initialRoom: RoomDetails; locale: Locale };
@@ -22,8 +24,8 @@ type RoomLobbyProps = { roomId: string; initialRoom: RoomDetails; locale: Locale
 export function RoomLobby({ roomId, initialRoom, locale }: RoomLobbyProps) {
   const t = useTranslations('Rooms');
   const room = useRoomRoster(roomId, initialRoom);
-  const { leave, transferHost, removePlayer, regenerateInvite, isPending } = useRoomMembershipActions(roomId);
-  const { inviteCode, members, viewer } = room;
+  const { leave, transferHost, removePlayer, regenerateInvite, selectGame, startMatch, isPending } = useRoomMembershipActions(roomId);
+  const { inviteCode, members, selectedGameId, viewer } = room;
   useRoomPresence(roomId, viewer);
 
   const invitationPath = inviteCode
@@ -32,6 +34,7 @@ export function RoomLobby({ roomId, initialRoom, locale }: RoomLobbyProps) {
   const hostCandidates = members.filter(
     (member) => member.isRegistered && member.isConnected && member.id !== viewer.memberId,
   );
+  const connectedPlayers = members.filter((member) => member.isConnected).length;
 
   function leaveCurrentRoom() {
     leave(viewer);
@@ -47,6 +50,14 @@ export function RoomLobby({ roomId, initialRoom, locale }: RoomLobbyProps) {
 
   function regenerateCurrentInvite() {
     if (inviteCode) regenerateInvite(viewer.memberId, inviteCode);
+  }
+
+  function selectCurrentGame(gameId: GameId) {
+    selectGame(viewer.memberId, gameId);
+  }
+
+  function startSelectedMatch() {
+    startMatch(viewer.memberId);
   }
 
   return (
@@ -72,6 +83,13 @@ export function RoomLobby({ roomId, initialRoom, locale }: RoomLobbyProps) {
         )}
       </div>
       <RoomMembers roster={room} isPending={isPending} onRemoveMember={inviteCode ? removeAnotherMember : undefined} />
+      <RoomGameSelection
+        selectedGameId={selectedGameId}
+        connectedPlayers={connectedPlayers}
+        isPending={isPending}
+        onSelect={inviteCode ? selectCurrentGame : undefined}
+        onStart={inviteCode ? startSelectedMatch : undefined}
+      />
       <LeaveRoomButton
         isHost={invitationPath !== null}
         disabled={isPending}

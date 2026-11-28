@@ -8,6 +8,10 @@
             "types": "./auth.d.ts",
             "import": "./auth.js"
         },
+        "./games": {
+            "types": "./games.d.ts",
+            "import": "./games.js"
+        },
         "./http": {
             "types": "./http.d.ts",
             "import": "./http.js"
@@ -24,6 +28,8 @@
     "files": [
         "auth.js",
         "auth.d.ts",
+        "games.js",
+        "games.d.ts",
         "http.js",
         "http.d.ts",
         "profile.js",

@@ -37,3 +37,7 @@ export function findAccountSection(href: unknown) {
 export function getRoomInvitationPath(inviteCode: string) {
     return `${APP_ROUTES.roomInvite}/${inviteCode}` as const;
 }
+
+export function getRoomMatchPath(roomId: string, matchId: string) {
+    return `${APP_ROUTES.rooms}/${roomId}/match/${matchId}` as const;
+}
