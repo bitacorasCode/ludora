@@ -1,4 +1,4 @@
-import { AUTH_ERROR_CODES } from '@ludora/contracts/auth';
+import { AUTH_ERROR_CODES, AUTH_VALIDATION } from '@ludora/contracts/auth';
 import type { DefaultValues } from 'react-hook-form';
 
 import type { RegisterFormData } from '@/lib/schemas';
@@ -38,6 +38,13 @@ export const userFields = [
         defaultValue: '',
     },
 ] as const satisfies readonly RegisterField[];
+
+// Browser-side input limits that mirror the schema; email relies on schema validation only.
+export const REGISTER_FIELD_MAX_LENGTH: Partial<Record<keyof RegisterFormData, number>> = {
+    nickname: AUTH_VALIDATION.nicknameMaxLength,
+    password: AUTH_VALIDATION.passwordMaxLength,
+    confirmPassword: AUTH_VALIDATION.passwordMaxLength,
+};
 
 export const userDefaultValues = Object.fromEntries(
     userFields.map(({ name, defaultValue }) => [name, defaultValue]),

@@ -1,3 +1,4 @@
+import { AUTH_VALIDATION } from "@ludora/contracts/auth";
 import { describe, expect, it } from "vitest";
 
 import esMessages from '@/messages/es.json';
@@ -149,5 +150,17 @@ describe("passwordResetSchema", () => {
         });
         expect(result.success).toBe(false);
         expect(result.error?.issues[0].path).toEqual(["confirmPassword"]);
+    });
+});
+
+describe("passwordResetSchema maximum length", () => {
+    it("accepts the maximum length and rejects one more character", () => {
+        const atLimit = "p".repeat(AUTH_VALIDATION.passwordMaxLength);
+        const overLimit = `${atLimit}p`;
+
+        expect(passwordResetSchema.safeParse({ password: atLimit, confirmPassword: atLimit }).success).toBe(true);
+        const result = passwordResetSchema.safeParse({ password: overLimit, confirmPassword: overLimit });
+        expect(result.success).toBe(false);
+        expect(result.error?.issues[0].message).toBe(esMessages.PasswordRecovery.validation.passwordMax);
     });
 });

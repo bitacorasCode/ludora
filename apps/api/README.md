@@ -351,6 +351,17 @@ expired-session responses. A stale authentication version or account mismatch re
 as the password update. A worker sends it after commit. Password recovery uses
 the same notification service. The account email is read-only.
 
+### Nickname and password rules
+
+`@ludora/contracts/auth` defines the limits shared by the API and the web forms.
+Nicknames are normalized with NFKC, trimmed, and have inner whitespace collapsed
+before validation. They must have 2 to 24 characters, use only letters, digits,
+spaces, periods, hyphens, and underscores, and must not combine Latin, Greek, or
+Cyrillic letters, which blocks lookalike impersonation such as a Cyrillic "а" in
+"Ignacio". A `users_nickname_length_check` constraint enforces the length in
+PostgreSQL. Passwords have 8 to 128 characters; login and password changes reject
+longer input before hashing.
+
 ### Errors and rate limiting
 
 Consumers use stable `errorCode` values, not English message text, to select UI
@@ -380,7 +391,11 @@ routes therefore list `JwtAuthGuard` before `RateLimitGuard`, so players who sha
 a network keep separate budgets. Authentication routes keep the controller-level
 guard and count per client IP, including brute-force-sensitive routes such as
 `change-password`. Room polling routes (`GET /rooms/:roomId`, guest access, and
-presence) allow 120 requests per minute per player. Because guest credentials are
+presence) allow 120 requests per minute per player. `POST /auth/login` also uses
+`@AccountRateLimit()`: besides its per-IP limit, it allows 30 attempts per hour for
+each normalized email, then blocks that email for 15 minutes. The limit is
+generous so a stranger cannot keep an account locked, while distributed guessing
+against one address still stops. Because guest credentials are
 client-supplied, guest requests also count against a per-IP ceiling of 480
 requests per minute and route, so rotating credentials cannot bypass the limit.
 

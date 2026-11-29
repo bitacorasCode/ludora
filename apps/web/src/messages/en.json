@@ -509,6 +509,7 @@
             "nicknameInvalid": "Use only letters, numbers, spaces, periods, hyphens, and underscores.",
             "nicknameMax": "Use at most {maxLength} characters.",
             "nicknameMin": "Use at least {minLength} characters.",
+            "nicknameMixedScripts": "Use letters from a single alphabet. Mixing alphabets lets a nickname imitate another player.",
             "nicknameReserved": "Choose a different nickname. This format is reserved for room guests.",
             "passwordMax": "Use at most {maxLength} characters.",
             "passwordMin": "Use at least {minLength} characters.",

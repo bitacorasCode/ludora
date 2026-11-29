@@ -1,5 +1,6 @@
 'use client';
 
+import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
 import { FormActions, FormTextField, SubmitButton } from '@/components/forms';
@@ -50,6 +51,7 @@ export function ChangePasswordForm({
             name='currentPassword'
             label={t('currentPassword')}
             inputType='password'
+            maxLength={AUTH_VALIDATION.passwordMaxLength}
             autoComplete='current-password'
             autoFocus
           />
@@ -58,6 +60,7 @@ export function ChangePasswordForm({
             name='newPassword'
             label={t('newPassword')}
             inputType='password'
+            maxLength={AUTH_VALIDATION.passwordMaxLength}
             autoComplete='new-password'
           />
           <FormTextField
@@ -65,6 +68,7 @@ export function ChangePasswordForm({
             name='confirmPassword'
             label={t('confirmPassword')}
             inputType='password'
+            maxLength={AUTH_VALIDATION.passwordMaxLength}
             autoComplete='new-password'
           />
           <FormActions secondaryAction={cancelAction}>

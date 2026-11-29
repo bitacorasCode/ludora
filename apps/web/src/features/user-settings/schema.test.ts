@@ -1,3 +1,4 @@
+import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
@@ -37,6 +38,20 @@ describe('change password schema', () => {
       expect(result.error.issues).toContainEqual(expect.objectContaining({
         path: [field],
         message: t(message),
+      }));
+    }
+  });
+
+  it('rejects a new password longer than the maximum', () => {
+    const { passwordMaxLength } = AUTH_VALIDATION;
+    const password = 'p'.repeat(passwordMaxLength + 1);
+    const result = schema.safeParse({ ...validData, newPassword: password, confirmPassword: password });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues).toContainEqual(expect.objectContaining({
+        path: ['newPassword'],
+        message: t('passwordMax', { maxLength: passwordMaxLength }),
       }));
     }
   });

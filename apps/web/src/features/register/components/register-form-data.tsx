@@ -8,7 +8,7 @@ import { FormTextField } from '@/components/forms';
 import { CardDescription, FieldGroup } from '@/components/ui';
 import type { RegisterFormData } from '@/lib/schemas';
 
-import { userFields } from '../config';
+import { REGISTER_FIELD_MAX_LENGTH, userFields } from '../config';
 
 type RegisterFormDataProps = {
   control: Control<RegisterFormData>;
@@ -43,6 +43,7 @@ export default function RegisterFormData({ control }: RegisterFormDataProps) {
             placeholder={t(`fields.${field.name}.placeholder`)}
             inputType={field.inputType}
             autoComplete={field.autoComplete}
+            maxLength={REGISTER_FIELD_MAX_LENGTH[field.name]}
             required
           />
         ))}

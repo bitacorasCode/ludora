@@ -54,6 +54,21 @@ export const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
 const WHITESPACE_RUN_PATTERN = /\s+/g;
 
+// Scripts whose letters look alike, such as Latin "a" and Cyrillic "а" (Unicode UTS #39).
+const CONFUSABLE_SCRIPT_PATTERNS = [
+    /\p{Script=Latin}/u,
+    /\p{Script=Greek}/u,
+    /\p{Script=Cyrillic}/u,
+];
+
+/**
+ * Detects nicknames that combine Latin, Greek or Cyrillic letters, the usual way
+ * to imitate another player with lookalike characters.
+ */
+export function mixesConfusableScripts(nickname) {
+    return CONFUSABLE_SCRIPT_PATTERNS.filter((pattern) => pattern.test(nickname)).length > 1;
+}
+
 export function normalizeNickname(nickname) {
     return nickname.normalize('NFKC').trim().replace(WHITESPACE_RUN_PATTERN, ' ');
 }

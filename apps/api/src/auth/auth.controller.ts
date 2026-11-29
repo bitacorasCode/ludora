@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
+import { AccountRateLimit } from '../common/decorators/index.js';
 import { RateLimitGuard } from '../common/guards/index.js';
 import { AUTH_RATE_LIMIT_CONFIG } from '../config/rate-limit.js';
 import {
@@ -85,6 +86,7 @@ export class AuthController {
 
     @Post('login')
     @Throttle({ default: AUTH_RATE_LIMIT_CONFIG.login })
+    @AccountRateLimit()
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     login(@Body({ schema: loginSchema }) data: LoginDto) {

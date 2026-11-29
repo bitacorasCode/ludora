@@ -17,6 +17,8 @@ describe('changePasswordSchema', () => {
         { ...data, currentPassword: '' },
         { password: data.password },
         { ...data, password: 'x'.repeat(AUTH_VALIDATION.passwordMinLength - 1) },
+        { ...data, password: 'x'.repeat(AUTH_VALIDATION.passwordMaxLength + 1) },
+        { ...data, currentPassword: 'x'.repeat(AUTH_VALIDATION.passwordMaxLength + 1) },
         { currentPassword: data.currentPassword },
         { ...data, email: 'changed@example.com' },
         { ...data, userId: 'another-user' },

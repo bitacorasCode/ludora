@@ -55,13 +55,15 @@ Playwright uses:
 
 | Service | Port | Purpose |
 | --- | --- | --- |
-| Nest API | 3001 | Reuses the local API when it is running; otherwise starts it. |
+| Nest API | 3101 | Always starts a dedicated process; the development API on 3001 is never reused. |
 | Test proxy | 3102 | Forwards requests to Nest and can simulate delays or disconnections. |
 | Test Next.js app | 3100 | Uses the separate `.next-e2e/` directory. |
 
 The API only accepts requests signed with the internal secret. Playwright passes a fixed, test-only `INTERNAL_API_SECRET` (`E2E_INTERNAL_API_SECRET` in `e2e/config.ts`) to the Nest and Next servers it starts, overriding the local `.env` files for those processes. Fixtures and specs that call Nest directly sign their requests with the same value through the overridden `request` fixture; browser pages never receive it.
 
 The `signed-in` and `guest` projects share this Next server. Sessions use cookies containing JWTs issued by the real API; there are no authentication aliases or access booleans.
+
+The `signed-in` project logs its worker account in through `POST /auth/login` once per test, plus the explicit logins in `user-settings.spec.ts`: about 24 logins per run. The API allows 30 login attempts per hour for each email (`ACCOUNT_RATE_LIMIT_CONFIG`). Before the signed-in suite grows past roughly 26 tests, give long specs their own account or reuse one session in read-only specs; otherwise later tests will receive `429`.
 
 Each worker creates a temporary account through `/auth/register`, using an `e2e-<uuid>@example.test` email address. It deletes the account afterward with a parameterized query that requires its exact ID and email address. The `apps/api/test/fixtures/auth-fixture.mjs` helper also generates an expired token to check that Nest rejects it; it reads local configuration without printing secrets. These tests are designed for the local development database.
 

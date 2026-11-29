@@ -53,6 +53,28 @@ public services.
 For example, `UsersService.create()` normalizes the nickname and email, then
 delegates persistence to `UsersRepository.create()`.
 
+## Rooms and games
+
+`RoomsModule` owns room membership, host controls, invitations, presence, and
+the selected game and active match IDs. It exports services for room access
+and lifecycle operations. A game action asks the room service to lock the
+room and verify the current match and member before changing game state.
+
+`GamesModule` imports the rooms module and the concrete game modules.
+`RoomMatchesService` uses the selected game ID to initialize a match and
+compose the existing room response with state visible to the requesting
+member. Match creation and room activation commit in the same transaction
+while holding the room lock. The selection stays locked during a match.
+
+`DefendTheAttackModule` owns its action endpoints, validation, rules, and
+repository. Its repository reads only the requesting player's secret mission.
+To add a game, register its catalog entry and module and wire its service in
+`RoomMatchesService`. Keep its action endpoints, rules, and persistence in the
+new game module.
+
+Automated coverage of module wiring and the composed room and match responses
+is deferred until requested.
+
 ## Transactions
 
 The service coordinating a use case opens its transaction with

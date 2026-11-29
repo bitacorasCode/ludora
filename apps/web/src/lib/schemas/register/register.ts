@@ -1,5 +1,6 @@
 import {
     AUTH_VALIDATION,
+    mixesConfusableScripts,
     NICKNAME_PATTERN,
     normalizeEmail,
     normalizeNickname,
@@ -23,6 +24,7 @@ export function createNicknameSchema(
         .min(nicknameMinLength, t('nicknameMin', { minLength: nicknameMinLength }))
         .max(nicknameMaxLength, t('nicknameMax', { maxLength: nicknameMaxLength }))
         .regex(NICKNAME_PATTERN, t('nicknameInvalid'))
+        .refine((nickname) => !mixesConfusableScripts(nickname), t('nicknameMixedScripts'))
         .refine((nickname) => !isReservedGuestNickname(nickname), t('nicknameReserved'));
 }
 

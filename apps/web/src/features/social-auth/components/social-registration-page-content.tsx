@@ -1,5 +1,6 @@
 'use client';
 
+import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
 import { FormActions, FormPageCard, FormTextField, SubmitButton } from '@/components/forms';
@@ -62,6 +63,7 @@ export function SocialRegistrationPageContent({
                             label={register('fields.nickname.label')}
                             placeholder={register('fields.nickname.placeholder')}
                             autoComplete='username'
+                            maxLength={AUTH_VALIDATION.nicknameMaxLength}
                         />
                         {email === null && (
                             <FormTextField

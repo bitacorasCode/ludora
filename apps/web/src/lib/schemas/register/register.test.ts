@@ -1,3 +1,4 @@
+import { AUTH_VALIDATION } from "@ludora/contracts/auth";
 import { describe, expect, it } from "vitest";
 
 import esMessages from '@/messages/es.json';
@@ -89,5 +90,42 @@ describe("registerSchema", () => {
         const result = registerSchema.safeParse(withoutEmail);
         expect(result.success).toBe(false);
         expect(result.error?.issues[0].path).toEqual(["email"]);
+    });
+});
+
+describe("registerSchema nickname and password limits", () => {
+    const { nicknameMaxLength, passwordMaxLength } = AUTH_VALIDATION;
+    const messages = esMessages.Register.validation;
+
+    function firstMessage(overrides: Partial<typeof validData>) {
+        const result = registerSchema.safeParse({ ...validData, ...overrides });
+        return result.success ? undefined : result.error.issues[0].message;
+    }
+
+    it("accepts a nickname at the maximum length", () => {
+        expect(firstMessage({ nickname: "a".repeat(nicknameMaxLength) })).toBeUndefined();
+    });
+
+    it("normalizes the nickname before validating it", () => {
+        const result = registerSchema.parse({ ...validData, nickname: "  Ｊｕａｎ   Pérez " });
+        expect(result.nickname).toBe("Juan Pérez");
+    });
+
+    it.each([
+        ["too long", "a".repeat(nicknameMaxLength + 1), messages.nicknameMax],
+        ["with symbols", "Juan<3", messages.nicknameInvalid],
+        ["with an invisible character", "Juan\u200B", messages.nicknameInvalid],
+        ["mixing Latin and Cyrillic lookalikes", "Ign\u0430cio", messages.nicknameMixedScripts],
+    ])("rejects a nickname %s", (_case, nickname, message) => {
+        expect(firstMessage({ nickname })).toBe(message);
+    });
+
+    it("accepts a nickname written in a single non-Latin alphabet", () => {
+        expect(firstMessage({ nickname: "Иван" })).toBeUndefined();
+    });
+
+    it("rejects a password longer than the maximum", () => {
+        const password = "p".repeat(passwordMaxLength + 1);
+        expect(firstMessage({ password, confirmPassword: password })).toBe(messages.passwordMax);
     });
 });

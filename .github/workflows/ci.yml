@@ -102,6 +102,74 @@ jobs:
       - name: Build web
         run: pnpm --filter web build
 
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ludora
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: ludora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ludora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.31.6
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      # Disposable services and settings that exist only for this job.
+      DATABASE_URL: postgresql://ludora:ci_only_password@localhost:5432/ludora?schema=public
+      GOOGLE_CLIENT_ID: ci-google-client
+      GOOGLE_CLIENT_SECRET: ci-google-secret
+      GOOGLE_REDIRECT_URI: http://localhost:3100/api/auth/google/callback
+      PASSWORD_RESET_URL: http://localhost:3100/reset-password
+      MAIL_PROVIDER: smtp
+      MAIL_FROM: Ludora CI <no-reply@example.test>
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '1025'
+      SMTP_SECURE: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate disposable secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "EMAIL_VERIFICATION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "INTERNAL_API_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Prepare the database
+        run: |
+          pnpm --filter api exec prisma generate --config prisma7.config.ts
+          pnpm --filter api exec prisma migrate deploy --config prisma7.config.ts
+      - name: API end-to-end tests
+        run: pnpm --filter api test:e2e
+        env:
+          NODE_ENV: test
+      - name: Install Chromium
+        run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm --filter web test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
   audit:
     # Informational: keep this job out of the required checks so an upstream
     # vulnerability without a published fix does not block every merge.

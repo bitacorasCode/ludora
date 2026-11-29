@@ -509,6 +509,7 @@
             "nicknameInvalid": "Usa solo letras, números, espacios, puntos, guiones y guiones bajos.",
             "nicknameMax": "Usa como máximo {maxLength} caracteres.",
             "nicknameMin": "Usa al menos {minLength} caracteres.",
+            "nicknameMixedScripts": "Usa letras de un solo alfabeto. Mezclar alfabetos permite imitar a otro jugador.",
             "nicknameReserved": "Elige otro apodo. Este formato está reservado para los invitados de las salas.",
             "passwordMax": "Usa como máximo {maxLength} caracteres.",
             "passwordMin": "Usa al menos {minLength} caracteres.",

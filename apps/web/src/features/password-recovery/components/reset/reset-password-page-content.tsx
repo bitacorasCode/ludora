@@ -1,6 +1,6 @@
 'use client';
 
-import { AUTH_ERROR_CODES, PASSWORD_FORM_MODE, type PasswordFormMode } from '@ludora/contracts/auth';
+import { AUTH_ERROR_CODES, AUTH_VALIDATION, PASSWORD_FORM_MODE, type PasswordFormMode } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
@@ -90,6 +90,7 @@ export function ResetPasswordPageContent({ token, mode }: ResetPasswordPageConte
               name='password'
               inputType='password'
               autoComplete='new-password'
+              maxLength={AUTH_VALIDATION.passwordMaxLength}
               label={t('fields.password.label')}
             />
             <FormTextField
@@ -97,6 +98,7 @@ export function ResetPasswordPageContent({ token, mode }: ResetPasswordPageConte
               name='confirmPassword'
               inputType='password'
               autoComplete='new-password'
+              maxLength={AUTH_VALIDATION.passwordMaxLength}
               label={t('fields.confirmPassword.label')}
             />
             <FormActions

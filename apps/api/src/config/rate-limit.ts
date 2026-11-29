@@ -1,4 +1,4 @@
-import { minutes, type ThrottlerOptions } from '@nestjs/throttler';
+import { hours, minutes, type ThrottlerOptions } from '@nestjs/throttler';
 
 const DEFAULT_RATE_LIMIT_WINDOW_MS = minutes(1);
 const DEFAULT_RATE_LIMIT_REQUESTS = 60;
@@ -7,6 +7,7 @@ const DEFAULT_RATE_LIMIT_BLOCK_MS = minutes(1);
 export const RATE_LIMIT_THROTTLER_NAMES = {
     default: 'default',
     guestNetwork: 'guestNetwork',
+    account: 'account',
 } as const;
 
 /** Counts per account, room guest or client IP, depending on what the request identifies. */
@@ -27,6 +28,18 @@ export const GUEST_NETWORK_RATE_LIMIT_CONFIG = {
     ttl: minutes(1),
     limit: 480,
     blockDuration: minutes(1),
+} satisfies ThrottlerOptions;
+
+/**
+ * Per-account ceiling for credential attempts on routes marked with AccountRateLimit,
+ * on top of the per-IP limit. It stops distributed guessing against one email. It
+ * is generous and blocks briefly, so a stranger cannot keep someone locked out.
+ */
+export const ACCOUNT_RATE_LIMIT_CONFIG = {
+    name: RATE_LIMIT_THROTTLER_NAMES.account,
+    ttl: hours(1),
+    limit: 30,
+    blockDuration: minutes(15),
 } satisfies ThrottlerOptions;
 
 export const ROOM_RATE_LIMIT_CONFIG = {

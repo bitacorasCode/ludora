@@ -170,14 +170,15 @@ machine without local `.env` files:
 | Lint, types and unit tests | ESLint, TypeScript, and the Vitest suites of both apps |
 | Database migrations | Applies every migration to an empty PostgreSQL 18 database and fails if `schema.prisma` has changes without a migration |
 | Build | `nest build` and `next build` |
+| End-to-end tests | API e2e suite and the Playwright browser suite against PostgreSQL and Mailpit service containers, with secrets generated for each run |
 | Dependency audit | `pnpm audit --prod --audit-level high`; informational, not a required check |
 
-Branch protection on `main` requires the first three jobs, so changes reach `main`
+Branch protection on `main` requires every job except the audit, so changes reach `main`
 through pull requests that pass CI. Dependabot
 ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests
-that group minor and patch updates for npm packages and GitHub Actions. Browser
-tests are not part of CI yet; run them locally before merging authentication or
-navigation changes.
+that group minor and patch updates for npm packages and GitHub Actions. When a
+browser test fails, the job uploads the Playwright report as an artifact for seven
+days.
 
 ## Application boundaries
 

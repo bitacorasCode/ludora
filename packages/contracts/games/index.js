@@ -1,5 +1,7 @@
+export const DEFEND_THE_ATTACK_GAME_ID = 'territorial-conquest';
+
 export const GAME_DEFINITIONS = Object.freeze([
-    Object.freeze({ id: 'territorial-conquest', minPlayers: 3, maxPlayers: 6 }),
+    Object.freeze({ id: DEFEND_THE_ATTACK_GAME_ID, minPlayers: 3, maxPlayers: 6 }),
 ]);
 
 export function findGameDefinition(gameId) {

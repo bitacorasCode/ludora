@@ -1,5 +1,6 @@
 'use client';
 
+import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
 import { TransitionAlert } from '@/components/feedback';
@@ -68,6 +69,7 @@ export function LoginPageContent({
                 name='password'
                 inputType='password'
                 autoComplete='current-password'
+                maxLength={AUTH_VALIDATION.passwordMaxLength}
                 label={t('fields.password.label')}
                 placeholder={t('fields.password.placeholder')}
               />

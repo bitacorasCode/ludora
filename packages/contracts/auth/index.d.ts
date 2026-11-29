@@ -53,4 +53,5 @@ export declare const NICKNAME_PATTERN: RegExp;
 export declare const EMAIL_VERIFICATION_CODE_LENGTH: number;
 
 export declare function normalizeNickname(nickname: string): string;
+export declare function mixesConfusableScripts(nickname: string): boolean;
 export declare function normalizeEmail(email: string): string;
