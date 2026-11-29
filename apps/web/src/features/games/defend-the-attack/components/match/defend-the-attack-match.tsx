@@ -16,6 +16,7 @@ import { BoardMap } from '../map/board-map';
 import type { BoardArtwork } from '../map/board-map-config';
 import { InitialPlacementControls } from './initial-placement-controls';
 import { MatchColorPicker } from './match-color-picker';
+import { MatchMissionNotice } from './match-mission-notice';
 import { MatchTable } from './match-table';
 
 type DefendTheAttackMatchProps = {
@@ -27,10 +28,13 @@ type DefendTheAttackMatchProps = {
 
 export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTheAttackMatchProps) {
   const t = useTranslations('DefendTheAttack.opening');
+  const missions = useTranslations('DefendTheAttack.missions');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const guests = useTranslations('Rooms.members');
   const [isExpanded, setIsExpanded] = useState(false);
-  const { opening, memberId, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll } = useMatchOpening(roomId, room);
+  const {
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll,
+  } = useMatchOpening(roomId, room);
   const selection = useTerritorySelection();
   const placement = useInitialPlacement(opening.territories, canPlace ? memberId : null,
     selection.selected, isSubmitting, confirmPlacement);
@@ -53,6 +57,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     if (canPlace) return reinforcement('yourTurn');
     if (placementPlayer) return reinforcement('otherTurn', { name: placementPlayer.name });
     if (firstPlayer) return reinforcement('complete', { name: firstPlayer.name });
+    if (!viewerMission && opening.eligibleMemberIds.includes(memberId)) return missions('dealing');
     return t(opening.round > 1 ? 'tie' : 'prompt');
   }
 
@@ -70,6 +75,10 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
 
   const status = getStatus();
   const viewerControls = renderViewerControls();
+  const showMissionInitially = canRoll && !opening.rolls.some((roll) => roll.memberId === memberId);
+  const missionControl = viewerMission && !isChoosingColors && (
+    <MatchMissionNotice key={memberId} mission={viewerMission} showInitially={showMissionInitially} />
+  );
 
   return (
     <div data-board-expanded={isExpanded || undefined}
@@ -84,6 +93,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
           </BoardViewport>
         }
         legend={legend}
+        missionControl={missionControl}
         viewerControls={viewerControls}
       />
     </div>

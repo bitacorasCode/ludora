@@ -25,6 +25,12 @@ export const DEFEND_THE_ATTACK_CONTINENTS = Object.freeze({
 
 export const DEFEND_THE_ATTACK_TERRITORY_IDS = Object.freeze(Object.values(DEFEND_THE_ATTACK_CONTINENTS).flat());
 
+export const MATCH_MISSION_KIND = Object.freeze({
+    continents: 'continents',
+    elimination: 'elimination',
+    territories: 'territories',
+});
+
 // Each pair represents a bidirectional connection between two territories.
 export const DEFEND_THE_ATTACK_LAND_CONNECTIONS = Object.freeze([
     ['alaska', 'northwest'],

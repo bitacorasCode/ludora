@@ -1,0 +1,74 @@
+import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
+import type { MatchOpening } from '@ludora/contracts/games/defend-the-attack';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+import type { Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import type { RoomMemberIdentity } from '../../rooms/room-member-identity.js';
+import type { RoomMatchSetup } from '../../rooms/room-moderation.service.js';
+import { ROOM_TRANSACTION_OPTIONS } from '../../rooms/room-transaction.js';
+import { RoomsService } from '../../rooms/rooms.service.js';
+import type { InitialPlacementDto, MatchMemberDto, OpeningColorDto, OpeningRollDto } from './defend-the-attack-requests.js';
+import { DefendTheAttackRepository } from './repositories/defend-the-attack.repository.js';
+import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
+import { recordInitialPlacement } from './rules/initial-placement.js';
+import { dealMatchMissions } from './rules/match-missions.js';
+
+@Injectable()
+export class DefendTheAttackService {
+    constructor(
+        private readonly rooms: RoomsService,
+        private readonly matches: DefendTheAttackRepository,
+        private readonly prisma: PrismaService,
+    ) {}
+
+    async createMatch({ roomId, matchId, players }: RoomMatchSetup, tx: Prisma.TransactionClient) {
+        await this.matches.create(roomId, matchId, createOpening(players), tx);
+    }
+
+    getForViewer(roomId: string, matchId: string, memberId: string) {
+        return this.matches.findForViewer(roomId, matchId, memberId);
+    }
+
+    chooseColor(roomId: string, identity: RoomMemberIdentity, data: OpeningColorDto) {
+        return this.updateOpening(roomId, identity, data, async (opening, tx) => {
+            const next = chooseOpeningColor(opening, data.memberId, data.color);
+
+            if (next !== opening && next.eligibleMemberIds.length > 0) {
+                await this.matches.createMissions(data.matchId, dealMatchMissions(next.players), tx);
+            }
+
+            return next;
+        });
+    }
+
+    rollOpening(roomId: string, identity: RoomMemberIdentity, data: OpeningRollDto) {
+        return this.updateOpening(roomId, identity, data,
+            (opening) => recordOpeningRoll(opening, data.memberId, data.round));
+    }
+
+    placeInitialReinforcements(roomId: string, identity: RoomMemberIdentity, data: InitialPlacementDto) {
+        return this.updateOpening(roomId, identity, data,
+            (opening) => recordInitialPlacement(opening, data.memberId, data.placements));
+    }
+
+    private updateOpening(
+        roomId: string,
+        identity: RoomMemberIdentity,
+        data: MatchMemberDto,
+        update: (opening: MatchOpening, tx: Prisma.TransactionClient) => MatchOpening | Promise<MatchOpening>,
+    ) {
+        return this.prisma.$transaction(async (tx) => {
+            const room = await this.rooms.lockMatchForMember(roomId, identity, data, tx);
+            if (room.selectedGameId !== DEFEND_THE_ATTACK_GAME_ID) throw new NotFoundException();
+
+            const opening = await this.matches.findOpening(room.id, data.matchId, tx);
+            if (!opening) throw new NotFoundException();
+
+            const next = await update(opening, tx);
+            if (next !== opening) await this.matches.updateOpening(room.id, data.matchId, next, tx);
+
+            return next;
+        }, ROOM_TRANSACTION_OPTIONS);
+    }
+}

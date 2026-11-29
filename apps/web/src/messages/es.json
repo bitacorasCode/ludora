@@ -99,6 +99,16 @@
             "venezuela": "Venezuela"
         },
         "label": "Tablero de Defiende El Ataque",
+        "missions": {
+            "continents": "Conquista por completo {first} y {second}.",
+            "continentsWithThird": "Conquista por completo {first}, {second} y un tercer continente a tu elección.",
+            "dealing": "Repartiendo tu misión…",
+            "elimination": "Elimina al jugador que usa las fichas de color {color}.",
+            "fallback": "Si otro jugador lo elimina, tu misión pasa a ser conquistar {count} territorios.",
+            "reinforcedTerritories": "Conquista {count} territorios y mantén al menos {armies} ejércitos en cada uno.",
+            "territories": "Conquista {count} territorios.",
+            "title": "Mi misión"
+        },
         "oceans": {
             "atlantic": "Océano Atlántico",
             "indian": "Océano Índico",

@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { Prisma, Room, RoomMember } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-
-export type RoomMemberIdentity = { userId: string } | { guestCredentialHash: string };
+import type { RoomMemberIdentity } from '../room-member-identity.js';
 
 const MEMBERSHIP_ORDER = [
     { joinedAt: 'asc' },

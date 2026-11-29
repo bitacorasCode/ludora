@@ -226,8 +226,14 @@ active. The room still expires after 30 minutes without a heartbeat.
 
 Defend The Attack stores the opening state with the match. It seats connected
 members in join order and includes the host who starts it. Each player reserves
-one available color under the room lock. Rolling opens once every player has
-a color. Each eligible member can roll once per round. Ties for the highest
+one available color under the room lock. When the final color is chosen, the
+same transaction deals one secret mission per seat from a shuffled deck and
+opens rolling. Elimination cards target colors in play. Drawing your own color
+immediately converts the objective to conquering 24 territories. Other
+elimination cards record the same fallback for when a different player defeats
+the target. Combat will resolve that fallback and check for victory after play
+starts. Room reads return only the authorized seat's mission in
+`viewerMission`. Each eligible member can roll once per round. Ties for the highest
 roll advance only the tied players to the next round. Once a winner is known,
 the API shuffles all 42 territories,
 deals them in turn order with any extras going to the last players, and places
@@ -242,8 +248,8 @@ Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host
 transfers, as well as bans, invitation rotation, guest alias assignment,
 presence, room expiration, host-only game selection, and match start with
-player limits and concurrent joins, concurrent color selection, synchronized
-opening rounds, territory allocation, and initial placement with concurrent
+player limits and concurrent joins, concurrent color selection, secret mission
+dealing and visibility, synchronized opening rounds, territory allocation, and initial placement with concurrent
 confirmations and invalid territory or army totals.
 
 ### Authentication and sessions

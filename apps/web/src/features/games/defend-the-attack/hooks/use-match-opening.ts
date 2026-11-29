@@ -21,9 +21,9 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
   const room = useRoomRoster(roomId, initialRoom);
   const synced = room.matchOpening ?? initialRoom.matchOpening;
   const opening = localOpening && localOpening.revision > synced.revision ? localOpening : synced;
-  const { memberId } = room.viewer;
+  const { viewer: { memberId }, viewerMission } = room;
   const canChooseColor = opening.players.some((player) => player.memberId === memberId && player.color === null);
-  const canRoll = opening.eligibleMemberIds.includes(memberId)
+  const canRoll = viewerMission !== null && opening.eligibleMemberIds.includes(memberId)
     && !opening.rolls.some((roll) => roll.memberId === memberId && roll.round === opening.round);
   const canPlace = opening.initialPlacementMemberId === memberId;
   const { showError, dismissError } = useActionErrorToast({ title: t(errorTitle()), featureErrors });
@@ -78,5 +78,7 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
     });
   }
 
-  return { opening, memberId, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll };
+  return {
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll,
+  };
 }

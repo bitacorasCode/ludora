@@ -1,6 +1,10 @@
 import {
+    DEFEND_THE_ATTACK_CONTINENTS,
     DEFEND_THE_ATTACK_TERRITORY_IDS,
+    type DefendTheAttackContinentId,
+    MATCH_MISSION_KIND,
     MATCH_PLAYER_COLORS,
+    type MatchMission,
     type MatchOpening,
     type MatchPlayerColor,
     OPENING_DIE_SIDES,
@@ -9,6 +13,26 @@ import { z } from 'zod';
 
 const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
 const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]);
+const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
+
+export const matchMissionSchema = z.discriminatedUnion('kind', [
+    z.object({
+        kind: z.literal(MATCH_MISSION_KIND.continents),
+        continents: z.tuple([continentIdSchema, continentIdSchema]),
+        needsThirdContinent: z.boolean(),
+    }),
+    z.object({
+        kind: z.literal(MATCH_MISSION_KIND.elimination),
+        targetMemberId: z.uuid(),
+        targetColor: playerColorSchema,
+        fallbackTerritoryCount: z.int().positive(),
+    }),
+    z.object({
+        kind: z.literal(MATCH_MISSION_KIND.territories),
+        count: z.int().positive(),
+        minimumArmies: z.int().positive(),
+    }),
+]) satisfies z.ZodType<MatchMission>;
 
 export const matchOpeningSchema = z.object({
     players: z.array(z.object({

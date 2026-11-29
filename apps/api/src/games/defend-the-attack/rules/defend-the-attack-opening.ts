@@ -11,6 +11,8 @@ import {
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { ConflictException } from '@nestjs/common';
 
+import { shuffle } from './shuffle.js';
+
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
 const MIN_DIE_VALUE = 1;
@@ -91,13 +93,7 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
 }
 
 function dealTerritories(players: MatchOpeningPlayer[], firstPlayerId: string) {
-    const shuffled = [...DEFEND_THE_ATTACK_TERRITORY_IDS];
-
-    for (let i = shuffled.length - 1; i > 0; i -= 1) {
-        const other = randomInt(i + 1);
-        [shuffled[i], shuffled[other]] = [shuffled[other], shuffled[i]];
-    }
-
+    const shuffled = shuffle(DEFEND_THE_ATTACK_TERRITORY_IDS);
     const firstIndex = players.findIndex(({ memberId }) => memberId === firstPlayerId);
     const turnOrder = [...players.slice(firstIndex), ...players.slice(0, firstIndex)];
     const perPlayer = Math.floor(shuffled.length / turnOrder.length);

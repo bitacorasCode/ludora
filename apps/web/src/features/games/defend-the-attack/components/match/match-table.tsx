@@ -12,11 +12,12 @@ type MatchTableProps = {
   status: string;
   board: ReactNode;
   legend: ReactNode;
+  missionControl: ReactNode;
   viewerControls: ReactNode;
 };
 
 export function MatchTable({
-  players, memberId, isExpanded, isPlacingReinforcements, status, board, legend, viewerControls,
+  players, memberId, isExpanded, isPlacingReinforcements, status, board, legend, missionControl, viewerControls,
 }: MatchTableProps) {
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
   const viewer = players[viewerIndex];
@@ -67,8 +68,15 @@ export function MatchTable({
       )}
       <div className={cn(
         'row-start-5 min-w-0',
-        isExpanded ? 'z-10 col-span-full rounded-lg border border-border bg-card px-2 py-1.5 sm:px-3' : 'lg:col-start-2',
-      )}>{legend}</div>
+        isExpanded ? 'z-10 col-span-full flex flex-wrap items-end gap-2' : 'lg:col-start-2',
+      )}>
+        {missionControl && (
+          <div className={isExpanded ? 'pointer-events-auto' : 'fixed bottom-3 left-3 z-30'}>{missionControl}</div>
+        )}
+        <div className={isExpanded ? 'min-w-0 flex-1 basis-80 rounded-lg border border-border bg-card px-2 py-1.5 sm:px-3' : undefined}>
+          {legend}
+        </div>
+      </div>
     </div>
   );
 }

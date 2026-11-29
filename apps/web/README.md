@@ -468,8 +468,10 @@ cannot join while a match is active.
 
 The opening table shows each player their own seat below the board. Each
 player chooses one of six colors, with each color reserved by its first
-claimant. When everyone has a color, players roll from their seats and see the
-other rolls as the match state refreshes.
+claimant. When everyone has a color, each player sees their own secret mission
+before rolling. They can dismiss it and reopen it from **My mission** at the
+lower left of the board. Players roll from their seats and see the other rolls
+as the match state refreshes.
 Only players tied for the highest roll roll again. Once the opening is decided,
 the board shows the first player and a troop marker in each territory, in its
 owner's color. Reloading restores the state of the opening and the board.
@@ -486,8 +488,9 @@ roster from a second browser, leaving, transferring ownership,
 removing members, regenerating invitations, allocating distinct guest aliases,
 tracking presence through disconnects and room expiration, and following the
 host's game selection and match start across browsers. Automated coverage of
-board zoom, panning, territory selection, the multiplayer opening, and editing
-and confirming initial reinforcement drafts is deferred until requested.
+board zoom, panning, territory selection, the private mission notice, the
+multiplayer opening, and editing and confirming initial reinforcement drafts is
+deferred until requested.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

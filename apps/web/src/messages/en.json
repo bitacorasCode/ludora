@@ -99,6 +99,16 @@
             "venezuela": "Venezuela"
         },
         "label": "Defend The Attack board",
+        "missions": {
+            "continents": "Conquer all of {first} and {second}.",
+            "continentsWithThird": "Conquer all of {first} and {second}, plus one other continent of your choice.",
+            "dealing": "Dealing your mission…",
+            "elimination": "Eliminate the player using the {color} pieces.",
+            "fallback": "If another player eliminates them, your mission becomes conquering {count} territories.",
+            "reinforcedTerritories": "Conquer {count} territories and keep at least {armies} armies in each.",
+            "territories": "Conquer {count} territories.",
+            "title": "My mission"
+        },
         "oceans": {
             "atlantic": "Atlantic Ocean",
             "indian": "Indian Ocean",

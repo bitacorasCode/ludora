@@ -127,10 +127,22 @@ model RoomMatch {
   roomId  String @map("room_id") @db.Uuid
   opening Json
 
-  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  room     Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  missions RoomMatchMission[]
 
   @@index([roomId])
   @@map("room_matches")
+}
+
+model RoomMatchMission {
+  matchId   String @map("match_id") @db.Uuid
+  memberId  String @map("member_id") @db.Uuid
+  objective Json
+
+  match RoomMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, memberId])
+  @@map("room_match_missions")
 }
 
 model RoomMember {

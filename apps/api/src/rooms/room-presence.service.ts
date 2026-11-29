@@ -3,8 +3,9 @@ import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap, typ
 import { getErrorTrace } from '../common/observability/error-details.js';
 import type { Prisma, Room } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
+import { RoomRepository } from './repositories/room.repository.js';
 import { RoomPresenceRepository } from './repositories/room-presence.repository.js';
+import type { RoomMemberIdentity } from './room-member-identity.js';
 import { getRoomPresenceCutoffs, ROOM_CLEANUP_INTERVAL_MS } from './room-presence.config.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 

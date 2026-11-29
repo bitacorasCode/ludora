@@ -43,6 +43,30 @@ export function getInitialReinforcementCount(territoryCount: number): number;
 
 export type MatchPlayerColor = 'teal' | 'raspberry' | 'gold' | 'violet' | 'green' | 'blue';
 
+export const MATCH_MISSION_KIND: Readonly<{
+    continents: 'continents';
+    elimination: 'elimination';
+    territories: 'territories';
+}>;
+
+export type MatchMission =
+    | {
+        kind: typeof MATCH_MISSION_KIND.continents;
+        continents: [DefendTheAttackContinentId, DefendTheAttackContinentId];
+        needsThirdContinent: boolean;
+    }
+    | {
+        kind: typeof MATCH_MISSION_KIND.elimination;
+        targetMemberId: string;
+        targetColor: MatchPlayerColor;
+        fallbackTerritoryCount: number;
+    }
+    | {
+        kind: typeof MATCH_MISSION_KIND.territories;
+        count: number;
+        minimumArmies: number;
+    };
+
 export type MatchOpeningPlayer = {
     memberId: string;
     name: string | null;

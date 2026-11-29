@@ -1,24 +1,30 @@
 import { randomUUID } from 'node:crypto';
 
-import { findGameDefinition, isGameCompatible } from '@ludora/contracts/games';
+import { findGameDefinition, type GameId, isGameCompatible } from '@ludora/contracts/games';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { createOpening } from './match/defend-the-attack-opening.js';
 import { RoomRepository } from './repositories/room.repository.js';
-import { RoomMatchRepository } from './repositories/room-match.repository.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import type { RoomMemberTargetDto, RotateRoomInviteDto, SelectRoomGameDto } from './room-requests.js';
 import { assertLobbyOpen } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
+export type RoomMatchSetup = {
+    roomId: string;
+    matchId: string;
+    gameId: GameId;
+    players: { memberId: string; name: string | null; guestNumber: number | null }[];
+};
+
+export type InitializeRoomMatch = (setup: RoomMatchSetup, tx: Prisma.TransactionClient) => Promise<void>;
+
 @Injectable()
 export class RoomModerationService {
     constructor(
         private readonly roomRepository: RoomRepository,
-        private readonly matches: RoomMatchRepository,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -82,7 +88,7 @@ export class RoomModerationService {
         }, ROOM_TRANSACTION_OPTIONS);
     }
 
-    startMatch(roomId: string, userId: string, memberId: string) {
+    startMatch(roomId: string, userId: string, memberId: string, initializeMatch: InitializeRoomMatch) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.lockRoomForHost(roomId, userId, memberId, tx);
 
@@ -91,10 +97,10 @@ export class RoomModerationService {
             const now = new Date();
             const { connectedSince } = getRoomPresenceCutoffs(now.getTime());
             const players = await this.roomRepository.findMatchPlayers(room.id, memberId, connectedSince, tx);
-            this.getCompatibleGame(room.selectedGameId, players.length);
+            const game = this.getCompatibleGame(room.selectedGameId, players.length);
             const matchId = randomUUID();
 
-            await this.matches.create(room.id, matchId, createOpening(players), tx);
+            await initializeMatch({ roomId: room.id, matchId, gameId: game.id, players }, tx);
             await this.roomRepository.startMatch(room.id, matchId, now, tx);
 
             return { matchId };

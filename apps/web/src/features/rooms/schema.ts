@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
+import { matchMissionSchema, matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
 import { gameIdSchema } from '@/features/games/schema';
 
 export const roomIdSchema = z.uuid();
@@ -37,6 +37,7 @@ export const roomDetailsSchema = roomRosterSchema.extend({
     matchOpening: matchOpeningSchema.nullable(),
     selectedGameId: gameIdSchema.nullable(),
     viewer: roomViewerSchema,
+    viewerMission: matchMissionSchema.nullable(),
 });
 
 export type RoomReference = z.infer<typeof roomReferenceSchema>;
