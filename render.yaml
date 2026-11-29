@@ -1,0 +1,58 @@
+# Render Blueprint for the Ludora API. Vercel hosts the web app separately.
+# Secrets are declared with `sync: false`: Render asks for them when a service is
+# first created from this file and never overwrites the values already set.
+services:
+  - type: web
+    name: ludora-api
+    runtime: node
+    plan: free
+    region: ohio
+    # The repository root is the pnpm workspace root, so no rootDir is set.
+    buildCommand: >-
+      pnpm install --frozen-lockfile --prod=false
+      && pnpm --filter api exec prisma generate --config prisma7.config.ts
+      && pnpm --filter api build
+    # Free services have no pre-deploy step, so pending migrations run before each
+    # start. On a paid plan, move `prisma migrate deploy` to preDeployCommand.
+    startCommand: >-
+      pnpm --filter api exec prisma migrate deploy --config prisma7.config.ts
+      && pnpm --filter api start:prod
+    # The only route that accepts calls without the internal secret.
+    healthCheckPath: /health
+    # Skip API deploys for commits that only touch the web app or documentation.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+      ignoredPaths:
+        - '**/*.md'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Internal connection URL of the ludora-postgres database (same region).
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: EMAIL_VERIFICATION_SECRET
+        sync: false
+      - key: INTERNAL_API_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: PASSWORD_RESET_URL
+        sync: false
+      - key: MAIL_PROVIDER
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false

@@ -511,9 +511,16 @@ respective hosts. Set `PASSWORD_RESET_URL` to the public HTTPS reset route.
 Both hosts need the same `INTERNAL_API_SECRET`. JWT and verification secrets
 stay with Nest. [Render Postgres connection options](https://render.com/docs/postgresql-creating-connecting#connect-to-your-database)
 
-Set the API service root to the workspace root and configure its commands under
-**Settings → Build & Deploy**. Include the migration directories in the branch
-Render deploys.
+The service settings are declared in the root [`render.yaml`](../../render.yaml)
+Blueprint: the `ludora-api` web service in Ohio with its build and start commands,
+the `/health` check, a build filter that skips deploys for web-only or
+documentation-only commits, and the environment variable names. Secrets use
+`sync: false`, so their values stay in the Render dashboard and Blueprint syncs
+never overwrite them. The `ludora-postgres` database is not declared in the
+Blueprint; set `DATABASE_URL` to its internal URL in the dashboard.
+
+The service root is the workspace root. Include the migration directories in the
+branch Render deploys. The table lists the same commands for reference.
 
 | Setting | Value |
 | ------- | ----- |
