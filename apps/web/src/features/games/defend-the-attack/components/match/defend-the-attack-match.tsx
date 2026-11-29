@@ -75,11 +75,12 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     <div data-board-expanded={isExpanded || undefined}
       className={cn('group/board min-w-0', isExpanded && 'fixed inset-x-0 top-0 z-40 h-dvh')}>
       <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} status={status}
+        isPlacingReinforcements={Boolean(placementPlayer)}
         board={
           <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>
             <BoardMap artwork={artwork} territories={placement.displayedTerritories} playerColors={playerColors}
-              selection={selection} reinforcementTargets={placement.targets} />
+              selection={selection} reinforcementTargets={placement.targets} onAdjustArmies={placement.adjustArmies} />
           </BoardViewport>
         }
         legend={legend}

@@ -32,5 +32,5 @@ export function useTerritorySelection() {
     setSelected(null);
   }
 
-  return { selected, neighbors, selectTerritory, clearSelection };
+  return { selected, neighbors, selectTerritory, setSelected, clearSelection };
 }

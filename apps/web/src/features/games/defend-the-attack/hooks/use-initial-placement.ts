@@ -32,18 +32,18 @@ export function useInitialPlacement(
     armies: territory.armies + (draft.get(territory.territoryId) ?? 0),
   })) : territories;
 
-  function changeArmies(delta: 1 | -1) {
-    if (!territoryId || isSubmitting) return;
+  function adjustArmies(target: DefendTheAttackTerritoryId | null, delta: 1 | -1) {
+    if (!target || !targets?.has(target) || isSubmitting) return;
 
     setDraft((previous) => {
-      const armies = (previous.get(territoryId) ?? 0) + delta;
+      const armies = (previous.get(target) ?? 0) + delta;
 
       if (armies < 0 || countPlaced(previous) + delta > total) return previous;
 
       const next = new Map(previous);
 
-      if (armies) next.set(territoryId, armies);
-      else next.delete(territoryId);
+      if (armies) next.set(target, armies);
+      else next.delete(target);
 
       return next;
     });
@@ -58,10 +58,11 @@ export function useInitialPlacement(
   return {
     displayedTerritories,
     targets,
+    adjustArmies,
     controls: {
       territoryId, addedArmies, total, remaining, isSubmitting, confirm,
-      addArmy: () => changeArmies(1),
-      removeArmy: () => changeArmies(-1),
+      addArmy: () => adjustArmies(territoryId, 1),
+      removeArmy: () => adjustArmies(territoryId, -1),
     },
   };
 }

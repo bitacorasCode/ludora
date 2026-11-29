@@ -3,7 +3,7 @@ import {
   type DefendTheAttackContinentId,
   type DefendTheAttackTerritoryId,
 } from '@ludora/contracts/games/defend-the-attack';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 
 import { type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE } from './board-map-config';
 
@@ -16,10 +16,31 @@ type BoardTerritoriesProps = {
   neighbors: ReadonlySet<DefendTheAttackTerritoryId>;
   territoryName: (territory: DefendTheAttackTerritoryId) => string;
   onSelect: (territory: DefendTheAttackTerritoryId) => void;
+  onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
 };
 
-export function BoardTerritories({ artwork, selected, neighbors, territoryName, onSelect, reinforcementTargets }: BoardTerritoriesProps) {
+export function BoardTerritories({
+  artwork, selected, neighbors, territoryName, onSelect, onAdjustArmies, reinforcementTargets,
+}: BoardTerritoriesProps) {
+  function handleClick(event: MouseEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
+    if (reinforcementTargets?.has(territory)) {
+      if (!event.ctrlKey) onAdjustArmies(territory, 1);
+      return;
+    }
+
+    onSelect(territory);
+  }
+
+  function handleContextMenu(event: MouseEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
+    const isSecondaryClick = event.button === 2 || event.ctrlKey;
+
+    if (!isSecondaryClick || !reinforcementTargets?.has(territory)) return;
+
+    event.preventDefault();
+    onAdjustArmies(territory, -1);
+  }
+
   function handleKeyDown(event: KeyboardEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
@@ -53,7 +74,8 @@ export function BoardTerritories({ artwork, selected, neighbors, territoryName, 
             aria-label={territoryName(territory)}
             aria-pressed={isSelected}
             className='cursor-pointer outline-none hover:[stroke:#0f5961] hover:[stroke-width:3] focus-visible:[stroke:#17272d] focus-visible:[stroke-width:4]'
-            onClick={() => onSelect(territory)}
+            onClick={(event) => handleClick(event, territory)}
+            onContextMenu={(event) => handleContextMenu(event, territory)}
             onKeyDown={(event) => handleKeyDown(event, territory)}
           />
         );

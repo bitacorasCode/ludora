@@ -17,11 +17,12 @@ type BoardMapProps = {
   playerColors: Readonly<Record<string, string>>;
   selection: ReturnType<typeof useTerritorySelection>;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
+  onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 };
 
-export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets }: BoardMapProps) {
+export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets, onAdjustArmies }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
-  const { selected, neighbors, selectTerritory, clearSelection } = selection;
+  const { selected, neighbors, selectTerritory, setSelected, clearSelection } = selection;
   const { x, y, width, height } = artwork.frame;
 
   function territoryName(territory: DefendTheAttackTerritoryId) {
@@ -34,6 +35,11 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
 
   function clearOnEscape(event: KeyboardEvent<SVGSVGElement>) {
     if (event.key === 'Escape') clearSelection();
+  }
+
+  function adjustArmies(territory: DefendTheAttackTerritoryId, delta: 1 | -1) {
+    setSelected(territory);
+    onAdjustArmies(territory, delta);
   }
 
   return (
@@ -57,6 +63,7 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
           neighbors={neighbors}
           territoryName={territoryName}
           onSelect={selectTerritory}
+          onAdjustArmies={adjustArmies}
           reinforcementTargets={reinforcementTargets}
         />
         <g aria-hidden='true' pointerEvents='none'>
