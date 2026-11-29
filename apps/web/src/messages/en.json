@@ -35,7 +35,7 @@
         "games": {
             "territorial-conquest": {
                 "description": "Take turns competing for territories on a world map. Dice resolve battles.",
-                "title": "Territorial Conquest"
+                "title": "Defend The Attack"
             }
         },
         "inDevelopment": "In development",
@@ -71,6 +71,85 @@
             "confirm": "Discard changes and leave",
             "description": "If you leave now, you will lose the changes you haven't saved.",
             "title": "You have unsaved changes"
+        }
+    },
+    "DefendTheAttack": {
+        "continents": {
+            "africa": "Africa",
+            "asia": "Asia",
+            "europe": "Europe",
+            "north-america": "North America",
+            "oceania": "Oceania",
+            "south-america": "South America"
+        },
+        "controls": {
+            "label": "Board controls",
+            "reset": "Fit to screen",
+            "zoomIn": "Zoom in",
+            "zoomOut": "Zoom out"
+        },
+        "countryLabels": {
+            "bolivia": "Bolivia",
+            "colombia": "Colombia",
+            "ecuador": "Ecuador",
+            "paraguay": "Paraguay",
+            "uruguay": "Uruguay",
+            "venezuela": "Venezuela"
+        },
+        "label": "Defend The Attack board",
+        "oceans": {
+            "atlantic": "Atlantic Ocean",
+            "indian": "Indian Ocean",
+            "pacific": "Pacific Ocean"
+        },
+        "seaConnection": "Sea connection",
+        "territories": {
+            "alaska": "Alaska",
+            "algeria-nigeria": "Algeria\nand Nigeria",
+            "aral": "Aral",
+            "argentina": "Argentina",
+            "australia": "Australia",
+            "brazil-paraguay": "Brazil",
+            "california": "California",
+            "chile-bolivia": "Chile",
+            "china": "China",
+            "chita": "Tchita",
+            "chukotka": "Chukotka",
+            "congo": "Congo",
+            "dudinka": "Dudinka",
+            "egypt": "Egypt",
+            "germany": "Germany",
+            "greenland": "Greenland",
+            "iceland": "Iceland",
+            "india": "India",
+            "japan": "Japan",
+            "korea": "Korea",
+            "madagascar": "Madagascar",
+            "mexico": "Mexico",
+            "middle-east": "Middle\nEast",
+            "moscow": "Moscow",
+            "new-york": "New York",
+            "new-zealand": "New\nZealand",
+            "northwest": "Northwest\nTerritories",
+            "norway": "Norway",
+            "omsk": "Omsk",
+            "ottawa": "Ottawa",
+            "papua": "Papua New\nGuinea",
+            "peru-colombia-venezuela": "Peru",
+            "quebec": "Quebec",
+            "siberia": "Siberia",
+            "solomon-islands": "Solomon\nIslands",
+            "south-africa": "South Africa",
+            "southwestern-europe": "Southwestern\nEurope",
+            "sudan": "Sudan",
+            "ukraine": "Ukraine",
+            "united-kingdom": "United\nKingdom",
+            "vancouver": "Vancouver",
+            "vietnam": "Vietnam"
+        },
+        "wrapRoutes": {
+            "alaskaChukotka": "Alaska ↔ Chukotka",
+            "chileNewZealand": "Chile and Bolivia ↔ New Zealand"
         }
     },
     "EmailVerification": {
@@ -451,7 +530,6 @@
         },
         "loading": "Loading room…",
         "match": {
-            "inDevelopment": "In development",
             "start": "Start match",
             "title": "Match"
         },

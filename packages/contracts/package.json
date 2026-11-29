@@ -5,36 +5,35 @@
     "type": "module",
     "exports": {
         "./auth": {
-            "types": "./auth.d.ts",
-            "import": "./auth.js"
+            "types": "./auth/index.d.ts",
+            "import": "./auth/index.js"
         },
         "./games": {
-            "types": "./games.d.ts",
-            "import": "./games.js"
+            "types": "./games/index.d.ts",
+            "import": "./games/index.js"
+        },
+        "./games/defend-the-attack": {
+            "types": "./games/defend-the-attack.d.ts",
+            "import": "./games/defend-the-attack.js"
         },
         "./http": {
-            "types": "./http.d.ts",
-            "import": "./http.js"
+            "types": "./http/index.d.ts",
+            "import": "./http/index.js"
         },
         "./profile": {
-            "types": "./profile.d.ts",
-            "import": "./profile.js"
+            "types": "./profile/index.d.ts",
+            "import": "./profile/index.js"
         },
         "./rooms": {
-            "types": "./rooms.d.ts",
-            "import": "./rooms.js"
+            "types": "./rooms/index.d.ts",
+            "import": "./rooms/index.js"
         }
     },
     "files": [
-        "auth.js",
-        "auth.d.ts",
-        "games.js",
-        "games.d.ts",
-        "http.js",
-        "http.d.ts",
-        "profile.js",
-        "profile.d.ts",
-        "rooms.js",
-        "rooms.d.ts"
+        "auth",
+        "games",
+        "http",
+        "profile",
+        "rooms"
     ]
 }

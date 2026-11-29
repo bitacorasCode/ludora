@@ -1,0 +1,89 @@
+'use client';
+
+import { type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 6;
+const ZOOM_STEP = 1.5;
+
+export function useBoardViewport() {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const center = useRef<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const [zoom, setZoom] = useState(MIN_ZOOM);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const map = mapRef.current;
+    const anchor = center.current;
+    center.current = null;
+
+    if (!viewport || !map || !anchor) return;
+
+    viewport.scrollTo({
+      left: map.offsetLeft + anchor.x * map.offsetWidth - viewport.clientWidth / 2,
+      top: map.offsetTop + anchor.y * map.offsetHeight - viewport.clientHeight / 2,
+    });
+  }, [zoom]);
+
+  function changeZoom(nextZoom: number) {
+    const viewport = viewportRef.current;
+    const map = mapRef.current;
+
+    if (!viewport || !map || nextZoom === zoom) return;
+
+    center.current = {
+      x: (viewport.scrollLeft + viewport.clientWidth / 2 - map.offsetLeft) / map.offsetWidth,
+      y: (viewport.scrollTop + viewport.clientHeight / 2 - map.offsetTop) / map.offsetHeight,
+    };
+    setZoom(nextZoom);
+  }
+
+  function zoomIn() {
+    changeZoom(Math.min(MAX_ZOOM, zoom * ZOOM_STEP));
+  }
+
+  function zoomOut() {
+    changeZoom(Math.max(MIN_ZOOM, zoom / ZOOM_STEP));
+  }
+
+  function resetZoom() {
+    changeZoom(MIN_ZOOM);
+  }
+
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || zoom === MIN_ZOOM) return;
+
+    drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const pointer = drag.current;
+
+    if (pointer?.pointerId !== event.pointerId) return;
+
+    event.currentTarget.scrollBy(pointer.x - event.clientX, pointer.y - event.clientY);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current?.pointerId === event.pointerId) drag.current = null;
+  }
+
+  return {
+    viewportRef,
+    mapRef,
+    zoom,
+    canZoomIn: zoom < MAX_ZOOM,
+    canZoomOut: zoom > MIN_ZOOM,
+    zoomIn,
+    zoomOut,
+    resetZoom,
+    startDrag,
+    moveDrag,
+    endDrag,
+  };
+}

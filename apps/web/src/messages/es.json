@@ -35,7 +35,7 @@
         "games": {
             "territorial-conquest": {
                 "description": "Disputa territorios por turnos en un mapa mundial. Los dados deciden los combates.",
-                "title": "Conquista territorial"
+                "title": "Defiende El Ataque"
             }
         },
         "inDevelopment": "En desarrollo",
@@ -71,6 +71,85 @@
             "confirm": "Descartar cambios y salir",
             "description": "Si sales ahora, perderás los cambios que no hayas guardado.",
             "title": "Tienes cambios sin guardar"
+        }
+    },
+    "DefendTheAttack": {
+        "continents": {
+            "africa": "África",
+            "asia": "Asia",
+            "europe": "Europa",
+            "north-america": "América del Norte",
+            "oceania": "Oceanía",
+            "south-america": "América del Sur"
+        },
+        "controls": {
+            "label": "Controles del tablero",
+            "reset": "Ajustar a la pantalla",
+            "zoomIn": "Acercar",
+            "zoomOut": "Alejar"
+        },
+        "countryLabels": {
+            "bolivia": "Bolivia",
+            "colombia": "Colombia",
+            "ecuador": "Ecuador",
+            "paraguay": "Paraguay",
+            "uruguay": "Uruguay",
+            "venezuela": "Venezuela"
+        },
+        "label": "Tablero de Defiende El Ataque",
+        "oceans": {
+            "atlantic": "Océano Atlántico",
+            "indian": "Océano Índico",
+            "pacific": "Océano Pacífico"
+        },
+        "seaConnection": "Conexión marítima",
+        "territories": {
+            "alaska": "Alaska",
+            "algeria-nigeria": "Argelia\ny Nigeria",
+            "aral": "Aral",
+            "argentina": "Argentina",
+            "australia": "Australia",
+            "brazil-paraguay": "Brasil",
+            "california": "California",
+            "chile-bolivia": "Chile",
+            "china": "China",
+            "chita": "Tchita",
+            "chukotka": "Chukotka",
+            "congo": "Congo",
+            "dudinka": "Dudinka",
+            "egypt": "Egipto",
+            "germany": "Alemania",
+            "greenland": "Groenlandia",
+            "iceland": "Islandia",
+            "india": "India",
+            "japan": "Japón",
+            "korea": "Corea",
+            "madagascar": "Madagascar",
+            "mexico": "México",
+            "middle-east": "Medio\nOriente",
+            "moscow": "Moscú",
+            "new-york": "Nueva York",
+            "new-zealand": "Nueva\nZelanda",
+            "northwest": "Territorios del\nNoroeste",
+            "norway": "Noruega",
+            "omsk": "Omsk",
+            "ottawa": "Ottawa",
+            "papua": "Papúa Nueva\nGuinea",
+            "peru-colombia-venezuela": "Perú",
+            "quebec": "Quebec",
+            "siberia": "Siberia",
+            "solomon-islands": "Islas\nSalomón",
+            "south-africa": "Sudáfrica",
+            "southwestern-europe": "Europa\nsuroccidental",
+            "sudan": "Sudán",
+            "ukraine": "Ucrania",
+            "united-kingdom": "Reino\nUnido",
+            "vancouver": "Vancouver",
+            "vietnam": "Vietnam"
+        },
+        "wrapRoutes": {
+            "alaskaChukotka": "Alaska ↔ Chukotka",
+            "chileNewZealand": "Chile y Bolivia ↔ Nueva Zelanda"
         }
     },
     "EmailVerification": {
@@ -451,7 +530,6 @@
         },
         "loading": "Cargando sala…",
         "match": {
-            "inDevelopment": "En desarrollo",
             "start": "Iniciar partida",
             "title": "Partida"
         },
