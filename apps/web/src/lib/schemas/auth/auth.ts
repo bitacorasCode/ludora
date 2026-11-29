@@ -20,13 +20,19 @@ export function createRecoveryRequestSchema(
 }
 
 export function createPasswordResetSchema(
-  t: (key: RecoveryValidationKey, values?: { minLength: number }) => string,
+  t: (
+    key: RecoveryValidationKey,
+    values?: { minLength?: number; maxLength?: number },
+  ) => string,
 ) {
-  const { passwordMinLength } = AUTH_VALIDATION;
+  const { passwordMinLength, passwordMaxLength } = AUTH_VALIDATION;
 
   return z
     .object({
-      password: z.string().min(passwordMinLength, t('passwordMin', { minLength: passwordMinLength })),
+      password: z
+        .string()
+        .min(passwordMinLength, t('passwordMin', { minLength: passwordMinLength }))
+        .max(passwordMaxLength, t('passwordMax', { maxLength: passwordMaxLength })),
       confirmPassword: z.string().min(1, t('confirmPasswordRequired')),
     })
     .refine(

@@ -1,9 +1,10 @@
-import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { z } from 'zod';
+
+import { newPasswordSchema } from '../schemas/password.schema.js';
 
 export const resetPasswordSchema = z.strictObject({
     token: z.base64url().min(1),
-    password: z.string().min(AUTH_VALIDATION.passwordMinLength),
+    password: newPasswordSchema,
 });
 
 export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;

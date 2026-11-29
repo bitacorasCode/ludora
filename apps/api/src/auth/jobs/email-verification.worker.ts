@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
+import { getErrorType } from '../../common/observability/error-details.js';
 import { MailService } from '../../mail/index.js';
 import { EMAIL_VERIFICATION_CONFIG } from '../constants/email-verification.js';
 import { AUTH_MAIL_QUEUE, AUTH_MAIL_QUEUE_LOGS } from '../constants/mail-queue.js';
@@ -15,7 +16,7 @@ export class EmailVerificationWorker implements OnApplicationBootstrap, OnModule
     private readonly logger = new Logger(EmailVerificationWorker.name);
     private readonly poller = new MailJobPoller(
         () => this.processNext(),
-        () => this.logger.error('Could not process the email verification queue.'),
+        (error) => this.logger.error('Could not process the email verification queue.', getErrorType(error)),
     );
 
     constructor(

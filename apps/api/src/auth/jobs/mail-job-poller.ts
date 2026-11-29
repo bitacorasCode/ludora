@@ -11,13 +11,13 @@ export class MailJobPoller {
 
     constructor(
         private readonly processNext: () => Promise<boolean>,
-        private readonly reportError: () => void,
+        private readonly reportError: (error: unknown) => void,
     ) {}
 
     start(): void {
         this.timer = setTimeout(() => {
             this.activePoll = this.processBatch()
-                .catch(() => this.reportError())
+                .catch((error: unknown) => this.reportError(error))
                 .finally(() => {
                     if (!this.stopping) this.start();
                 });

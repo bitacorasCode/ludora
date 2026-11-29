@@ -41,13 +41,21 @@ export const AUTH_ERROR_CODES = Object.freeze({
 
 export const AUTH_VALIDATION = Object.freeze({
     nicknameMinLength: 2,
+    nicknameMaxLength: 24,
     passwordMinLength: 8,
+    passwordMaxLength: 128,
 });
+
+// Letters, digits, spaces, periods, hyphens and underscores. Excludes control,
+// zero-width and symbol characters that could break layouts or hide impersonation.
+export const NICKNAME_PATTERN = /^[\p{L}\p{N} _.-]+$/u;
 
 export const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
+const WHITESPACE_RUN_PATTERN = /\s+/g;
+
 export function normalizeNickname(nickname) {
-    return nickname.trim();
+    return nickname.normalize('NFKC').trim().replace(WHITESPACE_RUN_PATTERN, ' ');
 }
 
 export function normalizeEmail(email) {

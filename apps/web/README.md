@@ -58,8 +58,9 @@ the shared-secret instructions in the root README.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `API_URL`             | Origin of the Nest API. Local development uses `http://localhost:3001`; production requires HTTPS.                  |
 | `INTERNAL_API_SECRET` | The same 64-character hexadecimal secret configured in the API. Next uses it for trusted server-to-server requests. |
+| `SITE_URL`            | Public origin used for absolute URLs in `robots.txt` and `sitemap.xml`. On Vercel it falls back to the production domain. |
 
-Both variables are server-only. Do not prefix them with `NEXT_PUBLIC_` or import
+These variables are server-only. Do not prefix them with `NEXT_PUBLIC_` or import
 their configuration into Client Components. The shared secret and the user's
 JWT are attached to requests from the Next server to Nest, not to browser
 requests.

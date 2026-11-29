@@ -1,9 +1,10 @@
-import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { z } from 'zod';
 
+import { newPasswordSchema, submittedPasswordSchema } from '../schemas/password.schema.js';
+
 export const changePasswordSchema = z.strictObject({
-    currentPassword: z.string().min(1),
-    password: z.string().min(AUTH_VALIDATION.passwordMinLength),
+    currentPassword: submittedPasswordSchema,
+    password: newPasswordSchema,
     expectedUserId: z.uuid(),
 });
 

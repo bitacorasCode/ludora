@@ -6,11 +6,15 @@ import enMessages from '@/messages/en.json';
 type PasswordValidationKey = keyof typeof enMessages.UserSettings.password.validation;
 
 export function createChangePasswordSchema(
-  t: (key: PasswordValidationKey) => string,
+  t: (key: PasswordValidationKey, values?: { maxLength: number }) => string,
 ) {
+  const { passwordMinLength, passwordMaxLength } = AUTH_VALIDATION;
+
   return z.object({
     currentPassword: z.string().min(1, t('currentPasswordRequired')),
-    newPassword: z.string().min(AUTH_VALIDATION.passwordMinLength, t('passwordMin')),
+    newPassword: z.string()
+      .min(passwordMinLength, t('passwordMin'))
+      .max(passwordMaxLength, t('passwordMax', { maxLength: passwordMaxLength })),
     confirmPassword: z.string().min(1, t('confirmPasswordRequired')),
   }).refine(
     ({ newPassword, confirmPassword }) =>

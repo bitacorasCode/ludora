@@ -43,8 +43,12 @@ export declare const AUTH_ERROR_CODES: Readonly<{
 
 export declare const AUTH_VALIDATION: Readonly<{
     nicknameMinLength: number;
+    nicknameMaxLength: number;
     passwordMinLength: number;
+    passwordMaxLength: number;
 }>;
+
+export declare const NICKNAME_PATTERN: RegExp;
 
 export declare const EMAIL_VERIFICATION_CODE_LENGTH: number;
 

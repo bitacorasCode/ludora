@@ -378,6 +378,7 @@
         "validation": {
             "confirmPasswordRequired": "Repite la contraseña nueva.",
             "emailInvalid": "Introduce un correo electrónico válido.",
+            "passwordMax": "La contraseña debe tener como máximo {maxLength} caracteres.",
             "passwordMin": "La contraseña debe tener al menos {minLength} caracteres.",
             "passwordMismatch": "Las contraseñas no coinciden."
         }
@@ -481,8 +482,11 @@
         "validation": {
             "confirmPasswordRequired": "Repite la contraseña.",
             "emailInvalid": "Introduce un correo válido.",
+            "nicknameInvalid": "Usa solo letras, números, espacios, puntos, guiones y guiones bajos.",
+            "nicknameMax": "Usa como máximo {maxLength} caracteres.",
             "nicknameMin": "Usa al menos {minLength} caracteres.",
             "nicknameReserved": "Elige otro apodo. Este formato está reservado para los invitados de las salas.",
+            "passwordMax": "Usa como máximo {maxLength} caracteres.",
             "passwordMin": "Usa al menos {minLength} caracteres.",
             "passwordMismatch": "Las contraseñas no coinciden."
         },
@@ -655,6 +659,7 @@
             "validation": {
                 "confirmPasswordRequired": "Repite tu nueva contraseña.",
                 "currentPasswordRequired": "Introduce tu contraseña actual.",
+                "passwordMax": "Usa como máximo {maxLength} caracteres.",
                 "passwordMin": "Usa al menos 8 caracteres.",
                 "passwordMismatch": "Las contraseñas no coinciden.",
                 "passwordUnchanged": "Elige una contraseña diferente de la actual."

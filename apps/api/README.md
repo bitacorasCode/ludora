@@ -57,7 +57,7 @@ is not automatically the API configuration.
 | `GOOGLE_REDIRECT_URI`       | Exact registered callback URL in Next, such as `http://localhost:3000/api/auth/google/callback`.                  |
 | `PORT`                      | HTTP port; defaults to `3001`.                                                                                  |
 | `DATABASE_URL`              | PostgreSQL connection string matching the local Compose database or deployed database.                          |
-| `JWT_SECRET`                | Secret used by Nest to sign and verify access tokens.                                                           |
+| `JWT_SECRET`                | Exactly 64 hexadecimal characters. Signs and verifies access tokens; validated at startup.                      |
 | `INTERNAL_API_SECRET`       | Exactly 64 hexadecimal characters, matching the web server's value. Authenticates forwarded client-IP metadata. |
 | `EMAIL_VERIFICATION_SECRET` | Independent 64-character hexadecimal secret used to derive and hash verification codes.                         |
 | `PASSWORD_RESET_URL`        | Trusted web reset-page URL without a query or fragment. Locally: `http://localhost:3000/reset-password`.        |
@@ -91,7 +91,8 @@ curl http://localhost:3001/health
 ```
 
 The health response includes `status` and `database`. The API runs `SELECT 1` so
-the check depends only on PostgreSQL connectivity.
+the check depends only on PostgreSQL connectivity. The outcome is reused for 5
+seconds so repeated checks cannot exhaust the database connection pool.
 
 For a compiled run:
 

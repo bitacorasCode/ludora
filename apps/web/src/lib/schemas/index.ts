@@ -12,4 +12,4 @@ export {
     type EmailVerificationFormData,
 } from './email-verification/email-verification';
 export type { RegisterFormData } from './register/register';
-export { createRegisterSchema } from './register/register';
+export { createNicknameSchema, createRegisterSchema } from './register/register';

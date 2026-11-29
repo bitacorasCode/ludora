@@ -1,6 +1,7 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_DAY } from '../../common/constants/time.js';
+import { getErrorType } from '../../common/observability/error-details.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { MailService } from '../../mail/index.js';
 import { AUTH_MAIL_QUEUE, AUTH_MAIL_QUEUE_LOGS } from '../constants/mail-queue.js';
@@ -15,7 +16,7 @@ export class PasswordNotificationService implements OnApplicationBootstrap, OnMo
     private readonly logger = new Logger(PasswordNotificationService.name);
     private readonly poller = new MailJobPoller(
         () => this.processNext(),
-        () => this.logger.error('Could not process the password notification queue.'),
+        (error) => this.logger.error('Could not process the password notification queue.', getErrorType(error)),
     );
 
     constructor(

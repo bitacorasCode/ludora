@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
+import { getErrorTrace } from '../common/observability/error-details.js';
 import type { Prisma, Room } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
@@ -24,7 +25,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
     onApplicationBootstrap(): void {
         this.cleanupTimer = setInterval(() => {
             this.activeCleanup ??= this.deleteIdleRooms()
-                .catch(() => this.logger.error('Idle room cleanup failed.'))
+                .catch((error: unknown) => this.logger.error('Idle room cleanup failed.', getErrorTrace(error)))
                 .finally(() => { this.activeCleanup = undefined; });
         }, ROOM_CLEANUP_INTERVAL_MS).unref();
     }

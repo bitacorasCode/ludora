@@ -2,6 +2,7 @@ import { Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nest
 import { minutes, type ThrottlerStorage } from '@nestjs/throttler';
 
 import type { PrismaService } from '../../prisma/prisma.service.js';
+import { getErrorTrace } from '../observability/error-details.js';
 
 const CLEANUP_INTERVAL_MS = minutes(1);
 const CLEANUP_BATCH_SIZE = 1_000;
@@ -32,7 +33,7 @@ export class PostgresRateLimitStorage implements ThrottlerStorage, OnApplication
     onApplicationBootstrap(): void {
         this.cleanupTimer = setInterval(() => {
             this.activeCleanup ??= this.deleteExpiredBuckets()
-                .catch(() => this.logger.error('Expired rate-limit bucket cleanup failed.'))
+                .catch((error: unknown) => this.logger.error('Expired rate-limit bucket cleanup failed.', getErrorTrace(error)))
                 .finally(() => {
                     this.activeCleanup = undefined;
                 });

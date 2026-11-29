@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
+import { getErrorType } from '../../common/observability/error-details.js';
 import type { PasswordRecoveryJob } from '../../generated/prisma/client.js';
 import { AUTH_MAIL_QUEUE_LOGS } from '../constants/mail-queue.js';
 import { PASSWORD_RECOVERY_QUEUE } from '../constants/password-reset.js';
@@ -12,7 +13,7 @@ export class PasswordRecoveryWorker implements OnApplicationBootstrap, OnModuleD
     private readonly logger = new Logger(PasswordRecoveryWorker.name);
     private readonly poller = new MailJobPoller(
         () => this.processNext(),
-        () => this.logger.error('Could not process the password recovery queue.'),
+        (error) => this.logger.error('Could not process the password recovery queue.', getErrorType(error)),
     );
 
     constructor(

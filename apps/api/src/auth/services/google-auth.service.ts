@@ -3,12 +3,14 @@ import {
     HttpStatus,
     Inject,
     Injectable,
+    Logger,
     ServiceUnavailableException,
 } from '@nestjs/common';
 import { type ConfigType } from '@nestjs/config';
 import * as oidc from 'openid-client';
 import { z } from 'zod';
 
+import { getErrorTrace } from '../../common/observability/error-details.js';
 import { measureDependency } from '../../common/observability/request-observability.js';
 import { AuthProvider } from '../../generated/prisma/client.js';
 import {
@@ -28,6 +30,7 @@ const googleIdentitySchema = z.object({
 
 @Injectable()
 export class GoogleAuthService {
+    private readonly logger = new Logger(GoogleAuthService.name);
     private clientConfiguration?: Promise<oidc.Configuration>;
 
     constructor(
@@ -82,8 +85,9 @@ export class GoogleAuthService {
                     timeout: requestTimeoutSeconds,
                     execute: [oidc.enableNonRepudiationChecks],
                 }),
-            ).catch(() => {
+            ).catch((error: unknown) => {
                 this.clientConfiguration = undefined;
+                this.logger.error('Google OpenID discovery failed.', getErrorTrace(error));
 
                 const { message, errorCode } = AUTH_ERRORS.oauthUnavailable;
 
