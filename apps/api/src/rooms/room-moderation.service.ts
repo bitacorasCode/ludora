@@ -6,7 +6,9 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable 
 
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { createOpening } from './match/defend-the-attack-opening.js';
 import { RoomRepository } from './repositories/room.repository.js';
+import { RoomMatchRepository } from './repositories/room-match.repository.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import type { RoomMemberTargetDto, RotateRoomInviteDto, SelectRoomGameDto } from './room-requests.js';
 import { assertLobbyOpen } from './room-state.js';
@@ -16,6 +18,7 @@ import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 export class RoomModerationService {
     constructor(
         private readonly roomRepository: RoomRepository,
+        private readonly matches: RoomMatchRepository,
         private readonly prisma: PrismaService,
     ) { }
 
@@ -69,7 +72,9 @@ export class RoomModerationService {
     selectGame(roomId: string, userId: string, { memberId, gameId }: SelectRoomGameDto) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.lockLobbyForHost(roomId, userId, memberId, tx);
-            const game = await this.getCompatibleGame(room.id, gameId, tx);
+            const { connectedSince } = getRoomPresenceCutoffs();
+            const count = await this.roomRepository.countConnectedMembers(room.id, connectedSince, tx);
+            const game = this.getCompatibleGame(gameId, count);
 
             await this.roomRepository.setSelectedGame(room.id, game.id, tx);
 
@@ -83,16 +88,20 @@ export class RoomModerationService {
 
             if (room.activeMatchId) return { matchId: room.activeMatchId };
 
-            await this.getCompatibleGame(room.id, room.selectedGameId, tx);
+            const now = new Date();
+            const { connectedSince } = getRoomPresenceCutoffs(now.getTime());
+            const players = await this.roomRepository.findMatchPlayers(room.id, memberId, connectedSince, tx);
+            this.getCompatibleGame(room.selectedGameId, players.length);
             const matchId = randomUUID();
 
-            await this.roomRepository.startMatch(room.id, matchId, new Date(), tx);
+            await this.matches.create(room.id, matchId, createOpening(players), tx);
+            await this.roomRepository.startMatch(room.id, matchId, now, tx);
 
             return { matchId };
         }, ROOM_TRANSACTION_OPTIONS);
     }
 
-    private async getCompatibleGame(roomId: string, gameId: string | null, tx: Prisma.TransactionClient) {
+    private getCompatibleGame(gameId: string | null, connectedPlayers: number) {
         const game = gameId ? findGameDefinition(gameId) : undefined;
 
         if (!game) {
@@ -100,9 +109,6 @@ export class RoomModerationService {
                 errorCode: ROOM_ERROR_CODES.gameInvalid,
             });
         }
-
-        const { connectedSince } = getRoomPresenceCutoffs();
-        const connectedPlayers = await this.roomRepository.countConnectedMembers(roomId, connectedSince, tx);
 
         if (!isGameCompatible(game, connectedPlayers)) {
             throw new ConflictException('This game does not support the current number of connected players.', {

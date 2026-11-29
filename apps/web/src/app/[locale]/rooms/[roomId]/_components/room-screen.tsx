@@ -29,13 +29,13 @@ export async function RoomScreen({ roomId, locale, matchId }: RoomScreenProps) {
   if (result.status === OPERATION_STATUS.error) return handleRoomAccessError(result.error, locale, matchId);
 
   const room = result.data;
-  const { activeMatchId } = room;
+  const { activeMatchId, matchOpening } = room;
 
-  if (matchId && matchId.toLowerCase() !== activeMatchId) notFound();
-  if (matchId) {
+  if (matchId && (matchId.toLowerCase() !== activeMatchId || !matchOpening)) notFound();
+  if (matchId && activeMatchId && matchOpening) {
     return (
       <SessionBoundary>
-        <RoomMatchPageContent roomId={parsedId.data} viewer={room.viewer} />
+        <RoomMatchPageContent roomId={parsedId.data} room={{ ...room, activeMatchId, matchOpening }} />
       </SessionBoundary>
     );
   }

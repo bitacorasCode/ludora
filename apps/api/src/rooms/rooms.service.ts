@@ -1,15 +1,18 @@
 import { createHmac, randomUUID } from 'node:crypto';
 
+import type { MatchOpening } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { CRYPTO_ENCODING, HASH_ALGORITHM } from '../common/constants/crypto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { chooseOpeningColor, recordOpeningRoll } from './match/defend-the-attack-opening.js';
 import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
+import { RoomMatchRepository } from './repositories/room-match.repository.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import { RoomPresenceService } from './room-presence.service.js';
-import type { JoinGuestRoomDto } from './room-requests.js';
+import type { GuestOpeningColorDto, GuestOpeningRollDto, JoinGuestRoomDto, OpeningColorDto, OpeningRollDto } from './room-requests.js';
 import { assertLobbyOpen } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
@@ -29,6 +32,7 @@ function getGuestIdentity(roomId: string, guestCredential: string) {
 export class RoomsService {
     constructor(
         private readonly roomRepository: RoomRepository,
+        private readonly matches: RoomMatchRepository,
         private readonly prisma: PrismaService,
         private readonly presence: RoomPresenceService,
     ) { }
@@ -70,6 +74,57 @@ export class RoomsService {
 
     recordGuestPresence(roomId: string, memberId: string, guestCredential: string) {
         return this.presence.record(roomId, memberId, getGuestIdentity(roomId, guestCredential));
+    }
+
+    rollOpeningAsUser(roomId: string, userId: string, data: OpeningRollDto) {
+        return this.updateOpening(roomId, { userId }, data, (opening) => recordOpeningRoll(opening, data.memberId, data.round));
+    }
+
+    rollOpeningAsGuest(roomId: string, { guestCredential, ...data }: GuestOpeningRollDto) {
+        return this.updateOpening(roomId, getGuestIdentity(roomId, guestCredential), data,
+            (opening) => recordOpeningRoll(opening, data.memberId, data.round));
+    }
+
+    chooseColorAsUser(roomId: string, userId: string, data: OpeningColorDto) {
+        return this.updateOpening(roomId, { userId }, data, (opening) => chooseOpeningColor(opening, data.memberId, data.color));
+    }
+
+    chooseColorAsGuest(roomId: string, { guestCredential, ...data }: GuestOpeningColorDto) {
+        return this.updateOpening(roomId, getGuestIdentity(roomId, guestCredential), data,
+            (opening) => chooseOpeningColor(opening, data.memberId, data.color));
+    }
+
+    private updateOpening(
+        roomId: string,
+        identity: RoomMemberIdentity,
+        { matchId, memberId }: Pick<OpeningRollDto, 'matchId' | 'memberId'>,
+        update: (opening: MatchOpening) => MatchOpening,
+    ) {
+        return this.prisma.$transaction(async (tx) => {
+            const room = await this.roomRepository.lockById(roomId, tx);
+            const { idleSince } = getRoomPresenceCutoffs();
+
+            if (room?.activeMatchId !== matchId || room.lastActiveAt <= idleSince) throw new NotFoundException();
+
+            const membership = await this.roomRepository.findMembership(room.id, identity, tx);
+
+            if (!membership) throw new NotFoundException();
+            if (membership.id !== memberId) {
+                throw new ConflictException('Your room membership has changed.', {
+                    errorCode: ROOM_ERROR_CODES.membershipChanged,
+                });
+            }
+
+            const opening = await this.matches.findOpening(room.id, matchId, tx);
+
+            if (!opening) throw new NotFoundException();
+
+            const next = update(opening);
+
+            if (next !== opening) await this.matches.updateOpening(room.id, matchId, next, tx);
+
+            return next;
+        }, ROOM_TRANSACTION_OPTIONS);
     }
 
     private join(inviteCode: string, member: JoiningMember) {
@@ -172,8 +227,13 @@ export class RoomsService {
 
         if (room.lastActiveAt <= idleSince) throw new NotFoundException();
 
+        const matchOpening = room.activeMatchId
+            ? await this.matches.findOpening(roomId, room.activeMatchId)
+            : null;
+
         return {
             activeMatchId: room.activeMatchId,
+            matchOpening,
             capacity: room.capacity,
             inviteCode: !room.activeMatchId && userId === room.hostId ? room.inviteCode : null,
             selectedGameId: room.selectedGameId,

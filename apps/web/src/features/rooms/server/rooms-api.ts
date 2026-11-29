@@ -1,7 +1,9 @@
 import 'server-only';
 
 import type { GameId } from '@ludora/contracts/games';
+import type { MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
 
+import { matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
@@ -116,4 +118,30 @@ export async function startMatch(roomId: string, memberId: string) {
     const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/${roomId}/match/start`, { memberId });
 
     return parseApiResponse(result, roomMatchSchema);
+}
+
+export function reserveMatchColor(roomId: string, matchId: string, color: MatchPlayerColor, viewer: RoomViewer) {
+    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/color`, { matchId, color }, viewer);
+}
+
+export function rollMatchOpening(roomId: string, matchId: string, round: number, viewer: RoomViewer) {
+    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/roll`, { matchId, round }, viewer);
+}
+
+async function postMatchOpening(
+    path: string,
+    payload: { matchId: string } & ({ color: MatchPlayerColor } | { round: number }),
+    { memberId, isGuest }: RoomViewer,
+) {
+    const data = { ...payload, memberId };
+
+    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data), matchOpeningSchema);
+
+    const guestCredential = await getRoomGuestCredential();
+
+    if (!guestCredential) {
+        return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
+    }
+
+    return parseApiResponse(await publicApi.post(`${path}/guest`, { ...data, guestCredential }), matchOpeningSchema);
 }

@@ -67,6 +67,16 @@ export class RoomRepository {
         return tx.roomMember.count({ where: { roomId, lastSeenAt: { gt: connectedSince } } });
     }
 
+    async findMatchPlayers(roomId: string, hostMemberId: string, connectedSince: Date, tx: Prisma.TransactionClient) {
+        const members = await tx.roomMember.findMany({
+            where: { roomId, OR: [{ id: hostMemberId }, { lastSeenAt: { gt: connectedSince } }] },
+            orderBy: MEMBERSHIP_ORDER,
+            select: { id: true, guestNumber: true, user: { select: { nickname: true } } },
+        });
+
+        return members.map(({ id, guestNumber, user }) => ({ memberId: id, guestNumber, name: user?.nickname ?? null }));
+    }
+
     addMember(
         roomId: string,
         member: { userId: string } | { guestCredentialHash: string; guestNumber: number },

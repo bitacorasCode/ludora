@@ -1,6 +1,6 @@
 'use client';
 
-import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
+import type { DefendTheAttackTerritoryId, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
@@ -9,8 +9,15 @@ import type { BoardArtwork } from './board-map-config';
 import { BoardSeaRoutes } from './board-sea-routes';
 import { BoardTerritories } from './board-territories';
 import { BoardTerritoryLabels } from './board-territory-labels';
+import { BoardTroops } from './board-troops';
 
-export function BoardMap({ artwork }: { artwork: BoardArtwork }) {
+type BoardMapProps = {
+  artwork: BoardArtwork;
+  territories: MatchTerritory[];
+  playerColors: Readonly<Record<string, string>>;
+};
+
+export function BoardMap({ artwork, territories, playerColors }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
   const { selected, neighbors, selectTerritory, clearSelection } = useTerritorySelection();
   const { x, y, width, height } = artwork.frame;
@@ -56,6 +63,7 @@ export function BoardMap({ artwork }: { artwork: BoardArtwork }) {
             ))}
           </g>
           <BoardSeaRoutes artwork={artwork} selected={selected} />
+          <BoardTroops positions={artwork.troopPositions} territories={territories} playerColors={playerColors} />
           <BoardTerritoryLabels artwork={artwork} />
         </g>
       </svg>

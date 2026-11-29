@@ -112,3 +112,15 @@ export const DEFEND_THE_ATTACK_SEA_CONNECTIONS = Object.freeze([
     ['alaska', 'chukotka'],
     ['chile-bolivia', 'new-zealand'],
 ].map((connection) => Object.freeze(connection)));
+export const OPENING_DIE_SIDES = 6;
+export const INITIAL_TERRITORY_ARMIES = 1;
+export const LARGE_TROOP_VALUE = 5;
+
+export const MATCH_PLAYER_COLORS = Object.freeze({
+    teal: '#0f5961',
+    raspberry: '#b53662',
+    gold: '#eebc35',
+    violet: '#753ea4',
+    green: '#319546',
+    blue: '#61a7f4',
+});

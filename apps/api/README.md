@@ -176,6 +176,10 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
 | `POST` | `/rooms/:roomId/game`        | The current host selects a compatible game using `memberId` and `gameId`. Returns `{ accepted: true }` (`200`). |
 | `POST` | `/rooms/:roomId/match/start` | Starts the selected game for the current host using `memberId`. Rechecks connected player limits and returns `{ matchId }` (`200`). |
+| `POST` | `/rooms/:roomId/match/color` | Reserves an available `color` for the authenticated `memberId` in the specified `matchId`. Returns the current opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/color/guest` | Internal. Reserves a color using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/roll` | Records an opening die roll for the authenticated `memberId` in the specified `matchId` and `round`. Returns the current opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -217,11 +221,21 @@ New members and lobby changes are blocked while that ID is set. Current
 members can reconnect, and heartbeats preserve their seats while the match is
 active. The room still expires after 30 minutes without a heartbeat.
 
+Defend The Attack stores the opening state with the match. It seats connected
+members in join order and includes the host who starts it. Each player reserves
+one available color under the room lock. Rolling opens once every player has
+a color. Each eligible member can roll once per round. Ties for the highest
+roll advance only the tied players to the next round. Once a winner is known,
+the API shuffles all 42 territories,
+deals them in turn order with any extras going to the last players, and places
+one army in each territory. Room reads include this state in `matchOpening`.
+
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host
 transfers, as well as bans, invitation rotation, guest alias assignment,
 presence, room expiration, host-only game selection, and match start with
-player limits and concurrent joins.
+player limits and concurrent joins, concurrent color selection, synchronized
+opening rounds, and territory allocation.
 
 ### Authentication and sessions
 

@@ -465,6 +465,14 @@ the same territory again, or click the map background to clear the selection.
 The map artwork is based on public-domain Natural Earth data. New players
 cannot join while a match is active.
 
+The opening table shows each player their own seat below the board. Each
+player chooses one of six colors, with each color reserved by its first
+claimant. When everyone has a color, players roll from their seats and see the
+other rolls as the match state refreshes.
+Only players tied for the highest roll roll again. Once the opening is decided,
+the board shows the first player and a troop marker in each territory, in its
+owner's color. Reloading restores the state of the opening and the board.
+
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
 opens, invalid-link recovery, reloading as a member, updating the visible
@@ -472,7 +480,8 @@ roster from a second browser, leaving, transferring ownership,
 removing members, regenerating invitations, allocating distinct guest aliases,
 tracking presence through disconnects and room expiration, and following the
 host's game selection and match start across browsers. Automated coverage of
-board zoom, panning, and territory selection is deferred until requested.
+board zoom, panning, territory selection, and the multiplayer opening is
+deferred until requested.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

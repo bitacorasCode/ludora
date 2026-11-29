@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
 import { gameIdSchema } from '@/features/games/schema';
 
 export const roomIdSchema = z.uuid();
@@ -33,12 +34,17 @@ export const roomRosterSchema = z.object({
 export const roomDetailsSchema = roomRosterSchema.extend({
     activeMatchId: roomMatchSchema.shape.matchId.nullable(),
     inviteCode: roomInviteCodeSchema.nullable(),
+    matchOpening: matchOpeningSchema.nullable(),
     selectedGameId: gameIdSchema.nullable(),
     viewer: roomViewerSchema,
 });
 
 export type RoomReference = z.infer<typeof roomReferenceSchema>;
 export type RoomDetails = z.infer<typeof roomDetailsSchema>;
+export type ActiveRoomMatch = Omit<RoomDetails, 'activeMatchId' | 'matchOpening'> & {
+    activeMatchId: string;
+    matchOpening: z.infer<typeof matchOpeningSchema>;
+};
 export type RoomRoster = z.infer<typeof roomRosterSchema>;
 export type RoomViewer = z.infer<typeof roomViewerSchema>;
 export type RoomMember = RoomRoster['members'][number];

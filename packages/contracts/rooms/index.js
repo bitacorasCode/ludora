@@ -12,6 +12,8 @@ export const ROOM_ERROR_CODES = Object.freeze({
     hostTargetInvalid: 'ROOM_HOST_TARGET_INVALID',
     invitationInvalid: 'ROOM_INVITATION_INVALID',
     kickTargetInvalid: 'ROOM_KICK_TARGET_INVALID',
+    matchColorLocked: 'ROOM_MATCH_COLOR_LOCKED',
+    matchColorTaken: 'ROOM_MATCH_COLOR_TAKEN',
     matchInProgress: 'ROOM_MATCH_IN_PROGRESS',
     membershipChanged: 'ROOM_MEMBERSHIP_CHANGED',
     playerRemoved: 'ROOM_PLAYER_REMOVED',

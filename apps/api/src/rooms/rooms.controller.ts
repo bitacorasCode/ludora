@@ -17,6 +17,10 @@ import type { AuthenticatedRequest } from '../auth/types/authenticated-request.j
 import { InternalRequestGuard, RateLimitGuard } from '../common/guards/index.js';
 import { RoomModerationService } from './room-moderation.service.js';
 import {
+    type GuestOpeningColorDto,
+    guestOpeningColorSchema,
+    type GuestOpeningRollDto,
+    guestOpeningRollSchema,
     type GuestRoomAccessDto,
     guestRoomAccessSchema,
     type GuestRoomMemberDto,
@@ -25,6 +29,10 @@ import {
     joinGuestRoomSchema,
     type JoinRoomDto,
     joinRoomSchema,
+    type OpeningColorDto,
+    openingColorSchema,
+    type OpeningRollDto,
+    openingRollSchema,
     type RoomMemberDto,
     roomMemberSchema,
     type RoomMemberTargetDto,
@@ -195,5 +203,51 @@ export class RoomsController {
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
         return this.roomModerationService.startMatch(roomId, userId, memberId);
+    }
+
+    @Post(':roomId/match/color')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    chooseColor(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: openingColorSchema }) data: OpeningColorDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomsService.chooseColorAsUser(roomId, userId, data);
+    }
+
+    @Post(':roomId/match/color/guest')
+    @UseGuards(InternalRequestGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    chooseGuestColor(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestOpeningColorSchema }) data: GuestOpeningColorDto,
+    ) {
+        return this.roomsService.chooseColorAsGuest(roomId, data);
+    }
+
+    @Post(':roomId/match/roll')
+    @UseGuards(JwtAuthGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    rollOpening(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: openingRollSchema }) data: OpeningRollDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomsService.rollOpeningAsUser(roomId, userId, data);
+    }
+
+    @Post(':roomId/match/roll/guest')
+    @UseGuards(InternalRequestGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    rollGuestOpening(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestOpeningRollSchema }) data: GuestOpeningRollDto,
+    ) {
+        return this.roomsService.rollOpeningAsGuest(roomId, data);
     }
 }

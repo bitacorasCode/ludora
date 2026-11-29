@@ -115,10 +115,22 @@ model Room {
   host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
   members RoomMember[]
   bans    RoomBan[]
+  matches RoomMatch[]
 
   @@index([hostId])
   @@index([lastActiveAt])
   @@map("rooms")
+}
+
+model RoomMatch {
+  id      String @id @db.Uuid
+  roomId  String @map("room_id") @db.Uuid
+  opening Json
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId])
+  @@map("room_matches")
 }
 
 model RoomMember {

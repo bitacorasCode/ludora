@@ -102,6 +102,27 @@
             "indian": "Indian Ocean",
             "pacific": "Pacific Ocean"
         },
+        "opening": {
+            "chooseColor": "Choose your color before rolling.",
+            "colorError": "We couldn't reserve your color.",
+            "colors": {
+                "blue": "Blue",
+                "gold": "Gold",
+                "green": "Green",
+                "raspberry": "Raspberry",
+                "teal": "Teal",
+                "violet": "Violet"
+            },
+            "colorTaken": "{color}, already taken",
+            "dieResult": "Rolled {value}",
+            "firstTurn": "{name} plays first.",
+            "prompt": "Roll to decide who plays first.",
+            "roll": "Roll die",
+            "rollError": "We couldn't roll the die.",
+            "rolling": "Rolling…",
+            "tie": "The highest roll is tied. The tied players roll again.",
+            "waitingForColors": "Waiting for the other players to choose their colors."
+        },
         "seaConnection": "Sea connection",
         "selection": "{territory} selected. Neighbors: {neighbors}.",
         "territories": {
@@ -484,6 +505,8 @@
             "ROOM_HOST_TARGET_INVALID": "That player can no longer become the host. Choose another connected player with an account.",
             "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link.",
             "ROOM_KICK_TARGET_INVALID": "That player can no longer be removed from the room.",
+            "ROOM_MATCH_COLOR_LOCKED": "Your color is already reserved.",
+            "ROOM_MATCH_COLOR_TAKEN": "Another player took this color. Choose an available color.",
             "ROOM_MATCH_IN_PROGRESS": "The match has already started. The room is closed to new players.",
             "ROOM_MEMBERSHIP_CHANGED": "Your room membership has changed. Try again once the player list updates.",
             "ROOM_PLAYER_REMOVED": "The host removed you from this room."

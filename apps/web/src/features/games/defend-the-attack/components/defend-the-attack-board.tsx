@@ -1,17 +1,11 @@
+import type { ActiveRoomMatch } from '@/features/rooms/schema';
+
 import artwork from '../board-artwork.json';
 import { BoardLegend } from './board-legend';
-import { BoardViewport } from './board-viewport';
-import { BoardMap } from './map/board-map';
+import { DefendTheAttackMatch } from './match/defend-the-attack-match';
 
-export function DefendTheAttackBoard() {
-  const { width, height } = artwork.frame;
-
+export function DefendTheAttackBoard({ roomId, room }: { roomId: string; room: ActiveRoomMatch }) {
   return (
-    <div className='grid min-w-0 gap-3'>
-      <BoardViewport aspectRatio={width / height}>
-        <BoardMap artwork={artwork} />
-      </BoardViewport>
-      <BoardLegend />
-    </div>
+    <DefendTheAttackMatch key={room.activeMatchId} roomId={roomId} room={room} artwork={artwork} legend={<BoardLegend />} />
   );
 }

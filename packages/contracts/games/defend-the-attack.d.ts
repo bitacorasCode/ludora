@@ -33,3 +33,34 @@ export type DefendTheAttackConnection = readonly [
 
 export const DEFEND_THE_ATTACK_LAND_CONNECTIONS: readonly DefendTheAttackConnection[];
 export const DEFEND_THE_ATTACK_SEA_CONNECTIONS: readonly DefendTheAttackConnection[];
+export const OPENING_DIE_SIDES: 6;
+export const INITIAL_TERRITORY_ARMIES: 1;
+export const LARGE_TROOP_VALUE: 5;
+export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
+
+export type MatchPlayerColor = 'teal' | 'raspberry' | 'gold' | 'violet' | 'green' | 'blue';
+
+export type MatchOpeningPlayer = {
+    memberId: string;
+    name: string | null;
+    guestNumber: number | null;
+    color: MatchPlayerColor | null;
+};
+
+export type MatchOpeningRoll = { memberId: string; round: number; value: number };
+
+export type MatchTerritory = {
+    territoryId: DefendTheAttackTerritoryId;
+    memberId: string;
+    armies: number;
+};
+
+export type MatchOpening = {
+    players: MatchOpeningPlayer[];
+    eligibleMemberIds: string[];
+    rolls: MatchOpeningRoll[];
+    round: number;
+    revision: number;
+    firstPlayerId: string | null;
+    territories: MatchTerritory[];
+};
