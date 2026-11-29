@@ -4,6 +4,6 @@
     "version": "0.1.0",
     "packageManager": "pnpm@10.15.1",
     "devDependencies": {
-        "prettier": "^3.9.10"
+        "prettier": "^3.10.1"
     }
 }
