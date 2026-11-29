@@ -459,8 +459,11 @@ host navigates immediately and other members follow on their next roster
 refresh. The match page displays the Defend The Attack board and keeps the
 existing room membership active. Players can zoom with the board controls, pan
 by dragging or scrolling, and fit the full map to their viewport. The map
-artwork is based on public-domain Natural Earth data. New players cannot join
-while a match is active.
+also highlights the territories and sea routes connected to the selected
+territory. Select with a mouse, touch, Enter, or Space. Press Escape, select
+the same territory again, or click the map background to clear the selection.
+The map artwork is based on public-domain Natural Earth data. New players
+cannot join while a match is active.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
@@ -469,7 +472,7 @@ roster from a second browser, leaving, transferring ownership,
 removing members, regenerating invitations, allocating distinct guest aliases,
 tracking presence through disconnects and room expiration, and following the
 host's game selection and match start across browsers. Automated coverage of
-board zoom and panning is deferred until requested.
+board zoom, panning, and territory selection is deferred until requested.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

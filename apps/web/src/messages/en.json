@@ -103,6 +103,7 @@
             "pacific": "Pacific Ocean"
         },
         "seaConnection": "Sea connection",
+        "selection": "{territory} selected. Neighbors: {neighbors}.",
         "territories": {
             "alaska": "Alaska",
             "algeria-nigeria": "Algeria\nand Nigeria",

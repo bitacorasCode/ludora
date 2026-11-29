@@ -1,7 +1,7 @@
 import artwork from '../board-artwork.json';
 import { BoardLegend } from './board-legend';
-import { BoardMap } from './board-map';
 import { BoardViewport } from './board-viewport';
+import { BoardMap } from './map/board-map';
 
 export function DefendTheAttackBoard() {
   const { width, height } = artwork.frame;
@@ -9,7 +9,7 @@ export function DefendTheAttackBoard() {
   return (
     <div className='grid min-w-0 gap-3'>
       <BoardViewport aspectRatio={width / height}>
-        <BoardMap />
+        <BoardMap artwork={artwork} />
       </BoardViewport>
       <BoardLegend />
     </div>

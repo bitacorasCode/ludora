@@ -1,0 +1,60 @@
+import {
+  DEFEND_THE_ATTACK_CONTINENTS,
+  type DefendTheAttackContinentId,
+  type DefendTheAttackTerritoryId,
+} from '@ludora/contracts/games/defend-the-attack';
+import type { KeyboardEvent } from 'react';
+
+import { type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE } from './board-map-config';
+
+const continents = Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[];
+const SELECTION_STROKE = '#17272d';
+
+type BoardTerritoriesProps = {
+  artwork: Pick<BoardArtwork, 'continents' | 'territories'>;
+  selected: DefendTheAttackTerritoryId | null;
+  neighbors: ReadonlySet<DefendTheAttackTerritoryId>;
+  territoryName: (territory: DefendTheAttackTerritoryId) => string;
+  onSelect: (territory: DefendTheAttackTerritoryId) => void;
+};
+
+export function BoardTerritories({ artwork, selected, neighbors, territoryName, onSelect }: BoardTerritoriesProps) {
+  function handleKeyDown(event: KeyboardEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+    event.preventDefault();
+    if (!event.repeat) onSelect(territory);
+  }
+
+  return continents.map((continent) => (
+    <g key={continent} stroke={artwork.continents[continent].stroke} strokeWidth={1.6}
+      strokeLinejoin='round' fillRule='evenodd'>
+      {DEFEND_THE_ATTACK_CONTINENTS[continent].map((territory) => {
+        const { path, fill } = artwork.territories[territory];
+        const isSelected = territory === selected;
+        const isNeighbor = neighbors.has(territory);
+        const isMuted = Boolean(selected && !isSelected && !isNeighbor);
+        const stroke = isSelected ? SELECTION_STROKE : isNeighbor ? NEIGHBOR_STROKE : undefined;
+
+        return (
+          <path
+            key={territory}
+            id={territory}
+            d={path}
+            fill={fill}
+            opacity={isMuted ? MUTED_OPACITY : 1}
+            stroke={stroke}
+            strokeWidth={isSelected || isNeighbor ? 3 : undefined}
+            role='button'
+            tabIndex={0}
+            aria-label={territoryName(territory)}
+            aria-pressed={isSelected}
+            className='cursor-pointer outline-none hover:[stroke:#0f5961] hover:[stroke-width:3] focus-visible:[stroke:#17272d] focus-visible:[stroke-width:4]'
+            onClick={() => onSelect(territory)}
+            onKeyDown={(event) => handleKeyDown(event, territory)}
+          />
+        );
+      })}
+    </g>
+  ));
+}

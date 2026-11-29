@@ -1,0 +1,70 @@
+'use client';
+
+import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
+import { useTranslations } from 'next-intl';
+import type { KeyboardEvent, MouseEvent } from 'react';
+
+import { useTerritorySelection } from '../../hooks/use-territory-selection';
+import type { BoardArtwork } from './board-map-config';
+import { BoardSeaRoutes } from './board-sea-routes';
+import { BoardTerritories } from './board-territories';
+import { BoardTerritoryLabels } from './board-territory-labels';
+
+export function BoardMap({ artwork }: { artwork: BoardArtwork }) {
+  const t = useTranslations('DefendTheAttack');
+  const { selected, neighbors, selectTerritory, clearSelection } = useTerritorySelection();
+  const { x, y, width, height } = artwork.frame;
+
+  function territoryName(territory: DefendTheAttackTerritoryId) {
+    return t(`territories.${territory}`).replaceAll('\n', ' ');
+  }
+
+  function clearOnBackground(event: MouseEvent<SVGSVGElement>) {
+    if (event.target === event.currentTarget) clearSelection();
+  }
+
+  function clearOnEscape(event: KeyboardEvent<SVGSVGElement>) {
+    if (event.key === 'Escape') clearSelection();
+  }
+
+  return (
+    <>
+      <svg
+        viewBox={`${x} ${y} ${width} ${height}`}
+        width={width}
+        height={height}
+        role='group'
+        aria-label={t('label')}
+        className='block h-auto w-full font-heading'
+        onClick={clearOnBackground}
+        onKeyDown={clearOnEscape}
+      >
+        <g aria-hidden='true' pointerEvents='none' fill='none' stroke='#d9e2da' strokeWidth={0.8}>
+          {artwork.grid.map((points) => <polyline key={points} points={points} />)}
+        </g>
+        <BoardTerritories
+          artwork={artwork}
+          selected={selected}
+          neighbors={neighbors}
+          territoryName={territoryName}
+          onSelect={selectTerritory}
+        />
+        <g aria-hidden='true' pointerEvents='none'>
+          <g fill='#54696a' fontSize={14} letterSpacing='.18em' textAnchor='middle' className='uppercase'>
+            {Object.entries(artwork.oceans).map(([id, position]) => (
+              <text key={id} {...position}>{t(`oceans.${id}`)}</text>
+            ))}
+          </g>
+          <BoardSeaRoutes artwork={artwork} selected={selected} />
+          <BoardTerritoryLabels artwork={artwork} />
+        </g>
+      </svg>
+      <p role='status' className='sr-only'>
+        {selected && t('selection', {
+          territory: territoryName(selected),
+          neighbors: [...neighbors].map(territoryName).join(', '),
+        })}
+      </p>
+    </>
+  );
+}

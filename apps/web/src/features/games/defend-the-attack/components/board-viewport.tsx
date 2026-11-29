@@ -20,7 +20,7 @@ export function BoardViewport({ children, aspectRatio }: BoardViewportProps) {
   const viewportId = useId();
   const {
     viewportRef, mapRef, zoom, canZoomIn, canZoomOut, zoomIn, zoomOut,
-    resetZoom, startDrag, moveDrag, endDrag,
+    resetZoom, startDrag, moveDrag, endDrag, suppressDragClick,
   } = useBoardViewport();
 
   return (
@@ -51,7 +51,11 @@ export function BoardViewport({ children, aspectRatio }: BoardViewportProps) {
         style={{ aspectRatio }}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
         onLostPointerCapture={endDrag}
+        onClickCapture={suppressDragClick}
         className={cn(
           'relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-[#edf0eb] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           canZoomOut && 'cursor-grab overscroll-contain active:cursor-grabbing',
