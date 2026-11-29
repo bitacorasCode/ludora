@@ -25,7 +25,7 @@ export function MatchSeat({ player, isViewer = false, children }: MatchSeatProps
           style={{ backgroundColor: player.color ?? undefined }} />
         <span className='truncate text-xs font-medium sm:text-sm' title={player.name}>{player.name}</span>
       </div>
-      <div className={cn('flex min-h-10 items-center justify-center gap-2', isViewer && 'order-first')}>
+      <div className={cn('flex min-h-10 items-center justify-center gap-2 group-data-[board-expanded]/board:empty:hidden', isViewer && 'order-first')}>
         {die}{children}
       </div>
     </div>

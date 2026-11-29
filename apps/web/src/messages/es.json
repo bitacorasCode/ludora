@@ -83,6 +83,8 @@
             "south-america": "América del Sur"
         },
         "controls": {
+            "collapse": "Volver a la vista normal",
+            "expand": "Ampliar tablero",
             "label": "Controles del tablero",
             "reset": "Ajustar a la pantalla",
             "zoomIn": "Acercar",

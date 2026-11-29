@@ -2,10 +2,11 @@
 
 import { MATCH_PLAYER_COLORS } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/components/ui';
 import type { ActiveRoomMatch } from '@/features/rooms/schema';
+import { cn } from '@/lib/utils';
 
 import { useMatchOpening } from '../../hooks/use-match-opening';
 import { BoardViewport } from '../board-viewport';
@@ -24,6 +25,7 @@ type DefendTheAttackMatchProps = {
 export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTheAttackMatchProps) {
   const t = useTranslations('DefendTheAttack.opening');
   const guests = useTranslations('Rooms.members');
+  const [isExpanded, setIsExpanded] = useState(false);
   const { opening, memberId, canChooseColor, canRoll, isSubmitting, chooseColor, roll } = useMatchOpening(roomId, room);
   const { width, height } = artwork.frame;
   const players = opening.players.map((player) => ({
@@ -51,11 +53,13 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   );
 
   return (
-    <div className='grid min-w-0 gap-3'>
+    <div data-board-expanded={isExpanded || undefined}
+      className={cn('group/board grid min-w-0 gap-3', isExpanded && 'min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-2')}>
       <p className='text-center text-sm font-medium text-muted-foreground' role='status'>{status}</p>
-      <MatchTable players={players} memberId={memberId}
+      <MatchTable players={players} memberId={memberId} isExpanded={isExpanded}
         board={
-          <BoardViewport aspectRatio={width / height}>
+          <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
+            onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>
             <BoardMap artwork={artwork} territories={opening.territories} playerColors={playerColors} />
           </BoardViewport>
         }

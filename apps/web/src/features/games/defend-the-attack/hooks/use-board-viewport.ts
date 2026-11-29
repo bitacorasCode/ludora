@@ -7,7 +7,7 @@ const MAX_ZOOM = 6;
 const ZOOM_STEP = 1.5;
 const DRAG_THRESHOLD_PX = 4;
 
-export function useBoardViewport() {
+export function useBoardViewport(isExpanded: boolean) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const center = useRef<{ x: number; y: number } | null>(null);
@@ -27,18 +27,24 @@ export function useBoardViewport() {
       left: map.offsetLeft + anchor.x * map.offsetWidth - viewport.clientWidth / 2,
       top: map.offsetTop + anchor.y * map.offsetHeight - viewport.clientHeight / 2,
     });
-  }, [zoom]);
+  }, [isExpanded, zoom]);
 
-  function changeZoom(nextZoom: number) {
+  function rememberCenter() {
     const viewport = viewportRef.current;
     const map = mapRef.current;
 
-    if (!viewport || !map || nextZoom === zoom) return;
+    if (!viewport || !map) return;
 
     center.current = {
       x: (viewport.scrollLeft + viewport.clientWidth / 2 - map.offsetLeft) / map.offsetWidth,
       y: (viewport.scrollTop + viewport.clientHeight / 2 - map.offsetTop) / map.offsetHeight,
     };
+  }
+
+  function changeZoom(nextZoom: number) {
+    if (nextZoom === zoom) return;
+
+    rememberCenter();
     setZoom(nextZoom);
   }
 
@@ -102,6 +108,7 @@ export function useBoardViewport() {
     zoomIn,
     zoomOut,
     resetZoom,
+    rememberCenter,
     startDrag,
     moveDrag,
     endDrag,
