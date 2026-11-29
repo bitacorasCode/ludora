@@ -1,3 +1,4 @@
+import { APP_ROUTES, AUTH_RETURN_TO_PARAM } from '../src/config/routes';
 import esMessages from '../src/messages/es.json';
 import { expect, test } from './fixtures/auth';
 
@@ -6,7 +7,10 @@ test.describe('Guest access', () => {
     page,
   }) => {
     await page.goto('/es/account/profile');
-    await expect(page).toHaveURL('/es/login');
+    await expect(page).toHaveURL((url) =>
+      url.pathname === '/es/login'
+      && url.searchParams.get(AUTH_RETURN_TO_PARAM) === APP_ROUTES.accountProfile,
+    );
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       esMessages.Login.title,
     );

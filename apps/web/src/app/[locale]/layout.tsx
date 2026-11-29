@@ -71,7 +71,7 @@ export default async function RootLayout({
         notoSans.variable,
       )}
     >
-      <body className='flex min-h-full flex-col has-[[data-board-expanded]]:h-dvh has-[[data-board-expanded]]:min-h-0 has-[[data-board-expanded]]:overflow-hidden'>
+      <body className='flex min-h-full flex-col has-[[data-board-expanded]]:overflow-hidden has-[[data-board-expanded]]:[&>header]:hidden'>
         <ThemeProvider>
           <NextIntlClientProvider>
             <a
@@ -85,7 +85,7 @@ export default async function RootLayout({
             </Suspense>
             <Header />
 
-            <main id='content' className='flex-1 has-[[data-board-expanded]]:min-h-0'>
+            <main id='content' className='flex-1'>
               {children}
             </main>
             <Toaster />

@@ -1,6 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { E2E_API_PORT, E2E_API_URL, E2E_PROXY_PORT, E2E_PROXY_URL, E2E_WEB_PORT, E2E_WEB_URL } from './e2e/config';
+import {
+  E2E_API_PORT,
+  E2E_API_URL,
+  E2E_INTERNAL_API_SECRET,
+  E2E_PROXY_PORT,
+  E2E_PROXY_URL,
+  E2E_WEB_PORT,
+  E2E_WEB_URL,
+} from './e2e/config';
 
 export default defineConfig({
   testDir: './e2e',
@@ -34,6 +42,7 @@ export default defineConfig({
       env: {
         PORT: E2E_API_PORT.toString(),
         NODE_ENV: 'test',
+        INTERNAL_API_SECRET: E2E_INTERNAL_API_SECRET,
         RENDER: 'true',
         RENDER_SERVICE_TYPE: 'web',
         MAIL_PROVIDER: 'smtp',
@@ -60,7 +69,11 @@ export default defineConfig({
     {
       command: `pnpm dev --port ${E2E_WEB_PORT}`,
       url: E2E_WEB_URL,
-      env: { LUDORA_E2E: '1', API_URL: E2E_PROXY_URL },
+      env: {
+        LUDORA_E2E: '1',
+        API_URL: E2E_PROXY_URL,
+        INTERNAL_API_SECRET: E2E_INTERNAL_API_SECRET,
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },

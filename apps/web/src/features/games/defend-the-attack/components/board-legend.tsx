@@ -6,7 +6,7 @@ export function BoardLegend() {
   const t = useTranslations('DefendTheAttack');
 
   return (
-    <div className='grid gap-x-5 gap-y-2 text-sm text-muted-foreground lg:flex lg:flex-wrap'>
+    <div className='grid gap-x-5 gap-y-2 text-sm text-muted-foreground lg:flex lg:flex-wrap group-data-[board-expanded]/board:text-xs lg:group-data-[board-expanded]/board:justify-between xl:group-data-[board-expanded]/board:text-sm'>
       <ul role='list' className='flex flex-wrap gap-x-4 gap-y-1.5'>
         {Object.entries(artwork.continents).map(([continent, { swatch }]) => (
           <li key={continent} className='flex items-center gap-2'>

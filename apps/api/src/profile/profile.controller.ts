@@ -17,7 +17,7 @@ import {
 import { ProfileService } from './profile.service.js';
 
 @Controller('profile')
-@UseGuards(RateLimitGuard, JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RateLimitGuard)
 export class ProfileController {
     constructor(
         private readonly profileService: ProfileService,

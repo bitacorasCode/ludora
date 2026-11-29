@@ -9,6 +9,7 @@ import { MILLISECONDS_PER_SECOND } from '../../src/lib/time/constants';
 import {
   E2E_API_URL as API_URL,
   E2E_CLIENT_IP_HEADER,
+  E2E_INTERNAL_API_SECRET,
   E2E_PROXY_URL as PROXY_URL,
 } from '../config';
 import { deleteVerificationEmails, waitForVerificationEmail } from './mailpit';
@@ -18,6 +19,7 @@ export const SESSION_COOKIE = 'ludora_session';
 export const REFRESH_COOKIE = 'ludora_refresh';
 const ACCOUNT_FIXTURE_TIMEOUT_MS = 10_000;
 const JWT_PAYLOAD_INDEX = 1;
+const NICKNAME_PREFIX = 'E2E';
 
 export type TestCredentials = {
   email: string;
@@ -70,13 +72,22 @@ function createTestClientIp() {
   return `2001:db8:${groups.slice(2).join(':')}`;
 }
 
-function createCredentials(): TestCredentials {
+// Playwright loads fixtures as CommonJS, so ESM-only workspace packages are imported dynamically.
+async function createCredentials(): Promise<TestCredentials> {
+  const { AUTH_VALIDATION } = await import('@ludora/contracts/auth');
   const identity = randomUUID();
+  const nicknameIdLength = AUTH_VALIDATION.nicknameMaxLength - NICKNAME_PREFIX.length;
   return {
     email: `e2e-${identity}@example.test`,
-    nickname: `E2E${identity.replaceAll('-', '')}`,
+    nickname: `${NICKNAME_PREFIX}${identity.replaceAll('-', '').slice(0, nicknameIdLength)}`,
     password: `E2E-${randomUUID()}`,
   };
+}
+
+// Direct API calls act as the trusted Next server, which signs every request.
+async function getInternalApiHeaders() {
+  const { INTERNAL_REQUEST_HEADERS } = await import('@ludora/security');
+  return { [INTERNAL_REQUEST_HEADERS.secret]: E2E_INTERNAL_API_SECRET };
 }
 
 function runAccountFixture(
@@ -125,13 +136,28 @@ export const test = base.extend<
   extraHTTPHeaders: async ({ clientIp }, provide) => {
     await provide({ [E2E_CLIENT_IP_HEADER]: clientIp });
   },
+  // Browser pages keep the plain headers above; only API request contexts are signed.
+  request: async ({ playwright, baseURL, extraHTTPHeaders }, provide) => {
+    const request = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: { ...extraHTTPHeaders, ...(await getInternalApiHeaders()) },
+    });
+    try {
+      await provide(request);
+    } finally {
+      await request.dispose();
+    }
+  },
   testAccount: [
     async ({ playwright }, provide) => {
       const api = await playwright.request.newContext({
         baseURL: API_URL,
-        extraHTTPHeaders: { [E2E_CLIENT_IP_HEADER]: createTestClientIp() },
+        extraHTTPHeaders: {
+          [E2E_CLIENT_IP_HEADER]: createTestClientIp(),
+          ...(await getInternalApiHeaders()),
+        },
       });
-      const credentials = createCredentials();
+      const credentials = await createCredentials();
       let id: string | undefined;
       try {
         const response = await api.post('/auth/register', { data: credentials });
@@ -162,7 +188,7 @@ export const test = base.extend<
   ],
 
   registrationAccount: async ({ playwright }, provide) => {
-    const credentials = createCredentials();
+    const credentials = await createCredentials();
     const api = await playwright.request.newContext();
     try {
       await provide(credentials);
@@ -199,7 +225,10 @@ export const test = base.extend<
       return;
     }
 
-    const api = await playwright.request.newContext({ baseURL: API_URL, extraHTTPHeaders });
+    const api = await playwright.request.newContext({
+      baseURL: API_URL,
+      extraHTTPHeaders: { ...extraHTTPHeaders, ...(await getInternalApiHeaders()) },
+    });
     const scope = {
       domain: 'localhost',
       path: '/',

@@ -32,7 +32,7 @@ export function BoardViewport({ children, aspectRatio, isExpanded, onToggleExpan
     resetZoom, rememberCenter, startDrag, moveDrag, endDrag, suppressDragClick,
   } = useBoardViewport(isExpanded);
   const mapWidth = isExpanded
-    ? `calc(min(100cqw, ${aspectRatio * 100}cqh) * ${zoom})`
+    ? `calc(min(100cqw, max(50cqh, 100cqh - var(--board-overlay-space)) * ${aspectRatio}) * ${zoom})`
     : `${zoom * 100}%`;
 
   function toggleExpand() {
@@ -41,8 +41,13 @@ export function BoardViewport({ children, aspectRatio, isExpanded, onToggleExpan
   }
 
   return (
-    <div className={cn('grid min-w-0 gap-2', isExpanded && 'min-h-0 grid-rows-[auto_minmax(0,1fr)]')}>
-      <div role='group' aria-label={t('controls.label')} className='flex justify-end gap-1.5'>
+    <div className={isExpanded ? 'relative h-full' : 'grid min-w-0 gap-2 lg:contents'}>
+      <div role='group' aria-label={t('controls.label')} className={cn(
+        'flex justify-end gap-1.5',
+        isExpanded
+          ? 'absolute end-2 top-2 z-20 rounded-xl border border-border bg-card p-1 sm:end-4'
+          : 'lg:col-start-2 lg:row-start-2 lg:self-end lg:justify-self-end',
+      )}>
         <Button type='button' size='icon-lg' variant='outline' aria-controls={viewportId}
           aria-label={t('controls.zoomOut')} title={t('controls.zoomOut')}
           disabled={!canZoomOut} onClick={zoomOut}>
@@ -79,7 +84,9 @@ export function BoardViewport({ children, aspectRatio, isExpanded, onToggleExpan
         onClickCapture={suppressDragClick}
         className={cn(
           'relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-[#edf0eb] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-          isExpanded && 'min-h-0 [container-type:size]',
+          isExpanded
+            ? 'h-full min-h-0 rounded-none border-0 [container-type:size] [--board-overlay-space:0px] landscape:[--board-overlay-space:8rem] lg:landscape:[--board-overlay-space:6rem]'
+            : 'lg:col-start-2 lg:row-start-3',
           canZoomOut && 'cursor-grab overscroll-contain active:cursor-grabbing',
         )}
       >

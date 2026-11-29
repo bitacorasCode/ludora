@@ -17,7 +17,11 @@ export function MatchColorPicker({ claimedColors, isSubmitting, onChoose }: Matc
 
   return (
     <div aria-busy={isSubmitting} aria-label={t('chooseColor')} role='group'
-      className='grid grid-cols-2 gap-1.5 min-[23.5rem]:grid-cols-3 md:grid-cols-6'>
+      className={cn(
+        'grid grid-cols-2 gap-1.5 min-[23.5rem]:grid-cols-3 md:grid-cols-6',
+        'group-data-[board-expanded]/board:rounded-xl group-data-[board-expanded]/board:bg-card group-data-[board-expanded]/board:p-1.5',
+        'sm:group-data-[board-expanded]/board:flex sm:group-data-[board-expanded]/board:flex-wrap sm:group-data-[board-expanded]/board:justify-center',
+      )}>
       {palette.map((color) => {
         const name = t(`colors.${color}`);
         const taken = claimedColors.has(color);

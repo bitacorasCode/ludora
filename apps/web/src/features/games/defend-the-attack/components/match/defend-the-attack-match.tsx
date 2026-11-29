@@ -54,9 +54,8 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
 
   return (
     <div data-board-expanded={isExpanded || undefined}
-      className={cn('group/board grid min-w-0 gap-3', isExpanded && 'min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-2')}>
-      <p className='text-center text-sm font-medium text-muted-foreground' role='status'>{status}</p>
-      <MatchTable players={players} memberId={memberId} isExpanded={isExpanded}
+      className={cn('group/board min-w-0', isExpanded && 'fixed inset-x-0 top-0 z-40 h-dvh')}>
+      <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} status={status}
         board={
           <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>

@@ -345,10 +345,30 @@ and shared code identifiers in `@ludora/contracts/auth`. Common database and rat
 errors live in `common/constants/errors.ts`. The global Prisma filter translates
 unique-constraint conflicts into `409` responses, distinguishing nickname and email.
 
-Authentication and profile controllers apply `RateLimitGuard`. Policies are defined
+### Trusted callers
+
+`InternalRequestGuard` is registered globally with `APP_GUARD`. Every route
+rejects requests without the internal secret with `403 Forbidden` and
+`INTERNAL_REQUEST_UNTRUSTED`, so only the Next server can call the API. A route
+opts out with `@AllowDirectAccess()`; today only `GET /health` does, for the
+platform health check. Global guards run before controller guards, so untrusted
+requests are rejected before rate-limit writes or session lookups.
+
+Authentication, profile, and room controllers apply `RateLimitGuard`. Policies are defined
 in `src/config/rate-limit.ts`; a `429` response includes `RATE_LIMIT_EXCEEDED` and
 `retryAfterSeconds`. Verification and recovery also have per-account waiting
 periods in PostgreSQL, independent of request limits by client IP.
+
+Each bucket belongs to one route and one tracker. The guard counts per account
+(`user:<id>`) when `JwtAuthGuard` has already run, per room guest when the body
+carries a valid `guestCredential`, and per client IP otherwise. Room and profile
+routes therefore list `JwtAuthGuard` before `RateLimitGuard`, so players who share
+a network keep separate budgets. Authentication routes keep the controller-level
+guard and count per client IP, including brute-force-sensitive routes such as
+`change-password`. Room polling routes (`GET /rooms/:roomId`, guest access, and
+presence) allow 120 requests per minute per player. Because guest credentials are
+client-supplied, guest requests also count against a per-IP ceiling of 480
+requests per minute and route, so rotating credentials cannot bypass the limit.
 
 Next can forward an authenticated, validated client IP. Direct local requests use
 their socket IP; Render web-service requests have a separate platform-header path.

@@ -1,3 +1,4 @@
+import { APP_ROUTES, AUTH_RETURN_TO_PARAM } from '../src/config/routes';
 import { SESSION_EXPIRED_NOTICE } from '../src/lib/session/constants';
 import esMessages from '../src/messages/es.json';
 import {
@@ -12,6 +13,10 @@ import { fillLogin } from './fixtures/login';
 
 // Authentication traces can include credentials and session tokens.
 test.use({ trace: 'off', screenshot: 'off' });
+
+function isLoginReturningTo(url: URL, section: string) {
+  return url.pathname === '/es/login' && url.searchParams.get(AUTH_RETURN_TO_PARAM) === section;
+}
 
 test.describe('Real authentication', () => {
   test('persists HttpOnly credentials and synchronizes login and logout across tabs', async ({
@@ -94,9 +99,9 @@ test.describe('Real authentication', () => {
       }),
     ).toBeVisible();
     await page.goBack();
-    await expect(page).toHaveURL('/es/login');
+    await expect(page).toHaveURL((url) => isLoginReturningTo(url, APP_ROUTES.accountPreferences));
     await page.goto('/es/account/profile');
-    await expect(page).toHaveURL('/es/login');
+    await expect(page).toHaveURL((url) => isLoginReturningTo(url, APP_ROUTES.accountProfile));
     expect(errors).toEqual([]);
   });
 
@@ -185,7 +190,7 @@ test.describe('Real authentication', () => {
       esMessages.Login.title,
     );
     await fillLogin(page, testAccount.email, testAccount.password);
-    await expect(page).toHaveURL('/es');
+    await expect(page).toHaveURL(`/es${APP_ROUTES.accountProfile}`);
   });
 
   test('keeps Account open and retries a session lookup outage', async ({

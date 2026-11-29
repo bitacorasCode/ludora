@@ -24,8 +24,8 @@
   Nest module metadata controls whether those dependencies can be injected.
 
 For example, `ClientIpModule` registers and exports `InternalRequestService`.
-`AuthModule` imports `ClientIpModule`, so its `InternalRequestGuard` can inject
-the existing service without registering it again.
+`AppModule` imports `ClientIpModule`, so the global `InternalRequestGuard` can
+inject the existing service without registering it again.
 
 ## Cryptographic configuration
 

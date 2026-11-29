@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { InternalRequestGuard, RateLimitGuard } from '../common/guards/index.js';
+import { RateLimitGuard } from '../common/guards/index.js';
 import { AUTH_RATE_LIMIT_CONFIG } from '../config/rate-limit.js';
 import {
     type ChangePasswordDto,
@@ -92,7 +92,6 @@ export class AuthController {
     }
 
     @Post('refresh')
-    @UseGuards(InternalRequestGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     refresh(@Body({ schema: refreshTokenSchema }) { refreshToken }: RefreshTokenDto) {
@@ -100,7 +99,6 @@ export class AuthController {
     }
 
     @Post('logout')
-    @UseGuards(InternalRequestGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     async logout(@Body({ schema: refreshTokenSchema }) { refreshToken }: RefreshTokenDto) {
@@ -110,7 +108,7 @@ export class AuthController {
     }
 
     @Post('logout/current')
-    @UseGuards(InternalRequestGuard, JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     async logoutCurrentSession(@Req() { auth: { sessionId } }: AuthenticatedRequest) {
@@ -120,7 +118,7 @@ export class AuthController {
     }
 
     @Post('activity')
-    @UseGuards(InternalRequestGuard, JwtAuthGuard)
+    @UseGuards(JwtAuthGuard)
     @HttpCode(HttpStatus.OK)
     async recordActivity(@Req() { auth }: AuthenticatedRequest) {
         await this.authSessionService.recordActivity(auth);
@@ -169,7 +167,6 @@ export class AuthController {
     }
 
     @Post('google/start')
-    @UseGuards(InternalRequestGuard)
     @Throttle({ default: AUTH_RATE_LIMIT_CONFIG.login })
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -178,7 +175,6 @@ export class AuthController {
     }
 
     @Post('google/callback')
-    @UseGuards(InternalRequestGuard)
     @Throttle({ default: AUTH_RATE_LIMIT_CONFIG.login })
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -194,7 +190,6 @@ export class AuthController {
     }
 
     @Post('oauth/register')
-    @UseGuards(InternalRequestGuard)
     @Throttle({ default: AUTH_RATE_LIMIT_CONFIG.register })
     @HttpCode(HttpStatus.CREATED)
     @Header('Cache-Control', 'no-store')
@@ -205,7 +200,6 @@ export class AuthController {
     }
 
     @Post('oauth/registration-context')
-    @UseGuards(InternalRequestGuard)
     @Throttle({ default: AUTH_RATE_LIMIT_CONFIG.login })
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')

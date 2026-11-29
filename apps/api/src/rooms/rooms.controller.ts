@@ -11,10 +11,12 @@ import {
     Req,
     UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.js';
-import { InternalRequestGuard, RateLimitGuard } from '../common/guards/index.js';
+import { RateLimitGuard } from '../common/guards/index.js';
+import { ROOM_RATE_LIMIT_CONFIG } from '../config/rate-limit.js';
 import { RoomModerationService } from './room-moderation.service.js';
 import {
     type GuestOpeningColorDto,
@@ -45,7 +47,6 @@ import {
 import { RoomsService } from './rooms.service.js';
 
 @Controller('rooms')
-@UseGuards(RateLimitGuard)
 export class RoomsController {
     constructor(
         private readonly roomsService: RoomsService,
@@ -53,14 +54,15 @@ export class RoomsController {
     ) { }
 
     @Post()
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @Header('Cache-Control', 'no-store')
     createRoom(@Req() { auth: { userId } }: AuthenticatedRequest) {
         return this.roomsService.create(userId);
     }
 
     @Get(':roomId')
-    @UseGuards(JwtAuthGuard)
+    @Throttle({ default: ROOM_RATE_LIMIT_CONFIG.polling })
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @Header('Cache-Control', 'no-store')
     getRoom(
         @Param('roomId', ParseUUIDPipe) roomId: string,
@@ -70,7 +72,7 @@ export class RoomsController {
     }
 
     @Post('join')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     joinRoom(
@@ -81,7 +83,7 @@ export class RoomsController {
     }
 
     @Post('join/guest')
-    @UseGuards(InternalRequestGuard)
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     joinGuestRoom(@Body({ schema: joinGuestRoomSchema }) data: JoinGuestRoomDto) {
@@ -89,7 +91,8 @@ export class RoomsController {
     }
 
     @Post(':roomId/guest-access')
-    @UseGuards(InternalRequestGuard)
+    @Throttle({ default: ROOM_RATE_LIMIT_CONFIG.polling })
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     getGuestRoom(
@@ -100,7 +103,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/leave')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     leaveRoom(
@@ -112,7 +115,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/leave/guest')
-    @UseGuards(InternalRequestGuard)
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     leaveGuestRoom(
@@ -123,7 +126,8 @@ export class RoomsController {
     }
 
     @Post(':roomId/presence')
-    @UseGuards(JwtAuthGuard)
+    @Throttle({ default: ROOM_RATE_LIMIT_CONFIG.polling })
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     recordPresence(
@@ -135,7 +139,8 @@ export class RoomsController {
     }
 
     @Post(':roomId/presence/guest')
-    @UseGuards(InternalRequestGuard)
+    @Throttle({ default: ROOM_RATE_LIMIT_CONFIG.polling })
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     recordGuestPresence(
@@ -146,7 +151,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/host')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     transferHost(
@@ -158,7 +163,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/kick')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     kick(
@@ -170,7 +175,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/invite/rotate')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     rotateInvite(
@@ -182,7 +187,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/game')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     selectGame(
@@ -194,7 +199,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/match/start')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     startMatch(
@@ -206,7 +211,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/match/color')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     chooseColor(
@@ -218,7 +223,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/match/color/guest')
-    @UseGuards(InternalRequestGuard)
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     chooseGuestColor(
@@ -229,7 +234,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/match/roll')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     rollOpening(
@@ -241,7 +246,7 @@ export class RoomsController {
     }
 
     @Post(':roomId/match/roll/guest')
-    @UseGuards(InternalRequestGuard)
+    @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     rollGuestOpening(
