@@ -16,9 +16,10 @@ type BoardTerritoriesProps = {
   neighbors: ReadonlySet<DefendTheAttackTerritoryId>;
   territoryName: (territory: DefendTheAttackTerritoryId) => string;
   onSelect: (territory: DefendTheAttackTerritoryId) => void;
+  reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
 };
 
-export function BoardTerritories({ artwork, selected, neighbors, territoryName, onSelect }: BoardTerritoriesProps) {
+export function BoardTerritories({ artwork, selected, neighbors, territoryName, onSelect, reinforcementTargets }: BoardTerritoriesProps) {
   function handleKeyDown(event: KeyboardEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
@@ -32,8 +33,10 @@ export function BoardTerritories({ artwork, selected, neighbors, territoryName, 
       {DEFEND_THE_ATTACK_CONTINENTS[continent].map((territory) => {
         const { path, fill } = artwork.territories[territory];
         const isSelected = territory === selected;
-        const isNeighbor = neighbors.has(territory);
-        const isMuted = Boolean(selected && !isSelected && !isNeighbor);
+        const isNeighbor = reinforcementTargets === null && neighbors.has(territory);
+        const isMuted = reinforcementTargets
+          ? !reinforcementTargets.has(territory) && !isSelected
+          : Boolean(selected && !isSelected && !isNeighbor);
         const stroke = isSelected ? SELECTION_STROKE : isNeighbor ? NEIGHBOR_STROKE : undefined;
 
         return (

@@ -11,6 +11,8 @@ export const ROOM_ERROR_CODES: Readonly<{
     matchColorLocked: 'ROOM_MATCH_COLOR_LOCKED';
     matchColorTaken: 'ROOM_MATCH_COLOR_TAKEN';
     matchInProgress: 'ROOM_MATCH_IN_PROGRESS';
+    matchPlacementInvalid: 'ROOM_MATCH_PLACEMENT_INVALID';
+    matchPlacementTurn: 'ROOM_MATCH_PLACEMENT_TURN';
     membershipChanged: 'ROOM_MEMBERSHIP_CHANGED';
     playerRemoved: 'ROOM_PLAYER_REMOVED';
 }>;

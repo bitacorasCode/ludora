@@ -27,7 +27,10 @@ import { LoginPageContent } from './login-page-content';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@/i18n/navigation', () => ({ Link: 'a', useRouter: () => router }));
+vi.mock('@/i18n/navigation', async () => ({
+  Link: (await import('../../../../test/localized-link')).LocalizedLink,
+  useRouter: () => router,
+}));
 
 vi.mock('../actions', () => ({
   loginUser: vi.fn().mockResolvedValue({

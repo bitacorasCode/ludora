@@ -1,4 +1,4 @@
-import { MATCH_PLAYER_COLORS, type MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_TERRITORY_IDS, MATCH_PLAYER_COLORS, type MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
 export const joinRoomSchema = z.strictObject({
@@ -43,6 +43,15 @@ export const openingRollSchema = matchMemberSchema.extend({
 
 export const guestOpeningRollSchema = openingRollSchema.extend(guestRoomAccessSchema.shape);
 
+export const initialPlacementSchema = matchMemberSchema.extend({
+    placements: z.array(z.strictObject({
+        territoryId: z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS),
+        armies: z.int().positive(),
+    })).min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
+});
+
+export const guestInitialPlacementSchema = initialPlacementSchema.extend(guestRoomAccessSchema.shape);
+
 export type JoinRoomDto = z.infer<typeof joinRoomSchema>;
 export type JoinGuestRoomDto = z.infer<typeof joinGuestRoomSchema>;
 export type GuestRoomAccessDto = z.infer<typeof guestRoomAccessSchema>;
@@ -55,3 +64,5 @@ export type OpeningColorDto = z.infer<typeof openingColorSchema>;
 export type GuestOpeningColorDto = z.infer<typeof guestOpeningColorSchema>;
 export type OpeningRollDto = z.infer<typeof openingRollSchema>;
 export type GuestOpeningRollDto = z.infer<typeof guestOpeningRollSchema>;
+export type InitialPlacementDto = z.infer<typeof initialPlacementSchema>;
+export type GuestInitialPlacementDto = z.infer<typeof guestInitialPlacementSchema>;

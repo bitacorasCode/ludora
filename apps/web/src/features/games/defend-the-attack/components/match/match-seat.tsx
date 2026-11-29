@@ -32,7 +32,7 @@ export function MatchSeat({ player, isViewer = false, inline = false, children }
       </div>
       <div className={cn(
         'flex min-h-10 items-center justify-center gap-2 group-data-[board-expanded]/board:empty:hidden',
-        isViewer && 'order-first [&_button]:pointer-events-auto',
+        isViewer && 'order-first min-w-0 max-w-full flex-wrap [&_button]:pointer-events-auto',
       )}>
         {die}{children}
       </div>

@@ -8,10 +8,13 @@ import { Button } from '@/components/ui';
 import type { ActiveRoomMatch } from '@/features/rooms/schema';
 import { cn } from '@/lib/utils';
 
+import { useInitialPlacement } from '../../hooks/use-initial-placement';
 import { useMatchOpening } from '../../hooks/use-match-opening';
+import { useTerritorySelection } from '../../hooks/use-territory-selection';
 import { BoardViewport } from '../board-viewport';
 import { BoardMap } from '../map/board-map';
 import type { BoardArtwork } from '../map/board-map-config';
+import { InitialPlacementControls } from './initial-placement-controls';
 import { MatchColorPicker } from './match-color-picker';
 import { MatchTable } from './match-table';
 
@@ -24,9 +27,13 @@ type DefendTheAttackMatchProps = {
 
 export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTheAttackMatchProps) {
   const t = useTranslations('DefendTheAttack.opening');
+  const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const guests = useTranslations('Rooms.members');
   const [isExpanded, setIsExpanded] = useState(false);
-  const { opening, memberId, canChooseColor, canRoll, isSubmitting, chooseColor, roll } = useMatchOpening(roomId, room);
+  const { opening, memberId, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll } = useMatchOpening(roomId, room);
+  const selection = useTerritorySelection();
+  const placement = useInitialPlacement(opening.territories, canPlace ? memberId : null,
+    selection.selected, isSubmitting, confirmPlacement);
   const { width, height } = artwork.frame;
   const players = opening.players.map((player) => ({
     memberId: player.memberId,
@@ -38,19 +45,31 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   const playerColors = Object.fromEntries(players.flatMap(({ memberId, color }) => color ? [[memberId, color]] : []));
   const claimedColors = new Set(opening.players.flatMap(({ color }) => color ? [color] : []));
   const firstPlayer = players.find((player) => player.memberId === opening.firstPlayerId);
+  const placementPlayer = players.find((player) => player.memberId === opening.initialPlacementMemberId);
   const isChoosingColors = claimedColors.size < players.length;
-  let status = t(opening.round > 1 ? 'tie' : 'prompt');
 
-  if (firstPlayer) status = t('firstTurn', { name: firstPlayer.name });
-  if (isChoosingColors) status = t(canChooseColor ? 'chooseColor' : 'waitingForColors');
+  function getStatus() {
+    if (isChoosingColors) return t(canChooseColor ? 'chooseColor' : 'waitingForColors');
+    if (canPlace) return reinforcement('yourTurn');
+    if (placementPlayer) return reinforcement('otherTurn', { name: placementPlayer.name });
+    if (firstPlayer) return reinforcement('complete', { name: firstPlayer.name });
+    return t(opening.round > 1 ? 'tie' : 'prompt');
+  }
 
-  const viewerControls = canChooseColor ? (
-    <MatchColorPicker claimedColors={claimedColors} isSubmitting={isSubmitting} onChoose={chooseColor} />
-  ) : canRoll && (
-    <Button type='button' size='lg' onClick={roll} disabled={isSubmitting}>
-      {t(isSubmitting ? 'rolling' : 'roll')}
-    </Button>
-  );
+  function renderViewerControls() {
+    if (canChooseColor) return <MatchColorPicker claimedColors={claimedColors} isSubmitting={isSubmitting} onChoose={chooseColor} />;
+    if (canPlace) return <InitialPlacementControls {...placement.controls} />;
+    if (!canRoll) return null;
+
+    return (
+      <Button type='button' size='lg' onClick={roll} disabled={isSubmitting}>
+        {t(isSubmitting ? 'rolling' : 'roll')}
+      </Button>
+    );
+  }
+
+  const status = getStatus();
+  const viewerControls = renderViewerControls();
 
   return (
     <div data-board-expanded={isExpanded || undefined}
@@ -59,7 +78,8 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
         board={
           <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>
-            <BoardMap artwork={artwork} territories={opening.territories} playerColors={playerColors} />
+            <BoardMap artwork={artwork} territories={placement.displayedTerritories} playerColors={playerColors}
+              selection={selection} reinforcementTargets={placement.targets} />
           </BoardViewport>
         }
         legend={legend}

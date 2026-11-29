@@ -23,6 +23,10 @@ type RosterUpdate = {
   roster: RoomDetails;
 };
 
+function isOpeningComplete(opening: RoomDetails['matchOpening']) {
+  return Boolean(opening?.firstPlayerId) && opening?.initialPlacementMemberId === null;
+}
+
 export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomDetails {
   const t = useTranslations('Rooms');
   const errors = useTranslations('Rooms.errors');
@@ -31,7 +35,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
 
   useEffect(() => {
-    if (initialRoster.activeMatchId && initialRoster.matchOpening?.firstPlayerId) return;
+    if (isOpeningComplete(initialRoster.matchOpening)) return;
 
     let timer: number | undefined;
     let request: AbortController | undefined;
@@ -72,7 +76,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         }
 
         setUpdate({ initialRoster, roster });
-        finished = Boolean(roster.matchOpening?.firstPlayerId);
+        finished = isOpeningComplete(roster.matchOpening);
       }
 
       if (result?.status === OPERATION_STATUS.error) {

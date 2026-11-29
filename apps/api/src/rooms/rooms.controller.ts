@@ -19,6 +19,8 @@ import { RateLimitGuard } from '../common/guards/index.js';
 import { ROOM_RATE_LIMIT_CONFIG } from '../config/rate-limit.js';
 import { RoomModerationService } from './room-moderation.service.js';
 import {
+    type GuestInitialPlacementDto,
+    guestInitialPlacementSchema,
     type GuestOpeningColorDto,
     guestOpeningColorSchema,
     type GuestOpeningRollDto,
@@ -27,6 +29,8 @@ import {
     guestRoomAccessSchema,
     type GuestRoomMemberDto,
     guestRoomMemberSchema,
+    type InitialPlacementDto,
+    initialPlacementSchema,
     type JoinGuestRoomDto,
     joinGuestRoomSchema,
     type JoinRoomDto,
@@ -254,5 +258,28 @@ export class RoomsController {
         @Body({ schema: guestOpeningRollSchema }) data: GuestOpeningRollDto,
     ) {
         return this.roomsService.rollOpeningAsGuest(roomId, data);
+    }
+
+    @Post(':roomId/match/placement')
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    placeInitialReinforcements(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: initialPlacementSchema }) data: InitialPlacementDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.roomsService.placeInitialReinforcementsAsUser(roomId, userId, data);
+    }
+
+    @Post(':roomId/match/placement/guest')
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    placeGuestInitialReinforcements(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestInitialPlacementSchema }) data: GuestInitialPlacementDto,
+    ) {
+        return this.roomsService.placeInitialReinforcementsAsGuest(roomId, data);
     }
 }

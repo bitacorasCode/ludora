@@ -181,6 +181,8 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/match/color/guest` | Internal. Reserves a color using the same fields and the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/roll` | Records an opening die roll for the authenticated `memberId` in the specified `matchId` and `round`. Returns the current opening state (`200`). |
 | `POST` | `/rooms/:roomId/match/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/placement` | Confirms the initial reinforcement turn for the authenticated `memberId` using `matchId` and `placements`. Returns the updated opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/placement/guest` | Internal. Confirms initial reinforcements using the same fields and the guest's `guestCredential` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -229,14 +231,20 @@ a color. Each eligible member can roll once per round. Ties for the highest
 roll advance only the tied players to the next round. Once a winner is known,
 the API shuffles all 42 territories,
 deals them in turn order with any extras going to the last players, and places
-one army in each territory. Room reads include this state in `matchOpening`.
+one army in each territory. Initial placement begins with the winner and
+continues in seat order. Each player places half their territories in
+reinforcements, rounded down, with a minimum of three. Within one transaction
+the API checks the turn, ownership, and exact reinforcement total, adds the
+armies, and advances to the next player. Room reads include this state in
+`matchOpening`.
 
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host
 transfers, as well as bans, invitation rotation, guest alias assignment,
 presence, room expiration, host-only game selection, and match start with
 player limits and concurrent joins, concurrent color selection, synchronized
-opening rounds, and territory allocation.
+opening rounds, territory allocation, and initial placement with concurrent
+confirmations and invalid territory or army totals.
 
 ### Authentication and sessions
 
@@ -525,24 +533,23 @@ pnpm --filter api exec prisma migrate deploy --config prisma7.config.ts && pnpm 
 Review the deploy logs to confirm that Prisma applied all pending migrations or
 reported none to apply. [Prisma migrate deploy](https://docs.prisma.io/docs/cli/migrate/deploy)
 
-### Scheduled session cleanup
+### Session cleanup
 
-Create a Render Cron Job from the same repository and branch as the API. Leave
-the root directory at the workspace root and choose the database's region.
-Apply the API migrations before the first run.
+The API removes expired and revoked sessions on its own: `AuthSessionCleanupWorker`
+runs at startup and every six hours, so no separate cron service is needed. Free
+Render instances sleep when idle; the startup run covers each wake-up. Each run
+deletes sessions whose idle or absolute deadline has passed, or whose revocation
+has taken effect. PostgreSQL cascades the deletion to their refresh tokens.
+Consumed tokens are retained for active sessions so reuse remains detectable.
+Concurrent runs from several replicas are safe because each batch rechecks the
+deadlines before deleting. The worker logs the number of deleted sessions when
+there are any.
 
-| Setting | Value |
-| ------- | ----- |
-| Build Command | `pnpm install --frozen-lockfile --prod=false && pnpm --filter api exec prisma generate --config prisma7.config.ts && pnpm --filter api build` |
-| Command | `pnpm --filter api cleanup:auth-sessions` |
-| Schedule | `0 4 * * *` (daily at 04:00 UTC) |
-| Environment | `DATABASE_URL` set to the internal connection URL of the production database |
+For a manual run against a database, build the API and use:
 
-Each run deletes sessions whose idle or absolute deadline has passed, or whose
-revocation has taken effect. PostgreSQL cascades the deletion to their refresh
-tokens. Consumed tokens are retained for active sessions so reuse remains
-detectable. The job logs the number of deleted sessions, closes its database
-connection, and exits. See [Render Cron Jobs](https://render.com/docs/cronjobs).
+```bash
+pnpm --filter api cleanup:auth-sessions
+```
 
 ### Deployment checks
 

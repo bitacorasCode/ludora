@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { GameId } from '@ludora/contracts/games';
-import type { MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import type { MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 
 import { matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
@@ -128,9 +128,13 @@ export function rollMatchOpening(roomId: string, matchId: string, round: number,
     return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/roll`, { matchId, round }, viewer);
 }
 
+export function saveInitialPlacement(roomId: string, matchId: string, placements: ReinforcementPlacement[], viewer: RoomViewer) {
+    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/placement`, { matchId, placements }, viewer);
+}
+
 async function postMatchOpening(
     path: string,
-    payload: { matchId: string } & ({ color: MatchPlayerColor } | { round: number }),
+    payload: { matchId: string } & ({ color: MatchPlayerColor } | { round: number } | { placements: ReinforcementPlacement[] }),
     { memberId, isGuest }: RoomViewer,
 ) {
     const data = { ...payload, memberId };

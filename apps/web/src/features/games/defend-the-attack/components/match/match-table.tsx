@@ -54,7 +54,7 @@ export function MatchTable({ players, memberId, isExpanded, status, board, legen
         {board}
       </div>
       {viewer && (
-        <div className='z-10 row-start-4 justify-self-center lg:col-start-2'>
+        <div className='z-10 row-start-4 min-w-0 max-w-full justify-self-center lg:col-start-2'>
           <MatchSeat player={viewer} isViewer>{viewerControls}</MatchSeat>
         </div>
       )}

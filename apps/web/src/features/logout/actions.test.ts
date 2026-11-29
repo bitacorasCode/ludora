@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APP_ROUTES } from '@/config/routes';
 import { redirect } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { OPERATION_STATUS } from '@/lib/actions';
@@ -7,6 +8,12 @@ import { authenticatedApi, publicApi } from '@/lib/api';
 import { deleteSession, getRefreshToken } from '@/lib/session';
 
 import { logoutUser } from './actions';
+import { LOGOUT_NOTICE } from './config';
+
+const SIGNED_OUT_HOME = {
+  pathname: APP_ROUTES.home,
+  query: { [LOGOUT_NOTICE.param]: LOGOUT_NOTICE.value },
+};
 
 vi.mock('@/lib/session', () => ({ deleteSession: vi.fn(), getRefreshToken: vi.fn() }));
 vi.mock('@/lib/api', () => ({
@@ -43,7 +50,7 @@ describe('logoutUser', () => {
     });
     expect(deleteSession).toHaveBeenCalledOnce();
     expect(redirect).toHaveBeenCalledExactlyOnceWith({
-      href: '/',
+      href: SIGNED_OUT_HOME,
       locale: 'es',
     });
     expect(publicApi.post).toHaveBeenCalledBefore(vi.mocked(deleteSession));
@@ -61,7 +68,7 @@ describe('logoutUser', () => {
   it('uses the default locale when the supplied locale is unsupported', async () => {
     await expect(logoutUser('unknown')).rejects.toThrow('redirect');
     expect(redirect).toHaveBeenCalledExactlyOnceWith({
-      href: '/',
+      href: SIGNED_OUT_HOME,
       locale: routing.defaultLocale,
     });
   });

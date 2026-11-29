@@ -23,6 +23,8 @@ export const DEFEND_THE_ATTACK_CONTINENTS = Object.freeze({
     ]),
 });
 
+export const DEFEND_THE_ATTACK_TERRITORY_IDS = Object.freeze(Object.values(DEFEND_THE_ATTACK_CONTINENTS).flat());
+
 // Each pair represents a bidirectional connection between two territories.
 export const DEFEND_THE_ATTACK_LAND_CONNECTIONS = Object.freeze([
     ['alaska', 'northwest'],
@@ -115,6 +117,13 @@ export const DEFEND_THE_ATTACK_SEA_CONNECTIONS = Object.freeze([
 export const OPENING_DIE_SIDES = 6;
 export const INITIAL_TERRITORY_ARMIES = 1;
 export const LARGE_TROOP_VALUE = 5;
+
+const MIN_INITIAL_REINFORCEMENTS = 3;
+const TERRITORIES_PER_INITIAL_REINFORCEMENT = 2;
+
+export function getInitialReinforcementCount(territoryCount) {
+    return Math.max(MIN_INITIAL_REINFORCEMENTS, Math.floor(territoryCount / TERRITORIES_PER_INITIAL_REINFORCEMENT));
+}
 
 export const MATCH_PLAYER_COLORS = Object.freeze({
     teal: '#0f5961',

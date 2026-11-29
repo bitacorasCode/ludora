@@ -8,11 +8,20 @@ import { CRYPTO_ENCODING, HASH_ALGORITHM } from '../common/constants/crypto.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { chooseOpeningColor, recordOpeningRoll } from './match/defend-the-attack-opening.js';
+import { recordInitialPlacement } from './match/initial-placement.js';
 import { type RoomMemberIdentity, RoomRepository } from './repositories/room.repository.js';
 import { RoomMatchRepository } from './repositories/room-match.repository.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import { RoomPresenceService } from './room-presence.service.js';
-import type { GuestOpeningColorDto, GuestOpeningRollDto, JoinGuestRoomDto, OpeningColorDto, OpeningRollDto } from './room-requests.js';
+import type {
+    GuestInitialPlacementDto,
+    GuestOpeningColorDto,
+    GuestOpeningRollDto,
+    InitialPlacementDto,
+    JoinGuestRoomDto,
+    OpeningColorDto,
+    OpeningRollDto,
+} from './room-requests.js';
 import { assertLobbyOpen } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
@@ -92,6 +101,16 @@ export class RoomsService {
     chooseColorAsGuest(roomId: string, { guestCredential, ...data }: GuestOpeningColorDto) {
         return this.updateOpening(roomId, getGuestIdentity(roomId, guestCredential), data,
             (opening) => chooseOpeningColor(opening, data.memberId, data.color));
+    }
+
+    placeInitialReinforcementsAsUser(roomId: string, userId: string, data: InitialPlacementDto) {
+        return this.updateOpening(roomId, { userId }, data,
+            (opening) => recordInitialPlacement(opening, data.memberId, data.placements));
+    }
+
+    placeInitialReinforcementsAsGuest(roomId: string, { guestCredential, ...data }: GuestInitialPlacementDto) {
+        return this.updateOpening(roomId, getGuestIdentity(roomId, guestCredential), data,
+            (opening) => recordInitialPlacement(opening, data.memberId, data.placements));
     }
 
     private updateOpening(

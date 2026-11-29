@@ -4,7 +4,7 @@ import type { DefendTheAttackTerritoryId, MatchTerritory } from '@ludora/contrac
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
-import { useTerritorySelection } from '../../hooks/use-territory-selection';
+import type { useTerritorySelection } from '../../hooks/use-territory-selection';
 import type { BoardArtwork } from './board-map-config';
 import { BoardSeaRoutes } from './board-sea-routes';
 import { BoardTerritories } from './board-territories';
@@ -15,11 +15,13 @@ type BoardMapProps = {
   artwork: BoardArtwork;
   territories: MatchTerritory[];
   playerColors: Readonly<Record<string, string>>;
+  selection: ReturnType<typeof useTerritorySelection>;
+  reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
 };
 
-export function BoardMap({ artwork, territories, playerColors }: BoardMapProps) {
+export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
-  const { selected, neighbors, selectTerritory, clearSelection } = useTerritorySelection();
+  const { selected, neighbors, selectTerritory, clearSelection } = selection;
   const { x, y, width, height } = artwork.frame;
 
   function territoryName(territory: DefendTheAttackTerritoryId) {
@@ -55,6 +57,7 @@ export function BoardMap({ artwork, territories, playerColors }: BoardMapProps) 
           neighbors={neighbors}
           territoryName={territoryName}
           onSelect={selectTerritory}
+          reinforcementTargets={reinforcementTargets}
         />
         <g aria-hidden='true' pointerEvents='none'>
           <g fill='#54696a' fontSize={14} letterSpacing='.18em' textAnchor='middle' className='uppercase'>
@@ -62,13 +65,13 @@ export function BoardMap({ artwork, territories, playerColors }: BoardMapProps) 
               <text key={id} {...position}>{t(`oceans.${id}`)}</text>
             ))}
           </g>
-          <BoardSeaRoutes artwork={artwork} selected={selected} />
+          <BoardSeaRoutes artwork={artwork} selected={reinforcementTargets ? null : selected} />
           <BoardTroops positions={artwork.troopPositions} territories={territories} playerColors={playerColors} />
           <BoardTerritoryLabels artwork={artwork} />
         </g>
       </svg>
       <p role='status' className='sr-only'>
-        {selected && t('selection', {
+        {selected && !reinforcementTargets && t('selection', {
           territory: territoryName(selected),
           neighbors: [...neighbors].map(territoryName).join(', '),
         })}

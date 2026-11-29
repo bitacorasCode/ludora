@@ -1,4 +1,4 @@
-import { LARGE_TROOP_VALUE, type MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import { INITIAL_TERRITORY_ARMIES, LARGE_TROOP_VALUE, type MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
 
 import type { BoardArtwork } from './board-map-config';
 
@@ -24,6 +24,10 @@ export function BoardTroops({ positions, territories, playerColors }: BoardTroop
             <circle cx={x} cy={y} r={radius + RIM_WIDTH} fill='#253b40' />
             <circle cx={x} cy={y} r={radius}
               fill={playerColors[memberId]} stroke='#f7f5f0' strokeWidth={RIM_WIDTH} />
+            {armies > INITIAL_TERRITORY_ARMIES && (
+              <text x={x} y={y} dy='.35em' textAnchor='middle' fontSize={radius * 1.4} fontWeight={750}
+                fill='#f7f5f0' stroke='#17272d' strokeWidth={1.5} paintOrder='stroke'>{armies}</text>
+            )}
           </g>
         );
       })}

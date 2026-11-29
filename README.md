@@ -159,6 +159,26 @@ web server on `3100`. The regular development API on `3001` is not reused. See t
 individual suites, temporary accounts, local rate limits, and reports. The
 [API README](apps/api/README.md#tests-and-checks) explains the separate API smoke test.
 
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request
+to `main`, on pushes to `main`, and on demand. Each job starts from a clean
+machine without local `.env` files:
+
+| Job | Checks |
+| --- | --- |
+| Lint, types and unit tests | ESLint, TypeScript, and the Vitest suites of both apps |
+| Database migrations | Applies every migration to an empty PostgreSQL 18 database and fails if `schema.prisma` has changes without a migration |
+| Build | `nest build` and `next build` |
+| Dependency audit | `pnpm audit --prod --audit-level high`; informational, not a required check |
+
+Branch protection on `main` requires the first three jobs, so changes reach `main`
+through pull requests that pass CI. Dependabot
+([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests
+that group minor and patch updates for npm packages and GitHub Actions. Browser
+tests are not part of CI yet; run them locally before merging authentication or
+navigation changes.
+
 ## Application boundaries
 
 ```text

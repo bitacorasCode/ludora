@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 
 import {
-    DEFEND_THE_ATTACK_CONTINENTS,
+    DEFEND_THE_ATTACK_TERRITORY_IDS,
     INITIAL_TERRITORY_ARMIES,
     type MatchOpening,
     type MatchOpeningPlayer,
@@ -14,7 +14,6 @@ import { ConflictException } from '@nestjs/common';
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
 const MIN_DIE_VALUE = 1;
-const territoryIds = Object.values(DEFEND_THE_ATTACK_CONTINENTS).flat();
 
 export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): MatchOpening {
     return {
@@ -24,6 +23,7 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Mat
         round: FIRST_ROUND,
         revision: INITIAL_REVISION,
         firstPlayerId: null,
+        initialPlacementMemberId: null,
         territories: [],
     };
 }
@@ -84,13 +84,14 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
     return {
         ...next,
         firstPlayerId,
+        initialPlacementMemberId: firstPlayerId,
         eligibleMemberIds: [],
         territories: dealTerritories(opening.players, firstPlayerId),
     };
 }
 
 function dealTerritories(players: MatchOpeningPlayer[], firstPlayerId: string) {
-    const shuffled = [...territoryIds];
+    const shuffled = [...DEFEND_THE_ATTACK_TERRITORY_IDS];
 
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
         const other = randomInt(i + 1);

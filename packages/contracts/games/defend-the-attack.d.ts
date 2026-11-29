@@ -26,6 +26,8 @@ export type DefendTheAttackContinentId = keyof typeof DEFEND_THE_ATTACK_CONTINEN
 export type DefendTheAttackTerritoryId =
     (typeof DEFEND_THE_ATTACK_CONTINENTS)[DefendTheAttackContinentId][number];
 
+export const DEFEND_THE_ATTACK_TERRITORY_IDS: readonly DefendTheAttackTerritoryId[];
+
 export type DefendTheAttackConnection = readonly [
     DefendTheAttackTerritoryId,
     DefendTheAttackTerritoryId,
@@ -37,6 +39,7 @@ export const OPENING_DIE_SIDES: 6;
 export const INITIAL_TERRITORY_ARMIES: 1;
 export const LARGE_TROOP_VALUE: 5;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
+export function getInitialReinforcementCount(territoryCount: number): number;
 
 export type MatchPlayerColor = 'teal' | 'raspberry' | 'gold' | 'violet' | 'green' | 'blue';
 
@@ -55,6 +58,8 @@ export type MatchTerritory = {
     armies: number;
 };
 
+export type ReinforcementPlacement = Pick<MatchTerritory, 'territoryId' | 'armies'>;
+
 export type MatchOpening = {
     players: MatchOpeningPlayer[];
     eligibleMemberIds: string[];
@@ -62,5 +67,6 @@ export type MatchOpening = {
     round: number;
     revision: number;
     firstPlayerId: string | null;
+    initialPlacementMemberId: string | null;
     territories: MatchTerritory[];
 };

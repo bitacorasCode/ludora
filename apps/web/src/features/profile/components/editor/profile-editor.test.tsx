@@ -194,12 +194,11 @@ describe('ProfileEditor integration', () => {
         name: esMessages.Common.actions.saveChanges,
       }),
     );
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
-        esMessages.Profile.saveError,
-        { duration: Infinity },
-      ),
-    );
+    // A thrown save has an unknown outcome: the editor asks to retry instead of reporting an error.
+    expect(
+      await screen.findByText(esMessages.Profile.saveUnconfirmed.title),
+    ).toBeTruthy();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(bio.value).toBe('Mi cambio');
     fireEvent.click(
       screen.getByRole('button', {
@@ -207,8 +206,7 @@ describe('ProfileEditor integration', () => {
       }),
     );
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
-    expect(toast.dismiss).toHaveBeenCalledOnce();
-    expect(toast.dismiss).toHaveBeenLastCalledWith('profile-save-error');
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ bio: 'Mi cambio' }));
   });
 
   it('disables editing until an asynchronous save finishes', async () => {

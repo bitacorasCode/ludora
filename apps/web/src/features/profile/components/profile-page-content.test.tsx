@@ -312,15 +312,11 @@ describe('ProfilePageContent integration', () => {
         name: esMessages.Common.actions.saveChanges,
       }),
     );
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
-        esMessages.Profile.saveError,
-        {
-          description: esMessages.Common.errors.API_UNAVAILABLE,
-          duration: Infinity,
-        },
-      ),
-    );
+    // Unavailable or unverifiable responses leave the outcome unknown, so the editor offers a retry.
+    expect(
+      await screen.findByText(esMessages.Profile.saveUnconfirmed.title),
+    ).toBeTruthy();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(
       (
         screen.getByLabelText(
@@ -547,15 +543,11 @@ describe('ProfilePageContent integration', () => {
         name: esMessages.Common.actions.saveChanges,
       }),
     );
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
-        esMessages.Profile.saveError,
-        {
-          description: esMessages.Common.errors.API_INVALID_RESPONSE,
-          duration: Infinity,
-        },
-      ),
-    );
+    // Unavailable or unverifiable responses leave the outcome unknown, so the editor offers a retry.
+    expect(
+      await screen.findByText(esMessages.Profile.saveUnconfirmed.title),
+    ).toBeTruthy();
+    expect(toast.error).not.toHaveBeenCalled();
     expect(screen.queryByText('Perfil de otra cuenta')).toBeNull();
     expect(
       (

@@ -18,7 +18,10 @@ import { EmailVerificationPageContent } from './email-verification-page-content'
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 
-vi.mock('@/i18n/navigation', () => ({ Link: 'a', useRouter: () => router }));
+vi.mock('@/i18n/navigation', async () => ({
+  Link: (await import('../../../../test/localized-link')).LocalizedLink,
+  useRouter: () => router,
+}));
 vi.mock('../actions', () => ({
   resendVerification: vi.fn(),
   verifyEmail: vi.fn(),

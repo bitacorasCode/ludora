@@ -1,10 +1,10 @@
 'use server';
 
 import type { GameId } from '@ludora/contracts/games';
-import type { MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import type { MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 
-import { openingColorSchema, openingRollSchema } from '@/features/games/defend-the-attack/schema';
+import { initialPlacementSchema, openingColorSchema, openingRollSchema } from '@/features/games/defend-the-attack/schema';
 import { gameIdSchema } from '@/features/games/schema';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
@@ -21,6 +21,7 @@ import {
     leaveRoomMember,
     reserveMatchColor,
     rollMatchOpening,
+    saveInitialPlacement,
     setRoomGame,
     startMatch,
 } from './server/rooms-api';
@@ -140,4 +141,13 @@ export async function rollOpeningDie(roomId: string, matchId: string, round: num
     if (!request.success || !member.success) return invalidRoomRequest;
 
     return rollMatchOpening(request.data.roomId, request.data.matchId, request.data.round, member.data);
+}
+
+export async function confirmInitialPlacement(roomId: string, matchId: string, placements: ReinforcementPlacement[], viewer: RoomViewer) {
+    const request = initialPlacementSchema.safeParse({ roomId, matchId, placements });
+    const member = roomViewerSchema.safeParse(viewer);
+
+    if (!request.success || !member.success) return invalidRoomRequest;
+
+    return saveInitialPlacement(request.data.roomId, request.data.matchId, request.data.placements, member.data);
 }

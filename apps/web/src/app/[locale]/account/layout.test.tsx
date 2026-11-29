@@ -3,6 +3,7 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APP_ROUTES, AUTH_RETURN_TO_PARAM } from '@/config/routes';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
 import { getCurrentUserResult } from '@/lib/auth';
@@ -69,10 +70,15 @@ describe('AccountLayout access', () => {
       error: { errorCode: API_ERROR_CODES.authenticationRequired },
     });
     const children = vi.fn(() => <p>Private</p>);
-    await expect(AccountAccess({ locale: 'es', children })).rejects.toThrow('redirect');
+    await expect(
+      AccountAccess({ locale: 'es', section: APP_ROUTES.accountProfile, children }),
+    ).rejects.toThrow('redirect');
     expect(children).not.toHaveBeenCalled();
     expect(redirect).toHaveBeenCalledExactlyOnceWith({
-      href: '/login',
+      href: {
+        pathname: APP_ROUTES.login,
+        query: { [AUTH_RETURN_TO_PARAM]: APP_ROUTES.accountProfile },
+      },
       locale: 'es',
     });
   });
@@ -98,7 +104,9 @@ describe('AccountLayout access', () => {
     const children = vi.fn(() => <p>Private</p>);
     const fallback = <p>Loading</p>;
 
-    await expect(AccountAccess({ locale: 'es', children, fallback })).resolves.toMatchObject({
+    await expect(
+      AccountAccess({ locale: 'es', section: APP_ROUTES.accountProfile, children, fallback }),
+    ).resolves.toMatchObject({
       type: SessionRecovery,
       props: { inAccount: true, initialError: error, fallback },
     });

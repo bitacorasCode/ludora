@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APP_ROUTES } from '@/config/routes';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { refreshAccountSession, refreshSession } from '@/lib/session/actions';
 import {
@@ -17,6 +18,10 @@ const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
   useRouter: () => router,
+}));
+vi.mock('@/i18n/navigation', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/i18n/navigation')>()),
+  usePathname: () => APP_ROUTES.accountSettings,
 }));
 vi.mock('@/lib/session/actions', () => ({
   refreshAccountSession: vi.fn(),
@@ -112,7 +117,7 @@ describe('SessionBoundary', () => {
 
     await act(async () => { await result.current.recoverSession(); });
 
-    expect(refreshAccountSession).toHaveBeenCalledExactlyOnceWith('es');
+    expect(refreshAccountSession).toHaveBeenCalledExactlyOnceWith('es', APP_ROUTES.accountSettings);
     expect(refreshSession).not.toHaveBeenCalled();
   });
 

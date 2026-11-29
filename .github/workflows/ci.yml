@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  checks:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm --filter api exec prisma generate --config prisma7.config.ts
+      - name: Lint
+        run: pnpm --filter api lint && pnpm --filter web lint
+      - name: Type check
+        run: |
+          pnpm --filter api exec tsc --noEmit -p tsconfig.json
+          pnpm --filter web exec next typegen
+          pnpm --filter web exec tsc --noEmit --incremental false
+      - name: Unit tests
+        run: pnpm --filter api test && pnpm --filter web test
+
+  migrations:
+    name: Database migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ludora
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: ludora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ludora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Disposable database that exists only for this job.
+      DATABASE_URL: postgresql://ludora:ci_only_password@localhost:5432/ludora?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply every migration to an empty database
+        run: pnpm --filter api exec prisma migrate deploy --config prisma7.config.ts
+      - name: Check that migrations match schema.prisma
+        # Exit code 2 means the schema has changes without a migration.
+        run: >-
+          pnpm --filter api exec prisma migrate diff --config prisma7.config.ts
+          --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Absolute URLs in robots.txt and sitemap.xml; production values live in Vercel.
+      SITE_URL: https://ludora.cl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build API
+        run: |
+          pnpm --filter api exec prisma generate --config prisma7.config.ts
+          pnpm --filter api build
+      - name: Build web
+        run: pnpm --filter web build
+
+  audit:
+    # Informational: keep this job out of the required checks so an upstream
+    # vulnerability without a published fix does not block every merge.
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high

@@ -1,10 +1,10 @@
 'use client';
 
-import type { MatchOpening, MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import type { MatchOpening, MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
-import { chooseMatchColor, rollOpeningDie } from '@/features/rooms/actions';
+import { chooseMatchColor, confirmInitialPlacement, rollOpeningDie } from '@/features/rooms/actions';
 import { useRoomRoster } from '@/features/rooms/hooks/use-room-roster';
 import type { ActiveRoomMatch } from '@/features/rooms/schema';
 import { useActionErrorToast, useProtectedRequest, useRequestScope } from '@/hooks';
@@ -25,10 +25,14 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
   const canChooseColor = opening.players.some((player) => player.memberId === memberId && player.color === null);
   const canRoll = opening.eligibleMemberIds.includes(memberId)
     && !opening.rolls.some((roll) => roll.memberId === memberId && roll.round === opening.round);
-  const { showError, dismissError } = useActionErrorToast({
-    title: t(canChooseColor ? 'colorError' : 'rollError'),
-    featureErrors,
-  });
+  const canPlace = opening.initialPlacementMemberId === memberId;
+  const { showError, dismissError } = useActionErrorToast({ title: t(errorTitle()), featureErrors });
+
+  function errorTitle() {
+    if (canChooseColor) return 'colorError';
+    if (canPlace) return 'placementError';
+    return 'rollError';
+  }
 
   function chooseColor(color: MatchPlayerColor) {
     if (!canChooseColor || opening.players.some((player) => player.color === color)) return;
@@ -40,6 +44,12 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
     if (!canRoll) return;
 
     submit(() => rollOpeningDie(roomId, initialRoom.activeMatchId, opening.round, room.viewer));
+  }
+
+  function confirmPlacement(placements: ReinforcementPlacement[]) {
+    if (!canPlace) return;
+
+    submit(() => confirmInitialPlacement(roomId, initialRoom.activeMatchId, placements, room.viewer));
   }
 
   function submit(operation: () => Promise<ActionResult<MatchOpening>>) {
@@ -68,5 +78,5 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
     });
   }
 
-  return { opening, memberId, canChooseColor, canRoll, isSubmitting, chooseColor, roll };
+  return { opening, memberId, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll };
 }

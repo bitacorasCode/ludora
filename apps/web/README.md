@@ -474,6 +474,11 @@ Only players tied for the highest roll roll again. Once the opening is decided,
 the board shows the first player and a troop marker in each territory, in its
 owner's color. Reloading restores the state of the opening and the board.
 
+During initial placement, each player selects owned territories and adds or
+removes draft reinforcements until all assigned armies are placed. Confirming
+commits the distribution for everyone and advances the turn. Draft adjustments
+are local to the current view until confirmed.
+
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
 opens, invalid-link recovery, reloading as a member, updating the visible
@@ -481,8 +486,8 @@ roster from a second browser, leaving, transferring ownership,
 removing members, regenerating invitations, allocating distinct guest aliases,
 tracking presence through disconnects and room expiration, and following the
 host's game selection and match start across browsers. Automated coverage of
-board zoom, panning, territory selection, and the multiplayer opening is
-deferred until requested.
+board zoom, panning, territory selection, the multiplayer opening, and editing
+and confirming initial reinforcement drafts is deferred until requested.
 
 Authentication and profile scenarios use the real Nest API, local PostgreSQL,
 and Mailpit. Complete the root setup and apply the existing migrations first.

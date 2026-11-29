@@ -4,8 +4,9 @@ import { NestFactory } from '@nestjs/core';
 
 import { PrismaModule } from '../../prisma/prisma.module.js';
 import { AuthSessionRepository } from '../repositories/auth-session.repository.js';
+import { deleteInactiveSessions } from './delete-inactive-sessions.js';
 
-const SESSION_CLEANUP_BATCH_SIZE = 500;
+// Manual or cron entry point; the API also runs AuthSessionCleanupWorker on its own.
 const logger = new Logger('AuthSessionCleanup');
 
 @Module({
@@ -20,20 +21,7 @@ async function cleanupAuthSessions() {
     });
 
     try {
-        const sessions = app.get(AuthSessionRepository);
-        const cutoff = new Date();
-        let totalDeleted = 0;
-        let candidatesSelected: number;
-
-        do {
-            const { selectedCount, deletedCount } = await sessions.deleteInactiveBatch(
-                cutoff,
-                SESSION_CLEANUP_BATCH_SIZE,
-            );
-
-            candidatesSelected = selectedCount;
-            totalDeleted += deletedCount;
-        } while (candidatesSelected === SESSION_CLEANUP_BATCH_SIZE);
+        const totalDeleted = await deleteInactiveSessions(app.get(AuthSessionRepository));
 
         logger.log(`Deleted ${totalDeleted} expired or revoked authentication sessions.`);
     } finally {

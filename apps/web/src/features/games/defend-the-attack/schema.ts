@@ -1,5 +1,5 @@
 import {
-    DEFEND_THE_ATTACK_CONTINENTS,
+    DEFEND_THE_ATTACK_TERRITORY_IDS,
     MATCH_PLAYER_COLORS,
     type MatchOpening,
     type MatchPlayerColor,
@@ -7,7 +7,7 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
-const territoryIdSchema = z.enum(Object.values(DEFEND_THE_ATTACK_CONTINENTS).flat());
+const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
 const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]);
 
 export const matchOpeningSchema = z.object({
@@ -22,6 +22,7 @@ export const matchOpeningSchema = z.object({
     round: z.int().positive(),
     revision: z.int().nonnegative(),
     firstPlayerId: z.uuid().nullable(),
+    initialPlacementMemberId: z.uuid().nullable(),
     territories: z.array(z.object({ territoryId: territoryIdSchema, memberId: z.uuid(), armies: z.int().positive() })),
 }) satisfies z.ZodType<MatchOpening>;
 
@@ -36,4 +37,9 @@ export const openingColorSchema = matchRequestSchema.extend({
 
 export const openingRollSchema = matchRequestSchema.extend({
     round: z.int().positive(),
+});
+
+export const initialPlacementSchema = matchRequestSchema.extend({
+    placements: z.array(z.object({ territoryId: territoryIdSchema, armies: z.int().positive() }))
+        .min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
 });

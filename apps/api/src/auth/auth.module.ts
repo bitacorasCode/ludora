@@ -11,6 +11,7 @@ import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { googleAuthConfig } from './config/google-auth.config.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { AuthSessionCleanupWorker } from './jobs/auth-session-cleanup.worker.js';
 import { EmailVerificationWorker } from './jobs/email-verification.worker.js';
 import { PasswordRecoveryWorker } from './jobs/password-recovery.worker.js';
 import {
@@ -80,6 +81,7 @@ const { algorithm, issuer, audience } = JWT_CONFIG;
         PasswordResetRepository,
         AuthService,
         AuthSessionService,
+        AuthSessionCleanupWorker,
         GoogleAuthService,
         PasswordService,
         PasswordChangeService,
