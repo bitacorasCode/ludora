@@ -74,6 +74,36 @@
         }
     },
     "DefendTheAttack": {
+        "combat": {
+            "actionError": "No pudimos completar la jugada.",
+            "armyCount": "{count, plural, one {# ejército} other {# ejércitos}}",
+            "attacker": "Atacante",
+            "attackSummary": "{name} atacó {territory}.",
+            "chooseOrigin": "Tu turno. Elige un territorio propio con al menos dos ejércitos.",
+            "chooseTarget": "Tu turno. Elige un territorio enemigo vecino.",
+            "confirm": "Confirmar ataque",
+            "confirmDescription": "Ambos bandos tiran los dados automáticamente al confirmar.",
+            "confirmTitle": "Atacar un territorio",
+            "conquered": "Conquista de {territory}. Se trasladó un ejército.",
+            "defender": "Defensor",
+            "defenderSummary": "{name} atacó tu territorio de {territory}.",
+            "diceCount": "{count, plural, one {# dado} other {# dados}}",
+            "diceLabel": "Dados del {role}",
+            "endTurn": "Finalizar turno",
+            "errors": {
+                "MATCH_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
+                "MATCH_STATE_CHANGED": "El tablero cambió. Revísalo e inténtalo de nuevo.",
+                "MATCH_TURN_REQUIRED": "Espera a que llegue tu turno."
+            },
+            "lastAttack": "Último ataque",
+            "losses": "{count, plural, =0 {Sin bajas} one {# ejército perdido} other {# ejércitos perdidos}}",
+            "noOpponents": "No quedan rivales en el tablero.",
+            "noTargets": "Este territorio no tiene vecinos enemigos. Elige otro o finaliza tu turno.",
+            "otherTurn": "Es el turno de {name} de atacar.",
+            "resultTitle": "Resultado del ataque",
+            "rolling": "Tirando…",
+            "sideLabel": "{role} · {name}"
+        },
         "continents": {
             "africa": "África",
             "asia": "Asia",
@@ -139,7 +169,6 @@
             "add": "Añadir un ejército",
             "added": "Ejércitos añadidos a este territorio",
             "chooseTerritory": "Selecciona uno de tus territorios",
-            "complete": "Refuerzos iniciales colocados. {name} juega primero.",
             "confirm": "Confirmar",
             "confirming": "Confirmando…",
             "otherTurn": "{name} está colocando sus refuerzos iniciales.",

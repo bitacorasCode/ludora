@@ -481,6 +481,15 @@ removes draft reinforcements until all assigned armies are placed. Confirming
 commits the distribution for everyone and advances the turn. Draft adjustments
 are local to the current view until confirmed.
 
+After initial placement, players attack from an owned territory with at least
+two armies by selecting a neighboring enemy territory. The confirmation dialog
+shows the dice counts. After confirmation, both rows of dice roll over the board.
+The final dice, losses, and territory highlights appear when the dice settle.
+Players can review the latest result from **Last attack**.
+**End turn** hands play to the next player who owns territory. Board
+and turn updates continue polling while the match is visible. Automated
+combat coverage is deferred until requested.
+
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
 opens, invalid-link recovery, reloading as a member, updating the visible

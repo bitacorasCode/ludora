@@ -17,6 +17,14 @@ import { RateLimitGuard } from '../../common/guards/index.js';
 import { getGuestIdentity } from '../../rooms/room-member-identity.js';
 import { DefendTheAttackService } from './defend-the-attack.service.js';
 import {
+    type AttackDto,
+    attackSchema,
+    type EndTurnDto,
+    endTurnSchema,
+    type GuestAttackDto,
+    guestAttackSchema,
+    type GuestEndTurnDto,
+    guestEndTurnSchema,
     type GuestInitialPlacementDto,
     guestInitialPlacementSchema,
     type GuestOpeningColorDto,
@@ -102,5 +110,51 @@ export class DefendTheAttackController {
         @Body({ schema: guestInitialPlacementSchema }) { guestCredential, ...data }: GuestInitialPlacementDto,
     ) {
         return this.game.placeInitialReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
+    }
+
+    @Post('attack')
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    attack(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: attackSchema }) data: AttackDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.game.attack(roomId, { userId }, data);
+    }
+
+    @Post('attack/guest')
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    guestAttack(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestAttackSchema }) { guestCredential, ...data }: GuestAttackDto,
+    ) {
+        return this.game.attack(roomId, getGuestIdentity(roomId, guestCredential), data);
+    }
+
+    @Post('turn/end')
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    endTurn(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: endTurnSchema }) data: EndTurnDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.game.endTurn(roomId, { userId }, data);
+    }
+
+    @Post('turn/end/guest')
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    guestEndTurn(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestEndTurnSchema }) { guestCredential, ...data }: GuestEndTurnDto,
+    ) {
+        return this.game.endTurn(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 }

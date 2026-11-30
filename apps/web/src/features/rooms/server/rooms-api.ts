@@ -121,22 +121,24 @@ export async function startMatch(roomId: string, memberId: string) {
 }
 
 export function reserveMatchColor(roomId: string, matchId: string, color: MatchPlayerColor, viewer: RoomViewer) {
-    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/color`, { matchId, color }, viewer);
+    return postMatchState(roomId, 'color', { matchId, color }, viewer);
 }
 
 export function rollMatchOpening(roomId: string, matchId: string, round: number, viewer: RoomViewer) {
-    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/roll`, { matchId, round }, viewer);
+    return postMatchState(roomId, 'roll', { matchId, round }, viewer);
 }
 
 export function saveInitialPlacement(roomId: string, matchId: string, placements: ReinforcementPlacement[], viewer: RoomViewer) {
-    return postMatchOpening(`${ROOMS_ENDPOINT}/${roomId}/match/placement`, { matchId, placements }, viewer);
+    return postMatchState(roomId, 'placement', { matchId, placements }, viewer);
 }
 
-async function postMatchOpening(
-    path: string,
-    payload: { matchId: string } & ({ color: MatchPlayerColor } | { round: number } | { placements: ReinforcementPlacement[] }),
+export async function postMatchState(
+    roomId: string,
+    action: string,
+    payload: { matchId: string } & Record<string, unknown>,
     { memberId, isGuest }: RoomViewer,
 ) {
+    const path = `${ROOMS_ENDPOINT}/${roomId}/match/${action}`;
     const data = { ...payload, memberId };
 
     if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data), matchOpeningSchema);

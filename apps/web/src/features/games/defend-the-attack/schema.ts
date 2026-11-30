@@ -2,18 +2,38 @@ import {
     DEFEND_THE_ATTACK_CONTINENTS,
     DEFEND_THE_ATTACK_TERRITORY_IDS,
     type DefendTheAttackContinentId,
+    DIE_SIDES,
     MATCH_MISSION_KIND,
     MATCH_PLAYER_COLORS,
+    type MatchAttackResult,
     type MatchMission,
     type MatchOpening,
     type MatchPlayerColor,
-    OPENING_DIE_SIDES,
+    MAX_COMBAT_DICE,
+    MIN_DIE_VALUE,
 } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
 const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
 const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]);
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
+const dieValueSchema = z.int().min(MIN_DIE_VALUE).max(DIE_SIDES);
+const revisionSchema = z.int().nonnegative();
+const attackSelectionSchema = z.object({
+    fromTerritoryId: territoryIdSchema,
+    toTerritoryId: territoryIdSchema,
+});
+const attackSideSchema = z.object({
+    memberId: z.uuid(),
+    dice: z.array(dieValueSchema).min(MIN_DIE_VALUE).max(MAX_COMBAT_DICE),
+    losses: z.int().nonnegative().max(MAX_COMBAT_DICE),
+});
+const attackResultSchema = attackSelectionSchema.extend({
+    attacker: attackSideSchema,
+    defender: attackSideSchema,
+    conquered: z.boolean(),
+    revision: revisionSchema,
+}) satisfies z.ZodType<MatchAttackResult>;
 
 export const matchMissionSchema = z.discriminatedUnion('kind', [
     z.object({
@@ -42,18 +62,28 @@ export const matchOpeningSchema = z.object({
         color: playerColorSchema.nullable(),
     })),
     eligibleMemberIds: z.array(z.uuid()),
-    rolls: z.array(z.object({ memberId: z.uuid(), round: z.int().positive(), value: z.int().positive().max(OPENING_DIE_SIDES) })),
+    rolls: z.array(z.object({ memberId: z.uuid(), round: z.int().positive(), value: dieValueSchema })),
     round: z.int().positive(),
-    revision: z.int().nonnegative(),
+    revision: revisionSchema,
     firstPlayerId: z.uuid().nullable(),
     initialPlacementMemberId: z.uuid().nullable(),
     territories: z.array(z.object({ territoryId: territoryIdSchema, memberId: z.uuid(), armies: z.int().positive() })),
+    combat: z.object({
+        turnMemberId: z.uuid().nullable(),
+        lastAttack: attackResultSchema.nullable(),
+    }).nullable(),
 }) satisfies z.ZodType<MatchOpening>;
 
 const matchRequestSchema = z.object({
     roomId: z.uuid(),
     matchId: z.uuid(),
 });
+
+export const endTurnRequestSchema = matchRequestSchema.extend({
+    expectedRevision: revisionSchema,
+});
+
+export const attackRequestSchema = endTurnRequestSchema.extend(attackSelectionSchema.shape);
 
 export const openingColorSchema = matchRequestSchema.extend({
     color: playerColorSchema,

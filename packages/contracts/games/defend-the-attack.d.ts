@@ -35,11 +35,22 @@ export type DefendTheAttackConnection = readonly [
 
 export const DEFEND_THE_ATTACK_LAND_CONNECTIONS: readonly DefendTheAttackConnection[];
 export const DEFEND_THE_ATTACK_SEA_CONNECTIONS: readonly DefendTheAttackConnection[];
-export const OPENING_DIE_SIDES: 6;
+export function getTerritoryNeighbors(territory: DefendTheAttackTerritoryId | null): Set<DefendTheAttackTerritoryId>;
+export const DIE_SIDES: 6;
+export const MIN_DIE_VALUE: 1;
 export const INITIAL_TERRITORY_ARMIES: 1;
 export const LARGE_TROOP_VALUE: 5;
+export const MAX_COMBAT_DICE: 3;
+export const MIN_ARMIES_TO_ATTACK: 2;
+export const CONQUEST_TRANSFER_ARMIES: 1;
+export const MATCH_COMBAT_ERROR_CODES: Readonly<{
+    attackInvalid: 'MATCH_ATTACK_INVALID';
+    stateChanged: 'MATCH_STATE_CHANGED';
+    turnRequired: 'MATCH_TURN_REQUIRED';
+}>;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
 export function getInitialReinforcementCount(territoryCount: number): number;
+export function getCombatDiceCounts(attackingArmies: number, defendingArmies: number): { attacker: number; defender: number };
 
 export type MatchPlayerColor = 'teal' | 'raspberry' | 'gold' | 'violet' | 'green' | 'blue';
 
@@ -84,6 +95,25 @@ export type MatchTerritory = {
 
 export type ReinforcementPlacement = Pick<MatchTerritory, 'territoryId' | 'armies'>;
 
+export type MatchAttackSelection = {
+    fromTerritoryId: DefendTheAttackTerritoryId;
+    toTerritoryId: DefendTheAttackTerritoryId;
+};
+
+export type MatchAttackSide = { memberId: string; dice: number[]; losses: number };
+
+export type MatchAttackResult = MatchAttackSelection & {
+    attacker: MatchAttackSide;
+    defender: MatchAttackSide;
+    conquered: boolean;
+    revision: number;
+};
+
+export type MatchCombat = {
+    turnMemberId: string | null;
+    lastAttack: MatchAttackResult | null;
+};
+
 export type MatchOpening = {
     players: MatchOpeningPlayer[];
     eligibleMemberIds: string[];
@@ -93,4 +123,5 @@ export type MatchOpening = {
     firstPlayerId: string | null;
     initialPlacementMemberId: string | null;
     territories: MatchTerritory[];
+    combat: MatchCombat | null;
 };

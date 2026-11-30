@@ -27,6 +27,7 @@ export function recordInitialPlacement(
 
     const seat = opening.players.findIndex((player) => player.memberId === memberId);
     const nextMemberId = opening.players[(seat + 1) % opening.players.length].memberId;
+    const placementComplete = nextMemberId === opening.firstPlayerId;
 
     return {
         ...opening,
@@ -34,7 +35,8 @@ export function recordInitialPlacement(
             ...territory,
             armies: territory.armies + (additions.get(territory.territoryId) ?? 0),
         })),
-        initialPlacementMemberId: nextMemberId === opening.firstPlayerId ? null : nextMemberId,
+        initialPlacementMemberId: placementComplete ? null : nextMemberId,
+        combat: placementComplete ? { turnMemberId: nextMemberId, lastAttack: null } : null,
         revision: opening.revision + 1,
     };
 }

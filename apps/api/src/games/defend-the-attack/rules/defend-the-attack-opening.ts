@@ -1,21 +1,18 @@
-import { randomInt } from 'node:crypto';
-
 import {
     DEFEND_THE_ATTACK_TERRITORY_IDS,
     INITIAL_TERRITORY_ARMIES,
     type MatchOpening,
     type MatchOpeningPlayer,
     type MatchPlayerColor,
-    OPENING_DIE_SIDES,
 } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { ConflictException } from '@nestjs/common';
 
+import { rollDie } from './dice.js';
 import { shuffle } from './shuffle.js';
 
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
-const MIN_DIE_VALUE = 1;
 
 export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): MatchOpening {
     return {
@@ -27,6 +24,7 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Mat
         firstPlayerId: null,
         initialPlacementMemberId: null,
         territories: [],
+        combat: null,
     };
 }
 
@@ -62,7 +60,7 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
 
     const rolls = [
         ...opening.rolls.filter((roll) => roll.memberId !== memberId),
-        { memberId, round, value: randomInt(MIN_DIE_VALUE, OPENING_DIE_SIDES + 1) },
+        { memberId, round, value: rollDie() },
     ];
     const next = { ...opening, rolls, revision: opening.revision + 1 };
     const roundRolls = rolls.filter((roll) => roll.round === round);

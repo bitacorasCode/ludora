@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 import { guestRoomAccessSchema, roomMemberSchema } from '../../rooms/room-requests.js';
 
+const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
+
 const matchMemberSchema = roomMemberSchema.extend({
     matchId: z.uuid().toLowerCase(),
 });
@@ -21,12 +23,24 @@ export const guestOpeningRollSchema = openingRollSchema.extend(guestRoomAccessSc
 
 export const initialPlacementSchema = matchMemberSchema.extend({
     placements: z.array(z.strictObject({
-        territoryId: z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS),
+        territoryId: territoryIdSchema,
         armies: z.int().positive(),
     })).min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
 });
 
 export const guestInitialPlacementSchema = initialPlacementSchema.extend(guestRoomAccessSchema.shape);
+
+export const endTurnSchema = matchMemberSchema.extend({
+    expectedRevision: z.int().nonnegative(),
+});
+
+export const attackSchema = endTurnSchema.extend({
+    fromTerritoryId: territoryIdSchema,
+    toTerritoryId: territoryIdSchema,
+});
+
+export const guestEndTurnSchema = endTurnSchema.extend(guestRoomAccessSchema.shape);
+export const guestAttackSchema = attackSchema.extend(guestRoomAccessSchema.shape);
 
 export type MatchMemberDto = z.infer<typeof matchMemberSchema>;
 export type OpeningColorDto = z.infer<typeof openingColorSchema>;
@@ -35,3 +49,7 @@ export type OpeningRollDto = z.infer<typeof openingRollSchema>;
 export type GuestOpeningRollDto = z.infer<typeof guestOpeningRollSchema>;
 export type InitialPlacementDto = z.infer<typeof initialPlacementSchema>;
 export type GuestInitialPlacementDto = z.infer<typeof guestInitialPlacementSchema>;
+export type EndTurnDto = z.infer<typeof endTurnSchema>;
+export type AttackDto = z.infer<typeof attackSchema>;
+export type GuestEndTurnDto = z.infer<typeof guestEndTurnSchema>;
+export type GuestAttackDto = z.infer<typeof guestAttackSchema>;

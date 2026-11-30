@@ -183,6 +183,10 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/match/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/placement` | Confirms the initial reinforcement turn for the authenticated `memberId` using `matchId` and `placements`. Returns the updated opening state (`200`). |
 | `POST` | `/rooms/:roomId/match/placement/guest` | Internal. Confirms initial reinforcements using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/attack` | Resolves an attack from `fromTerritoryId` to `toTerritoryId` for `memberId` at the submitted `expectedRevision`. Returns the updated match state (`200`). |
+| `POST` | `/rooms/:roomId/match/attack/guest` | Internal. Resolves the same attack using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/turn/end` | Ends the authenticated member's turn at the submitted `expectedRevision`. Returns the updated match state (`200`). |
+| `POST` | `/rooms/:roomId/match/turn/end/guest` | Internal. Ends the turn using the guest's `guestCredential` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -243,6 +247,14 @@ reinforcements, rounded down, with a minimum of three. Within one transaction
 the API checks the turn, ownership, and exact reinforcement total, adds the
 armies, and advances to the next player. Room reads include this state in
 `matchOpening`.
+
+The final placement opens combat with the opening winner. The API verifies
+the turn, board revision, ownership, and land or sea adjacency while holding
+the room lock. It rolls up to three dice per side, pairs them highest first,
+and gives ties to the defender. A conquest transfers one army and the latest
+attack result is saved with the board. Ending the turn advances in seat order
+and skips players without territory. Automated combat coverage is deferred
+until requested.
 
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host

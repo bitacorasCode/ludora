@@ -16,16 +16,12 @@ import { loadRoomRoster } from '../client/load-room-roster';
 import type { RoomDetails } from '../schema';
 
 const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
-const OPENING_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
+const MATCH_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
 
 type RosterUpdate = {
   initialRoster: RoomDetails;
   roster: RoomDetails;
 };
-
-function isOpeningComplete(opening: RoomDetails['matchOpening']) {
-  return Boolean(opening?.firstPlayerId) && opening?.initialPlacementMemberId === null;
-}
 
 export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomDetails {
   const t = useTranslations('Rooms');
@@ -35,21 +31,16 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
 
   useEffect(() => {
-    if (isOpeningComplete(initialRoster.matchOpening)) return;
-
     let timer: number | undefined;
     let request: AbortController | undefined;
     let retryAtMs = 0;
-    let finished = false;
 
     function stopPolling() {
       window.clearTimeout(timer);
       request?.abort();
     }
 
-    function schedule(delayMs = initialRoster.activeMatchId ? OPENING_POLL_INTERVAL_MS : ROSTER_POLL_INTERVAL_MS) {
-      if (finished) return;
-
+    function schedule(delayMs = initialRoster.activeMatchId ? MATCH_POLL_INTERVAL_MS : ROSTER_POLL_INTERVAL_MS) {
       const waitMs = Math.max(delayMs, retryAtMs - Date.now());
       timer = window.setTimeout(() => { void poll(); }, waitMs);
     }
@@ -76,7 +67,6 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         }
 
         setUpdate({ initialRoster, roster });
-        finished = isOpeningComplete(roster.matchOpening);
       }
 
       if (result?.status === OPERATION_STATUS.error) {

@@ -8,16 +8,20 @@ type MatchTableProps = {
   players: MatchSeatPlayer[];
   memberId: string;
   isExpanded: boolean;
-  isPlacingReinforcements: boolean;
+  showStatusOnBoard: boolean;
   status: string;
   board: ReactNode;
+  attackTray: ReactNode;
+  hasVisibleAttack: boolean;
+  diceRoll: ReactNode;
   legend: ReactNode;
   missionControl: ReactNode;
   viewerControls: ReactNode;
 };
 
 export function MatchTable({
-  players, memberId, isExpanded, isPlacingReinforcements, status, board, legend, missionControl, viewerControls,
+  players, memberId, isExpanded, showStatusOnBoard, status, board, attackTray, hasVisibleAttack, diceRoll,
+  legend, missionControl, viewerControls,
 }: MatchTableProps) {
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
   const viewer = players[viewerIndex];
@@ -27,20 +31,26 @@ export function MatchTable({
   const right = opponents[0];
   const left = opponents.at(-1);
   const farSide = opponents.slice(1, -1).reverse();
-  const showStatusOnBoard = isExpanded || isPlacingReinforcements;
+  const isStatusOverlaid = isExpanded || showStatusOnBoard;
+  const hasDockedAttack = hasVisibleAttack && !isExpanded;
 
   return (
     <div className={cn(
       'grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(6rem,1fr)_minmax(0,10fr)_minmax(6rem,1fr)]',
       isExpanded && 'pointer-events-none relative isolate h-full grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] gap-2 px-2 pt-16 pb-2 sm:px-4 lg:pt-2 landscape:pt-2',
     )}>
-      <p role='status' className={cn(
-        'col-span-full justify-self-center text-center text-sm font-medium',
-        showStatusOnBoard
-          ? 'pointer-events-none z-10 row-start-3 max-w-[calc(100%-1rem)] self-end rounded-lg border border-border bg-card px-3 py-1.5 text-card-foreground lg:col-span-1 lg:col-start-2'
-          : 'text-muted-foreground',
-        showStatusOnBoard && !isExpanded && 'mb-2',
-      )}>{status}</p>
+      {attackTray}
+      <div className={cn(
+        'col-span-full justify-self-center',
+        isStatusOverlaid && 'pointer-events-none z-10 row-start-3 flex w-[calc(100%-1rem)] flex-col items-center gap-2 self-end lg:col-span-1 lg:col-start-2',
+        isStatusOverlaid && !isExpanded && 'mb-2',
+      )}>
+        {diceRoll}
+        <p role='status' className={cn(
+          'text-center text-sm font-medium',
+          isStatusOverlaid ? 'rounded-lg border border-border bg-card px-3 py-1.5 text-card-foreground' : 'text-muted-foreground',
+        )}>{status}</p>
+      </div>
       <div className={cn(
         'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-2 lg:contents',
         isExpanded && 'max-lg:landscape:me-48 max-lg:landscape:row-start-1',
@@ -62,12 +72,16 @@ export function MatchTable({
         {board}
       </div>
       {viewer && (
-        <div className='z-10 row-start-4 min-w-0 max-w-full justify-self-center lg:col-start-2'>
+        <div className={cn(
+          'z-10 row-start-4 min-w-0 max-w-full justify-self-center lg:col-start-2',
+          hasDockedAttack && 'max-lg:row-start-5',
+        )}>
           <MatchSeat player={viewer}>{viewerControls}</MatchSeat>
         </div>
       )}
       <div className={cn(
         'row-start-5 min-w-0',
+        hasDockedAttack && 'max-lg:row-start-6',
         isExpanded ? 'z-10 col-span-full flex flex-wrap items-end gap-2' : 'lg:col-start-2',
       )}>
         {missionControl && (

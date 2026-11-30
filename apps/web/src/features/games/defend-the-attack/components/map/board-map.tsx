@@ -1,10 +1,11 @@
 'use client';
 
-import type { DefendTheAttackTerritoryId, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import type { DefendTheAttackTerritoryId, MatchAttackResult, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
 import type { useTerritorySelection } from '../../hooks/use-territory-selection';
+import { BoardAttackHighlight } from './board-attack-highlight';
 import type { BoardArtwork } from './board-map-config';
 import { BoardSeaRoutes } from './board-sea-routes';
 import { BoardTerritories } from './board-territories';
@@ -17,10 +18,11 @@ type BoardMapProps = {
   playerColors: Readonly<Record<string, string>>;
   selection: ReturnType<typeof useTerritorySelection>;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
+  attack?: MatchAttackResult | null;
   onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 };
 
-export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets, onAdjustArmies }: BoardMapProps) {
+export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets, attack, onAdjustArmies }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
   const { selected, neighbors, selectTerritory, setSelected, clearSelection } = selection;
   const { x, y, width, height } = artwork.frame;
@@ -73,6 +75,7 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
             ))}
           </g>
           <BoardSeaRoutes artwork={artwork} selected={reinforcementTargets ? null : selected} />
+          {attack && <BoardAttackHighlight key={attack.revision} attack={attack} artwork={artwork} playerColors={playerColors} />}
           <BoardTroops positions={artwork.troopPositions} territories={territories} playerColors={playerColors} />
           <BoardTerritoryLabels artwork={artwork} />
         </g>

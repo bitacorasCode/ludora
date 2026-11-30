@@ -1,6 +1,6 @@
 'use client';
 
-import type { MatchOpening, MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import type { MatchAttackSelection, MatchOpening, MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
@@ -10,9 +10,13 @@ import type { ActiveRoomMatch } from '@/features/rooms/schema';
 import { useActionErrorToast, useProtectedRequest, useRequestScope } from '@/hooks';
 import { ACTION_ERROR_CODES, type ActionResult, OPERATION_STATUS } from '@/lib/actions';
 
-export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
+import { attackTerritory, finishCombatTurn } from '../combat-actions';
+
+export function useMatchState(roomId: string, initialRoom: ActiveRoomMatch) {
   const t = useTranslations('DefendTheAttack.opening');
-  const featureErrors = useTranslations('Rooms.errors');
+  const combat = useTranslations('DefendTheAttack.combat');
+  const combatErrors = useTranslations('DefendTheAttack.combat.errors');
+  const roomErrors = useTranslations('Rooms.errors');
   const { execute } = useProtectedRequest();
   const { capture } = useRequestScope();
   const [localOpening, setLocalOpening] = useState<MatchOpening | null>(null);
@@ -26,13 +30,11 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
   const canRoll = viewerMission !== null && opening.eligibleMemberIds.includes(memberId)
     && !opening.rolls.some((roll) => roll.memberId === memberId && roll.round === opening.round);
   const canPlace = opening.initialPlacementMemberId === memberId;
-  const { showError, dismissError } = useActionErrorToast({ title: t(errorTitle()), featureErrors });
-
-  function errorTitle() {
-    if (canChooseColor) return 'colorError';
-    if (canPlace) return 'placementError';
-    return 'rollError';
-  }
+  const isCombatTurn = opening.combat?.turnMemberId === memberId;
+  const { showError, dismissError } = useActionErrorToast({
+    title: opening.combat ? combat('actionError') : t(canChooseColor ? 'colorError' : canPlace ? 'placementError' : 'rollError'),
+    featureErrors: opening.combat ? combatErrors : roomErrors,
+  });
 
   function chooseColor(color: MatchPlayerColor) {
     if (!canChooseColor || opening.players.some((player) => player.color === color)) return;
@@ -52,7 +54,19 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
     submit(() => confirmInitialPlacement(roomId, initialRoom.activeMatchId, placements, room.viewer));
   }
 
-  function submit(operation: () => Promise<ActionResult<MatchOpening>>) {
+  function confirmAttack(selection: MatchAttackSelection, onResolved: () => void) {
+    if (!isCombatTurn) return;
+
+    submit(() => attackTerritory(roomId, initialRoom.activeMatchId, opening.revision, selection, room.viewer), onResolved);
+  }
+
+  function endTurn() {
+    if (!isCombatTurn) return;
+
+    submit(() => finishCombatTurn(roomId, initialRoom.activeMatchId, opening.revision, room.viewer));
+  }
+
+  function submit(operation: () => Promise<ActionResult<MatchOpening>>, onSuccess?: () => void) {
     if (inFlight.current) return;
 
     inFlight.current = true;
@@ -70,6 +84,7 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
         }
 
         setLocalOpening(result.data);
+        onSuccess?.();
       } catch {
         if (isCurrent()) showError({ errorCode: ACTION_ERROR_CODES.unexpected });
       } finally {
@@ -79,6 +94,7 @@ export function useMatchOpening(roomId: string, initialRoom: ActiveRoomMatch) {
   }
 
   return {
-    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isSubmitting, chooseColor, confirmPlacement, roll,
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isCombatTurn, isSubmitting,
+    chooseColor, confirmPlacement, roll, confirmAttack, endTurn,
   };
 }

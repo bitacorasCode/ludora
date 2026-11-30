@@ -120,9 +120,42 @@ export const DEFEND_THE_ATTACK_SEA_CONNECTIONS = Object.freeze([
     ['alaska', 'chukotka'],
     ['chile-bolivia', 'new-zealand'],
 ].map((connection) => Object.freeze(connection)));
-export const OPENING_DIE_SIDES = 6;
+const territoryConnections = [...DEFEND_THE_ATTACK_LAND_CONNECTIONS, ...DEFEND_THE_ATTACK_SEA_CONNECTIONS];
+
+export function getTerritoryNeighbors(territory) {
+    const neighbors = new Set();
+    if (territory === null) return neighbors;
+
+    for (const [from, to] of territoryConnections) {
+        if (from === territory) neighbors.add(to);
+        if (to === territory) neighbors.add(from);
+    }
+
+    return neighbors;
+}
+
+export const DIE_SIDES = 6;
+export const MIN_DIE_VALUE = 1;
 export const INITIAL_TERRITORY_ARMIES = 1;
 export const LARGE_TROOP_VALUE = 5;
+
+export const MAX_COMBAT_DICE = 3;
+const ARMIES_LEFT_BEHIND = 1;
+export const MIN_ARMIES_TO_ATTACK = ARMIES_LEFT_BEHIND + 1;
+export const CONQUEST_TRANSFER_ARMIES = 1;
+
+export const MATCH_COMBAT_ERROR_CODES = Object.freeze({
+    attackInvalid: 'MATCH_ATTACK_INVALID',
+    stateChanged: 'MATCH_STATE_CHANGED',
+    turnRequired: 'MATCH_TURN_REQUIRED',
+});
+
+export function getCombatDiceCounts(attackingArmies, defendingArmies) {
+    return {
+        attacker: Math.min(MAX_COMBAT_DICE, attackingArmies - ARMIES_LEFT_BEHIND),
+        defender: Math.min(MAX_COMBAT_DICE, defendingArmies),
+    };
+}
 
 const MIN_INITIAL_REINFORCEMENTS = 3;
 const TERRITORIES_PER_INITIAL_REINFORCEMENT = 2;

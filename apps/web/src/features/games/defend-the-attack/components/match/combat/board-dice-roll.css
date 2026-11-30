@@ -1,0 +1,31 @@
+@media (prefers-reduced-motion: no-preference) {
+  [data-board-die-rolling] {
+    animation: board-die-settle var(--roll-duration) cubic-bezier(0.24, 0.76, 0.34, 1) both;
+  }
+
+  [data-board-die-rolling]:nth-child(even) {
+    --roll-direction: -1;
+  }
+}
+
+@keyframes board-die-settle {
+  0% {
+    transform: translateY(-4px) rotate(calc(-15deg * var(--roll-direction, 1)));
+  }
+
+  26% {
+    transform: translateY(1px) rotate(calc(20deg * var(--roll-direction, 1)));
+  }
+
+  52% {
+    transform: translateY(-3px) rotate(calc(-11deg * var(--roll-direction, 1)));
+  }
+
+  76% {
+    transform: translateY(0) rotate(calc(7deg * var(--roll-direction, 1)));
+  }
+
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+}

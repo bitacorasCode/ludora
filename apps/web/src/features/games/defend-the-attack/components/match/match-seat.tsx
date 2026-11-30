@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { OpeningDie } from './opening-die';
+import { MatchDie } from './match-die';
 
 export type MatchSeatPlayer = {
   memberId: string;
@@ -19,7 +19,7 @@ type MatchSeatProps = {
 };
 
 export function MatchSeat({ player, isSideSeat = false, children }: MatchSeatProps) {
-  const die = player.roll === undefined ? null : <OpeningDie value={player.roll} />;
+  const die = player.roll === undefined ? null : <MatchDie value={player.roll} />;
 
   return (
     <div className={cn('grid min-w-0 justify-items-center gap-2', !isSideSeat && 'group-data-[board-expanded]/board:max-lg:landscape:-order-1')}>
