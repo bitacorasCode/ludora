@@ -7,9 +7,9 @@ import { Badge } from '@/components/ui';
 import { PlayerChip } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
-import { useCardLabel } from '../hooks/use-card-label';
-import { OpponentHand } from './opponent-hand';
-import { PlayingCard } from './playing-card';
+import { HiddenHand } from '../../cards/components/hidden-hand';
+import { EnglishCardFace } from '../../cards/english/components/english-card-face';
+import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 
 export type ThousandSeatPlayer = {
   memberId: string;
@@ -31,22 +31,22 @@ type ThousandSeatProps = {
 
 export function ThousandSeat({ player, showHandBacks = true, children }: ThousandSeatProps) {
   const t = useTranslations('Thousand.seat');
-  const getCardLabel = useCardLabel();
+  const { getCardLabel } = useEnglishCardLabel();
   const { memberId, name, handCount, isDealer, isTurn, firstPlayerCard, isOutOfFirstPlayerDraw } = player;
 
   return (
-    <div data-thousand-deal-target={memberId} className='grid min-w-0 max-w-full justify-items-center gap-2'>
+    <div data-card-deal-target={memberId} className='grid min-w-0 max-w-full justify-items-center gap-2'>
       <PlayerChip name={name} isActive={isTurn}>
         {isTurn && <Badge>{t('turn')}</Badge>}
         {isDealer && <Badge variant='secondary'>{t('dealer')}</Badge>}
       </PlayerChip>
       {firstPlayerCard && (
-        <PlayingCard card={firstPlayerCard} label={t('firstPlayerCard', { card: getCardLabel(firstPlayerCard) })}
+        <EnglishCardFace card={firstPlayerCard} label={t('firstPlayerCard', { card: getCardLabel(firstPlayerCard) })}
           className={cn(isOutOfFirstPlayerDraw && 'opacity-40')} />
       )}
       {!firstPlayerCard && showHandBacks && handCount > 0 && (
         <div className='grid justify-items-center gap-1'>
-          <OpponentHand count={handCount} />
+          <HiddenHand count={handCount} />
           <Caption>{t('cards', { count: handCount })}</Caption>
         </div>
       )}

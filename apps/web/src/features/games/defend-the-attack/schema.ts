@@ -12,6 +12,7 @@ import {
     type MatchPlayerColor,
     MAX_COMBAT_DICE,
     MIN_DIE_VALUE,
+    REINFORCEMENT_SOURCE,
 } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
@@ -20,6 +21,7 @@ const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayer
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
 const dieValueSchema = z.int().min(MIN_DIE_VALUE).max(DIE_SIDES);
 const revisionSchema = z.int().nonnegative();
+const matchTerritorySchema = z.object({ territoryId: territoryIdSchema, memberId: z.uuid(), armies: z.int().positive() });
 const territoryPairSchema = z.object({
     fromTerritoryId: territoryIdSchema,
     toTerritoryId: territoryIdSchema,
@@ -30,6 +32,7 @@ const attackSideSchema = z.object({
     losses: z.int().nonnegative().max(MAX_COMBAT_DICE),
 });
 const attackResultSchema = territoryPairSchema.extend({
+    previousTerritories: z.tuple([matchTerritorySchema, matchTerritorySchema]),
     attacker: attackSideSchema,
     defender: attackSideSchema,
     conquered: z.boolean(),
@@ -68,7 +71,11 @@ export const matchOpeningSchema = z.object({
     revision: revisionSchema,
     firstPlayerId: z.uuid().nullable(),
     initialPlacementMemberId: z.uuid().nullable(),
-    territories: z.array(z.object({ territoryId: territoryIdSchema, memberId: z.uuid(), armies: z.int().positive() })),
+    reinforcements: z.object({
+        total: z.int().positive(),
+        sources: z.array(z.object({ kind: z.enum(REINFORCEMENT_SOURCE), armies: z.int().positive() })),
+    }).nullable(),
+    territories: z.array(matchTerritorySchema),
     combat: z.object({
         turnMemberId: z.uuid().nullable(),
         lastAttack: attackResultSchema.nullable(),

@@ -95,4 +95,13 @@
   `MatchStatus`).
 - Reuse helpers in `apps/api/src/games/shared` (such as `shuffle`) instead of
   copying them.
+- Share card game pieces by deck, not by game:
+  - `apps/web/src/features/games/cards`: UI for any deck (backs, piles, hidden
+    hands, card buttons, selection, and the deal animation).
+  - `apps/web/src/features/games/cards/english`: English card faces, labels,
+    order, and schema.
+  - `packages/contracts/cards/english.js`: English suits, ranks, and card type.
+  - `apps/api/src/games/shared/cards`: building decks and dealing hands.
+  Keep a card game's own rules in its game folder, and add another deck as a
+  sibling of `english`.
 - Type a game's room with its alias (`DefendTheAttackRoom`, `ThousandRoom`).

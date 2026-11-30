@@ -1,19 +1,14 @@
-import type { ThousandCard } from '@ludora/contracts/games/thousand';
 import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { PlayingCard } from './playing-card';
-
-type PlayingCardButtonProps = Omit<ComponentProps<'button'>, 'type' | 'children' | 'aria-pressed'> & {
-  card: ThousandCard;
-  label: string;
+type CardButtonProps = Omit<ComponentProps<'button'>, 'type' | 'aria-pressed'> & {
   /** Makes the card a toggle that lifts on hover and stays raised while selected. */
   isSelected?: boolean;
 };
 
-/** A card face the viewer can press, such as to select it or to move it back to the hand. */
-export function PlayingCardButton({ card, label, isSelected, className, ...props }: PlayingCardButtonProps) {
+/** Makes a card face pressable, such as to select it or to move it back to the hand. */
+export function CardButton({ isSelected, className, ...props }: CardButtonProps) {
   const isToggle = isSelected !== undefined;
 
   return (
@@ -22,8 +17,6 @@ export function PlayingCardButton({ card, label, isSelected, className, ...props
       isToggle && 'transition-transform hover:-translate-y-1 motion-reduce:transition-none',
       isSelected && '-translate-y-3 ring-2 ring-primary hover:-translate-y-3',
       className,
-    )}>
-      <PlayingCard card={card} label={label} />
-    </button>
+    )} />
   );
 }

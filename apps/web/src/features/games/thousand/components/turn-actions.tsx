@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { ActionButton } from '@/components/buttons';
 
-import { useCardLabel } from '../hooks/use-card-label';
+import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 
 type TurnActionsProps = {
   selected: ThousandCard[];
@@ -22,7 +22,7 @@ export function TurnActions({
   selected, canLayDownGroups, isSelectionGroup, isSubmitting, isLayingDownGroup, isDiscarding, onLayDownGroup, onDiscard,
 }: TurnActionsProps) {
   const t = useTranslations('Thousand.actions');
-  const getCardLabel = useCardLabel();
+  const { getCardLabel } = useEnglishCardLabel();
   const [single] = selected;
   const canDiscard = selected.length === 1;
 

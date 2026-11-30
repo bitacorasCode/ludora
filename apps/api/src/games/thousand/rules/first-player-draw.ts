@@ -3,10 +3,10 @@ import {
     THOUSAND_HAND_SIZE,
     THOUSAND_MATCH_PHASE,
     THOUSAND_TURN_STEP,
-    type ThousandCard,
     type ThousandPlayer,
 } from '@ludora/contracts/games/thousand';
 
+import { dealRoundRobin } from '../../shared/cards/deal.js';
 import { createShuffledThousandDeck } from './deck.js';
 import { getNextSeat, type ThousandMatchState } from './thousand-state.js';
 
@@ -89,15 +89,9 @@ function dealFirstRound(state: ThousandMatchState, firstPlayerId: string): Thous
     const { players } = state;
     const deck = createShuffledThousandDeck();
     const firstSeat = players.findIndex((player) => player.memberId === firstPlayerId);
-    const dealingOrder = [...players.slice(firstSeat), ...players.slice(0, firstSeat)];
-    const hands: Record<string, ThousandCard[]> = Object.fromEntries(players.map(({ memberId }) => [memberId, []]));
-    const dealtCount = THOUSAND_HAND_SIZE * players.length;
-
-    deck.slice(0, dealtCount).forEach((card, index) => {
-        hands[dealingOrder[index % dealingOrder.length].memberId].push(card);
-    });
-
-    const [firstDiscard, ...stock] = deck.slice(dealtCount);
+    const dealingOrder = [...players.slice(firstSeat), ...players.slice(0, firstSeat)].map(({ memberId }) => memberId);
+    const { hands, rest } = dealRoundRobin(deck, dealingOrder, THOUSAND_HAND_SIZE);
+    const [firstDiscard, ...stock] = rest;
 
     return {
         ...state,

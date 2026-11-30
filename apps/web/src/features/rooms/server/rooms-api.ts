@@ -8,10 +8,11 @@ import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib
 import { parseApiResponse } from '@/lib/api/parse-api-response';
 import { getRefreshToken } from '@/lib/session';
 
-import { roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
-import { getRoomGuestCredential } from './guest-cookie';
+import { activeRoomsSchema, roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
+import { getGuestRoomIds, getRoomGuestCredential } from './guest-cookie';
 
 const ROOMS_ENDPOINT = '/rooms';
+const ACTIVE_ROOMS_ENDPOINT = `${ROOMS_ENDPOINT}/active/memberships`;
 
 type MatchActionPayload = { matchId: string } & Record<string, unknown>;
 
@@ -36,9 +37,34 @@ export async function joinGuestRoom(inviteCode: string, guestCredential: string)
     return parseApiResponse(result, roomReferenceSchema);
 }
 
-export async function getRoom(roomId: string, signal?: AbortSignal) {
+export async function getActiveRooms() {
+    const [account, guests] = await Promise.all([
+        authenticatedApi.get(ACTIVE_ROOMS_ENDPOINT).then((result) => parseApiResponse(result, activeRoomsSchema)),
+        getGuestActiveRooms(),
+    ]);
+
+    const rooms = new Map(guests.map((room) => [room.id, room]));
+    if (account.status === OPERATION_STATUS.success) {
+        for (const room of account.data) rooms.set(room.id, room);
+    }
+    return [...rooms.values()];
+}
+
+async function getGuestActiveRooms() {
+    const [guestCredential, roomIds] = await Promise.all([getRoomGuestCredential(), getGuestRoomIds()]);
+    if (!guestCredential || !roomIds.length) return [];
+
+    const result = parseApiResponse(
+        await publicApi.post(`${ACTIVE_ROOMS_ENDPOINT}/guest`, { guestCredential, roomIds }),
+        activeRoomsSchema,
+    );
+    return result.status === OPERATION_STATUS.success ? result.data : [];
+}
+
+export async function getRoom(roomId: string, { signal, matchId }: { signal?: AbortSignal; matchId?: string } = {}) {
     const path = `${ROOMS_ENDPOINT}/${roomId}`;
-    const result = parseApiResponse(await authenticatedApi.get(path, { signal }), roomDetailsSchema);
+    const query = matchId ? `?${new URLSearchParams({ matchId })}` : '';
+    const result = parseApiResponse(await authenticatedApi.get(`${path}${query}`, { signal }), roomDetailsSchema);
 
     if (result.status === OPERATION_STATUS.success) return result;
     if (result.error.statusCode !== HTTP_STATUS.notFound && !isAuthenticationError(result.error)) return result;
@@ -48,7 +74,7 @@ export async function getRoom(roomId: string, signal?: AbortSignal) {
     if (!guestCredential) return result;
 
     const guestResult = parseApiResponse(
-        await publicApi.post(`${path}/guest-access`, { guestCredential }, { signal }),
+        await publicApi.post(`${path}/guest-access${query}`, { guestCredential }, { signal }),
         roomDetailsSchema,
     );
 

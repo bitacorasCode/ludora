@@ -15,13 +15,13 @@ import { Caption, PageTitle } from '@/components/typography';
 import { Card, CardContent } from '@/components/ui';
 import { MatchStatus } from '@/features/games/components/match';
 
-import { useDealAnimation } from '../hooks/use-deal-animation';
+import { DealtCardFlight } from '../../cards/components/dealt-card-flight';
 import { useMeldSelection } from '../hooks/use-meld-selection';
 import { useSeatPlayers } from '../hooks/use-seat-players';
+import { useThousandDeal } from '../hooks/use-thousand-deal';
 import { useThousandMatch } from '../hooks/use-thousand-match';
 import { THOUSAND_MOVE } from '../moves';
 import type { ThousandRoom } from '../types';
-import { DealtCardFlight } from './dealt-card-flight';
 import { MeldDraft } from './meld-draft';
 import { PlayerMelds } from './player-melds';
 import { ThousandHand } from './thousand-hand';
@@ -38,7 +38,7 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
     isPlayStep, isFirstLap, hasLaidDown, laidDownThisTurn, canLayDownInitial, canExtend,
     drawFirstPlayerCard, draw, discard, layDownInitial, layDownGroup, addToMeld,
   } = useThousandMatch(roomId, room);
-  const deal = useDealAnimation(match);
+  const deal = useThousandDeal(match);
   const { isDealing } = deal;
   const players = useSeatPlayers(match)
     .map((player) => ({ ...player, handCount: deal.getDealtCount(player.memberId) ?? player.handCount }));

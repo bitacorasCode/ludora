@@ -1,3 +1,4 @@
+import { ROOM_CLOSE_REASON } from '@ludora/contracts/rooms';
 import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
 import { getErrorTrace } from '../common/observability/error-details.js';
@@ -7,6 +8,7 @@ import { RoomRepository } from './repositories/room.repository.js';
 import { RoomPresenceRepository } from './repositories/room-presence.repository.js';
 import type { RoomMemberIdentity } from './room-member-identity.js';
 import { getRoomPresenceCutoffs, ROOM_CLEANUP_INTERVAL_MS } from './room-presence.config.js';
+import { getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 type RoomPresenceCutoffs = ReturnType<typeof getRoomPresenceCutoffs>;
@@ -25,8 +27,8 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
 
     onApplicationBootstrap(): void {
         this.cleanupTimer = setInterval(() => {
-            this.activeCleanup ??= this.deleteIdleRooms()
-                .catch((error: unknown) => this.logger.error('Idle room cleanup failed.', getErrorTrace(error)))
+            this.activeCleanup ??= this.cleanUpRooms()
+                .catch((error: unknown) => this.logger.error('Room cleanup failed.', getErrorTrace(error)))
                 .finally(() => { this.activeCleanup = undefined; });
         }, ROOM_CLEANUP_INTERVAL_MS).unref();
     }
@@ -42,7 +44,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
             const now = new Date();
             const cutoffs = getRoomPresenceCutoffs(now.getTime());
 
-            if (!room || room.lastActiveAt <= cutoffs.idleSince) return false;
+            if (!room || getRoomClosure(room, cutoffs.idleSince)) return false;
 
             const member = await this.rooms.findMembership(room.id, identity, tx);
 
@@ -83,7 +85,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
             const successor = await this.rooms.findNextHost(room.id, departingHost.id, connectedSince, tx);
 
             if (!successor?.userId) {
-                await this.rooms.deleteRoom(room.id, tx);
+                await this.rooms.closeRoom(room.id, ROOM_CLOSE_REASON.hostUnavailable, tx);
                 return false;
             }
 
@@ -95,8 +97,10 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
         return true;
     }
 
-    private async deleteIdleRooms() {
-        const { idleSince } = getRoomPresenceCutoffs();
-        await this.presence.deleteIdleRooms(idleSince);
+    private async cleanUpRooms() {
+        const now = new Date();
+        const { idleSince, closedBefore } = getRoomPresenceCutoffs(now.getTime());
+        if (idleSince) await this.presence.closeIdleRooms(idleSince, now);
+        await this.presence.deleteClosedRooms(closedBefore);
     }
 }

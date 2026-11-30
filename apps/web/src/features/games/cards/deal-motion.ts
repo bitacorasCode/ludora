@@ -1,10 +1,10 @@
-// The deal animation flies card backs from the stock to each seat. Components
-// mark those points with the `data-thousand-deal-source` and `data-thousand-deal-target`
-// attributes.
-export const DEAL_SOURCE_SELECTOR = '[data-thousand-deal-source]';
+// The deal animation flies card backs from the deck to each seat. Games mark
+// those points with the `data-card-deal-source` attribute and a
+// `data-card-deal-target` attribute holding the seat's member ID.
+export const DEAL_SOURCE_SELECTOR = '[data-card-deal-source]';
 
 export function getDealTargetSelector(memberId: string) {
-  return `[data-thousand-deal-target="${memberId}"]`;
+  return `[data-card-deal-target="${memberId}"]`;
 }
 
 /** Time between two cards leaving the stock. */

@@ -1,3 +1,4 @@
+import { ROOM_RESUME_LIMIT } from '@ludora/contracts/rooms';
 import { z } from 'zod';
 
 export const joinRoomSchema = z.strictObject({
@@ -9,6 +10,9 @@ export const guestRoomAccessSchema = z.strictObject({
 });
 
 export const joinGuestRoomSchema = joinRoomSchema.extend(guestRoomAccessSchema.shape);
+export const guestActiveRoomsSchema = guestRoomAccessSchema.extend({
+    roomIds: z.array(z.uuid().toLowerCase()).min(1).max(ROOM_RESUME_LIMIT),
+});
 
 export const roomMemberSchema = z.strictObject({
     memberId: z.uuid().toLowerCase(),
@@ -29,6 +33,7 @@ export const selectRoomGameSchema = roomMemberSchema.extend({
 export type JoinRoomDto = z.infer<typeof joinRoomSchema>;
 export type JoinGuestRoomDto = z.infer<typeof joinGuestRoomSchema>;
 export type GuestRoomAccessDto = z.infer<typeof guestRoomAccessSchema>;
+export type GuestActiveRoomsDto = z.infer<typeof guestActiveRoomsSchema>;
 export type RoomMemberDto = z.infer<typeof roomMemberSchema>;
 export type GuestRoomMemberDto = z.infer<typeof guestRoomMemberSchema>;
 export type RoomMemberTargetDto = z.infer<typeof roomMemberTargetSchema>;

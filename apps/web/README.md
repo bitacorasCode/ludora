@@ -434,8 +434,15 @@ The lobby sends a presence heartbeat every 30 seconds and when the tab becomes
 visible. Presence is separate from roster polling and continues in a hidden tab
 while its browser allows timers and network requests. A player appears offline
 after two minutes without a signal. If others remain connected, the seat is
-released after five minutes. A room with everyone disconnected expires after
-30 minutes of inactivity.
+released after five minutes. With idle expiration enabled, a room with
+everyone disconnected closes after 30 minutes. Local development disables
+idle expiration by default.
+
+The Games page shows active memberships under **In progress**. Account
+memberships are loaded from the API. The browser stores recent guest room
+references in an HTTP-only cookie, and the API validates each reference
+before showing it. Known closed rooms and finished matches show the closure
+reason to authorized viewers.
 
 Registered members and guests can leave from the lobby. The host can hand
 over control to another connected member with an account and remain in the
@@ -491,7 +498,9 @@ reinforcements starts the attack phase for that player.
 Players attack from an owned territory with at least
 two armies by selecting a neighboring enemy territory. The confirmation dialog
 shows the dice counts. After confirmation, both rows of dice roll over the board.
-The final dice, losses, and territory highlights appear when the dice settle.
+The final dice, losses, territory markers, and seat totals appear together when
+the dice settle. During reinforcement placement, every seat sees the assigned
+total and its breakdown.
 Players can review the latest result from **Last attack**. Opening dice use
 the same animation at each player's seat.
 
@@ -526,6 +535,15 @@ ends by discarding one selected card. Laid-down groups appear under each
 player's name, and the match announces the winner when someone runs out of
 cards. The table refreshes
 through the same room polling as the board game. Automated Thousand coverage is deferred until requested.
+
+Card games share their table pieces through `features/games/cards`: card backs,
+piles, hidden hands, pressable cards, card selection, and the deal animation,
+which work with any deck. Games mark where cards leave from with
+`data-card-deal-source` and each seat with `data-card-deal-target`.
+`features/games/cards/english` adds the English card face, spoken card names
+from the `Cards.english` messages, card order, and the card schema. A game
+folder such as `thousand` keeps only its own rules and screens. Match screens
+also share `PlayerChip` and `MatchStatus` from `features/games/components/match`.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat

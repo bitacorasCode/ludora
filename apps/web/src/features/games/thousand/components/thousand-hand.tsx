@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 import { Badge, Separator } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
+import { CardButton } from '../../cards/components/card-button';
+import { EnglishCardFace } from '../../cards/english/components/english-card-face';
+import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 import { arrangeHand, HAND_GROUP_KIND } from '../hand-order';
-import { useCardLabel } from '../hooks/use-card-label';
-import { PlayingCard } from './playing-card';
-import { PlayingCardButton } from './playing-card-button';
 
 type ThousandHandProps = {
   cards: ThousandCard[];
@@ -25,17 +25,18 @@ const GROUPED_CARD_OVERLAP_CLASSES = '-ms-8 sm:-ms-9';
 
 export function ThousandHand({ cards, selectedIds, newCardIds, isSelectable, onToggle }: ThousandHandProps) {
   const t = useTranslations('Thousand.hand');
-  const getCardLabel = useCardLabel();
+  const { getCardLabel } = useEnglishCardLabel();
 
   function renderCard(card: ThousandCard) {
     const isNew = newCardIds.has(card.id);
     const label = isNew ? t('newCard', { card: getCardLabel(card) }) : getCardLabel(card);
+    const face = <EnglishCardFace card={card} label={label} />;
 
     return (
       <>
         {isSelectable
-          ? <PlayingCardButton card={card} label={label} isSelected={selectedIds.has(card.id)} onClick={() => onToggle(card.id)} />
-          : <PlayingCard card={card} label={label} />}
+          ? <CardButton isSelected={selectedIds.has(card.id)} onClick={() => onToggle(card.id)}>{face}</CardButton>
+          : face}
         {isNew && (
           <Badge variant='highlight' aria-hidden
             className='pointer-events-none absolute -top-2 left-0 z-10 px-1.5 text-[0.625rem] leading-none shadow-sm'>

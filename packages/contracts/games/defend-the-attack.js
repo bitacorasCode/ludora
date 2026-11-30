@@ -227,6 +227,13 @@ export function getReinforcementCount(territoryCount) {
     return Math.max(MIN_REINFORCEMENTS, Math.floor(territoryCount / TERRITORIES_PER_REINFORCEMENT));
 }
 
+export const REINFORCEMENT_SOURCE = Object.freeze({ territories: 'territories' });
+
+export function getReinforcementAllocation(territories, memberId) {
+    const total = getReinforcementCount(territories.filter((territory) => territory.memberId === memberId).length);
+    return { total, sources: [{ kind: REINFORCEMENT_SOURCE.territories, armies: total }] };
+}
+
 export const MATCH_PLAYER_COLORS = Object.freeze({
     teal: '#0f5961',
     raspberry: '#b53662',

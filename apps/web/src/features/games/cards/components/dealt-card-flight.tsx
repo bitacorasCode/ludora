@@ -8,7 +8,7 @@ import {
   DEAL_SOURCE_SELECTOR,
   getDealTargetSelector,
 } from '../deal-motion';
-import { PlayingCardBack } from './playing-card';
+import { CardBack } from './card-back';
 
 const TARGET_SCALE = 0.55;
 const OFF_SCREEN_TRANSFORM = 'translate(-100vw, -100vh)';
@@ -25,7 +25,7 @@ function getCenter(element: Element) {
   return { x: left + width / 2, y: top + height / 2 };
 }
 
-/** One card back thrown from the stock to a seat. */
+/** One card back thrown from the deal source to a seat. */
 export function DealtCardFlight({ index, memberId, tableRef, onArrive }: DealtCardFlightProps) {
   const cardRef = useRef<HTMLSpanElement>(null);
   const arrive = useEffectEvent(() => onArrive(index));
@@ -62,7 +62,7 @@ export function DealtCardFlight({ index, memberId, tableRef, onArrive }: DealtCa
     // Starts off-screen; the animation replaces this transform on its first frame.
     <span ref={cardRef} aria-hidden className='pointer-events-none fixed top-0 left-0 z-50'
       style={{ transform: OFF_SCREEN_TRANSFORM }}>
-      <PlayingCardBack />
+      <CardBack />
     </span>
   );
 }

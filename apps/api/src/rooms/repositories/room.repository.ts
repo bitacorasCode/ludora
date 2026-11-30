@@ -1,3 +1,4 @@
+import { ROOM_RESUME_LIMIT, type RoomCloseReason } from '@ludora/contracts/rooms';
 import { Injectable } from '@nestjs/common';
 
 import type { Prisma, Room, RoomMember } from '../../generated/prisma/client.js';
@@ -8,6 +9,8 @@ const MEMBERSHIP_ORDER = [
     { joinedAt: 'asc' },
     { id: 'asc' },
 ] satisfies Prisma.RoomMemberOrderByWithRelationInput[];
+
+type RoomClosureFields = 'closedAt' | 'closeReason' | 'lastActiveAt';
 
 @Injectable()
 export class RoomRepository {
@@ -29,8 +32,9 @@ export class RoomRepository {
     }
 
     async lockByInviteCode(inviteCode: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity' | 'lastActiveAt' | 'activeMatchId'>[]>`
-            SELECT id, capacity, last_active_at AS "lastActiveAt", active_match_id AS "activeMatchId"
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'capacity' | 'activeMatchId' | RoomClosureFields>[]>`
+            SELECT id, capacity, last_active_at AS "lastActiveAt", active_match_id AS "activeMatchId",
+                closed_at AS "closedAt", close_reason AS "closeReason"
             FROM rooms
             WHERE invite_code = ${inviteCode}
             FOR UPDATE
@@ -40,9 +44,10 @@ export class RoomRepository {
     }
 
     async lockById(roomId: string, tx: Prisma.TransactionClient) {
-        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode' | 'lastActiveAt' | 'selectedGameId' | 'activeMatchId'>[]>`
+        const [room] = await tx.$queryRaw<Pick<Room, 'id' | 'hostId' | 'inviteCode' | 'selectedGameId' | 'activeMatchId' | RoomClosureFields>[]>`
             SELECT id, host_id AS "hostId", invite_code AS "inviteCode", last_active_at AS "lastActiveAt",
-                selected_game_id AS "selectedGameId", active_match_id AS "activeMatchId"
+                selected_game_id AS "selectedGameId", active_match_id AS "activeMatchId",
+                closed_at AS "closedAt", close_reason AS "closeReason"
             FROM rooms
             WHERE id = ${roomId}::uuid
             FOR UPDATE
@@ -176,8 +181,41 @@ export class RoomRepository {
         });
     }
 
-    deleteRoom(roomId: string, tx: Prisma.TransactionClient) {
-        return tx.room.delete({ where: { id: roomId }, select: { id: true } });
+    closeRoom(roomId: string, closeReason: RoomCloseReason, tx: Prisma.TransactionClient) {
+        return tx.room.update({ where: { id: roomId }, data: { closedAt: new Date(), closeReason }, select: { id: true } });
+    }
+
+    finishMatch(roomId: string, matchId: string, tx: Prisma.TransactionClient) {
+        return tx.roomMatch.update({
+            where: { id: matchId, roomId },
+            data: { finishedAt: new Date() },
+            select: { id: true },
+        });
+    }
+
+    findMatchStatus(roomId: string, matchId: string) {
+        return this.prisma.roomMatch.findUnique({ where: { id: matchId, roomId }, select: { finishedAt: true } });
+    }
+
+    listActiveRooms(member: Prisma.RoomMemberWhereInput, idleSince: Date | null) {
+        return this.prisma.room.findMany({
+            where: {
+                closedAt: null,
+                lastActiveAt: idleSince ? { gt: idleSince } : undefined,
+                members: { some: member },
+                matches: { none: { finishedAt: { not: null } } },
+            },
+            orderBy: [{ lastActiveAt: 'desc' }, { id: 'asc' }],
+            take: ROOM_RESUME_LIMIT,
+            select: {
+                id: true,
+                activeMatchId: true,
+                selectedGameId: true,
+                capacity: true,
+                host: { select: { nickname: true } },
+                _count: { select: { members: true } },
+            },
+        });
     }
 
     findForMember(roomId: string, identity: RoomMemberIdentity) {
@@ -190,6 +228,8 @@ export class RoomRepository {
                     select: {
                         activeMatchId: true,
                         capacity: true,
+                        closedAt: true,
+                        closeReason: true,
                         hostId: true,
                         inviteCode: true,
                         lastActiveAt: true,

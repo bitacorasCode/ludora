@@ -6,6 +6,7 @@ import { APP_ROUTES, getRoomMatchPath } from '@/config/routes';
 import { RoomLoading } from '@/features/rooms/components/lobby/room-loading';
 import { RoomPageContent } from '@/features/rooms/components/lobby/room-page-content';
 import { RoomMatchPageContent } from '@/features/rooms/components/match/room-match-page-content';
+import { RoomClosureContent } from '@/features/rooms/components/room-closure-content';
 import { roomIdSchema, roomMatchSchema } from '@/features/rooms/schema';
 import { getRoom } from '@/features/rooms/server/rooms-api';
 import { redirect } from '@/i18n/navigation';
@@ -24,7 +25,7 @@ export async function RoomScreen({ roomId, locale, matchId }: RoomScreenProps) {
   if (!parsedId.success) notFound();
   if (matchId !== undefined && !roomMatchSchema.safeParse({ matchId }).success) notFound();
 
-  const result = await getRoom(parsedId.data);
+  const result = await getRoom(parsedId.data, { matchId });
 
   if (result.status === OPERATION_STATUS.error) return handleRoomAccessError(result.error, locale, matchId);
 
@@ -45,6 +46,11 @@ export async function RoomScreen({ roomId, locale, matchId }: RoomScreenProps) {
 }
 
 async function handleRoomAccessError(error: ActionError, locale: string, matchId?: string) {
+  if (error.errorCode === ROOM_ERROR_CODES.matchFinished) return <RoomClosureContent kind='matchFinished' />;
+  if (error.errorCode === ROOM_ERROR_CODES.inactive) {
+    return <RoomClosureContent kind={matchId ? 'inactiveMatch' : 'inactiveRoom'} />;
+  }
+  if (error.errorCode === ROOM_ERROR_CODES.closed) return <RoomClosureContent kind='roomClosed' />;
   if (error.statusCode === HTTP_STATUS.notFound || error.errorCode === ROOM_ERROR_CODES.playerRemoved) notFound();
   if (!isAuthenticationError(error)) throw new Error('Unable to load the room.');
   if (!await getRefreshToken()) return redirect({ href: APP_ROUTES.login, locale });

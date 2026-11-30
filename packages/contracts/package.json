@@ -8,6 +8,10 @@
             "types": "./auth/index.d.ts",
             "import": "./auth/index.js"
         },
+        "./cards/english": {
+            "types": "./cards/english.d.ts",
+            "import": "./cards/english.js"
+        },
         "./games": {
             "types": "./games/index.d.ts",
             "import": "./games/index.js"
@@ -35,6 +39,7 @@
     },
     "files": [
         "auth",
+        "cards",
         "games",
         "http",
         "profile",

@@ -111,6 +111,8 @@ model Room {
   activeMatchId  String?  @map("active_match_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at")
   lastActiveAt   DateTime @default(now()) @map("last_active_at")
+  closedAt       DateTime? @map("closed_at")
+  closeReason    String?   @map("close_reason")
 
   host    User         @relation(fields: [hostId], references: [id], onDelete: Cascade)
   members RoomMember[]
@@ -119,6 +121,7 @@ model Room {
 
   @@index([hostId])
   @@index([lastActiveAt])
+  @@index([closedAt])
   @@map("rooms")
 }
 
@@ -126,6 +129,7 @@ model RoomMatch {
   id      String @id @db.Uuid
   roomId  String @map("room_id") @db.Uuid
   state   Json
+  finishedAt DateTime? @map("finished_at")
 
   room     Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
   missions RoomMatchMission[]

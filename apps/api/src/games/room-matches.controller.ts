@@ -8,6 +8,7 @@ import {
     Param,
     ParseUUIDPipe,
     Post,
+    Query,
     Req,
     UseGuards,
 } from '@nestjs/common';
@@ -36,8 +37,9 @@ export class RoomMatchesController {
     getRoom(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Req() { auth: { userId } }: AuthenticatedRequest,
+        @Query('matchId', new ParseUUIDPipe({ optional: true })) matchId?: string,
     ) {
-        return this.roomMatches.getForUser(roomId, userId);
+        return this.roomMatches.getForUser(roomId, userId, matchId?.toLowerCase());
     }
 
     @Post(':roomId/guest-access')
@@ -48,8 +50,9 @@ export class RoomMatchesController {
     getGuestRoom(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: guestRoomAccessSchema }) { guestCredential }: GuestRoomAccessDto,
+        @Query('matchId', new ParseUUIDPipe({ optional: true })) matchId?: string,
     ) {
-        return this.roomMatches.getForGuest(roomId, guestCredential);
+        return this.roomMatches.getForGuest(roomId, guestCredential, matchId?.toLowerCase());
     }
 
     @Post(':roomId/match/start')

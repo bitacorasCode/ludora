@@ -1,6 +1,7 @@
 import {
     Body,
     Controller,
+    Get,
     Header,
     HttpCode,
     HttpStatus,
@@ -18,6 +19,8 @@ import { RateLimitGuard } from '../common/guards/index.js';
 import { ROOM_RATE_LIMIT_CONFIG } from '../config/rate-limit.js';
 import { RoomModerationService } from './room-moderation.service.js';
 import {
+    type GuestActiveRoomsDto,
+    guestActiveRoomsSchema,
     type GuestRoomMemberDto,
     guestRoomMemberSchema,
     type JoinGuestRoomDto,
@@ -47,6 +50,21 @@ export class RoomsController {
     @Header('Cache-Control', 'no-store')
     createRoom(@Req() { auth: { userId } }: AuthenticatedRequest) {
         return this.roomsService.create(userId);
+    }
+
+    @Get('active/memberships')
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @Header('Cache-Control', 'no-store')
+    listActiveRooms(@Req() { auth: { userId } }: AuthenticatedRequest) {
+        return this.roomsService.listForUser(userId);
+    }
+
+    @Post('active/memberships/guest')
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    listGuestActiveRooms(@Body({ schema: guestActiveRoomsSchema }) { roomIds, guestCredential }: GuestActiveRoomsDto) {
+        return this.roomsService.listForGuest(roomIds, guestCredential);
     }
 
     @Post('join')

@@ -8,7 +8,7 @@ import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
 
 import { roomIdSchema, roomInviteCodeSchema, type RoomViewer, roomViewerSchema } from './schema';
-import { ensureRoomGuestCredential, getRoomGuestCredential } from './server/guest-cookie';
+import { ensureRoomGuestCredential, getRoomGuestCredential, rememberGuestRoom } from './server/guest-cookie';
 import {
     assignRoomHost,
     changeRoomInvite,
@@ -56,7 +56,10 @@ export async function joinRoomAsGuest(inviteCode: string) {
 
     if (!credential) return invalidRoomRequest;
 
-    return joinGuestRoom(code.data, credential);
+    const result = await joinGuestRoom(code.data, credential);
+    if (result.status === OPERATION_STATUS.success) await rememberGuestRoom(result.data.id);
+
+    return result;
 }
 
 export async function leaveRoom(roomId: string, viewer: RoomViewer) {

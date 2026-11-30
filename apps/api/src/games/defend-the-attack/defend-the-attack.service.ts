@@ -85,7 +85,13 @@ export class DefendTheAttackService {
             if (!opening) throw new NotFoundException();
 
             const next = await update(opening, tx);
-            if (next !== opening) await this.matches.updateOpening(room.id, data.matchId, next, tx);
+            if (next !== opening) {
+                await this.matches.updateOpening(room.id, data.matchId, next, tx);
+
+                if (opening.combat?.turnMemberId && next.combat?.turnMemberId === null) {
+                    await this.rooms.finishMatch(room.id, data.matchId, tx);
+                }
+            }
 
             return next;
         }, ROOM_TRANSACTION_OPTIONS);

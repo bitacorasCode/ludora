@@ -15,5 +15,5 @@ export async function GET(request: Request, { params }: RouteContext<'/api/rooms
         });
     }
 
-    return privateRouteResponse(await getRoom(id.data, request.signal));
+    return privateRouteResponse(await getRoom(id.data, { signal: request.signal }));
 }

@@ -1,25 +1,19 @@
 import {
     THOUSAND_DRAW_SOURCE,
     THOUSAND_INITIAL_MELD_GROUP_COUNT,
-    THOUSAND_JOKER_RANK,
     THOUSAND_MATCH_PHASE,
     THOUSAND_MIN_GROUP_SIZE,
-    THOUSAND_RANKS,
-    THOUSAND_SUITS,
     THOUSAND_TURN_STEP,
-    type ThousandCard,
     type ThousandMatchView,
 } from '@ludora/contracts/games/thousand';
 import { z } from 'zod';
+
+import { englishCardSchema } from '../cards/english/schema';
 
 const revisionSchema = z.int().nonnegative();
 const roundSchema = z.int().positive();
 const cardIdSchema = z.string().min(1);
 
-const thousandCardSchema = z.union([
-    z.object({ id: cardIdSchema, rank: z.enum(THOUSAND_RANKS), suit: z.enum(THOUSAND_SUITS) }),
-    z.object({ id: cardIdSchema, rank: z.literal(THOUSAND_JOKER_RANK), suit: z.null() }),
-]) satisfies z.ZodType<ThousandCard>;
 
 export const thousandMatchViewSchema = z.object({
     players: z.array(z.object({
@@ -32,18 +26,18 @@ export const thousandMatchViewSchema = z.object({
     revision: revisionSchema,
     phase: z.enum(THOUSAND_MATCH_PHASE),
     turnNumber: z.int().nonnegative(),
-    melds: z.array(z.object({ id: z.string().min(1), memberId: z.uuid(), cards: z.array(thousandCardSchema) })),
+    melds: z.array(z.object({ id: z.string().min(1), memberId: z.uuid(), cards: z.array(englishCardSchema) })),
     winnerId: z.uuid().nullable(),
     firstPlayerDraw: z.object({
         round: roundSchema,
         eligibleMemberIds: z.array(z.uuid()),
-        draws: z.array(z.object({ memberId: z.uuid(), round: roundSchema, card: thousandCardSchema })),
+        draws: z.array(z.object({ memberId: z.uuid(), round: roundSchema, card: englishCardSchema })),
     }),
     firstPlayerId: z.uuid().nullable(),
     dealerId: z.uuid().nullable(),
     stockCount: z.int().nonnegative(),
-    discardPile: z.array(thousandCardSchema),
-    hand: z.array(thousandCardSchema),
+    discardPile: z.array(englishCardSchema),
+    hand: z.array(englishCardSchema),
     turn: z.object({ memberId: z.uuid(), step: z.enum(THOUSAND_TURN_STEP) }).nullable(),
     lastDraw: z.object({
         memberId: z.uuid(),

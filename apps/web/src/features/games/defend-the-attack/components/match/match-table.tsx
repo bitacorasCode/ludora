@@ -10,6 +10,7 @@ type MatchTableProps = {
   memberId: string;
   isExpanded: boolean;
   status: string;
+  statusDetail?: string;
   board: ReactNode;
   attackTray: ReactNode;
   hasVisibleAttack: boolean;
@@ -21,7 +22,7 @@ type MatchTableProps = {
 };
 
 export function MatchTable({
-  players, memberId, isExpanded, status, board, attackTray, hasVisibleAttack, diceRoll,
+  players, memberId, isExpanded, status, statusDetail, board, attackTray, hasVisibleAttack, diceRoll,
   legend, missionControl, viewerControls, endTurnControl,
 }: MatchTableProps) {
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
@@ -47,19 +48,22 @@ export function MatchTable({
         !isExpanded && 'mb-2',
       )}>
         {diceRoll}
-        <MatchStatus>{status}</MatchStatus>
+        <MatchStatus>
+          <span className='block'>{status}</span>
+          {statusDetail && <span className='block text-xs text-muted-foreground'>{statusDetail}</span>}
+        </MatchStatus>
       </div>
       <div className={cn(
-        'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-2 lg:contents',
+        'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-2 lg:contents',
         isExpanded && 'max-lg:landscape:me-48 max-lg:landscape:row-start-1',
       )}>
         {left && <div className='z-10 min-w-0 self-center lg:col-start-1 lg:row-start-3'><MatchSeat player={left} isSideSeat /></div>}
         {farSide.length > 0 && (
           <div className={cn(
-            'z-10 contents lg:col-start-2 lg:flex lg:justify-center',
+            'z-10 contents lg:col-start-2 lg:flex lg:justify-center lg:gap-5 xl:gap-10',
             isExpanded
-              ? 'lg:row-start-1 lg:max-w-[calc(100dvw-26rem)] lg:justify-self-center lg:gap-2'
-              : 'lg:row-start-2 lg:max-w-[calc(100%-23rem)] lg:items-end lg:justify-self-center lg:gap-4',
+              ? 'lg:row-start-1 lg:max-w-[calc(100dvw-26rem)] lg:justify-self-center'
+              : 'lg:row-start-2 lg:max-w-[calc(100%-23rem)] lg:items-end lg:justify-self-center',
           )}>
             {farSide.map((player) => <MatchSeat key={player.memberId} player={player} />)}
           </div>
@@ -100,7 +104,7 @@ export function MatchTable({
               isExpanded && hasOpeningDieWithMission && 'max-sm:col-span-full max-sm:col-start-1',
               hasEndTurnBelowBoard && 'lg:col-start-2 lg:row-start-1',
             )}>
-              <MatchSeat player={viewer}>{!isExpanded && viewerControls}</MatchSeat>
+              <MatchSeat player={viewer} isViewer>{!isExpanded && viewerControls}</MatchSeat>
             </div>
           )}
         </div>

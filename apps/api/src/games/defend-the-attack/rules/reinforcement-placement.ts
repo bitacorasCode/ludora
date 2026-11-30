@@ -1,9 +1,10 @@
 import {
-    getReinforcementCount,
+    getReinforcementAllocation,
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
     type MatchOpening,
     type MatchTerritory,
+    type ReinforcementAllocation,
     type ReinforcementPlacement,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
@@ -26,7 +27,8 @@ export function recordReinforcementPlacement(
 
         return {
             ...opening,
-            territories: applyReinforcements(opening.territories, memberId, placements),
+            territories: applyReinforcements(opening.territories, memberId, placements, opening.reinforcements),
+            reinforcements: null,
             combat: { ...combat, phase: MATCH_TURN_PHASE.attack },
             revision: opening.revision + 1,
         };
@@ -39,7 +41,7 @@ export function recordReinforcementPlacement(
         });
     }
 
-    const territories = applyReinforcements(opening.territories, memberId, placements);
+    const territories = applyReinforcements(opening.territories, memberId, placements, opening.reinforcements);
     const seat = opening.players.findIndex((player) => player.memberId === memberId);
     const nextMemberId = opening.players[(seat + 1) % opening.players.length].memberId;
     const placementComplete = nextMemberId === opening.firstPlayerId;
@@ -48,6 +50,7 @@ export function recordReinforcementPlacement(
         ...opening,
         territories,
         initialPlacementMemberId: placementComplete ? null : nextMemberId,
+        reinforcements: placementComplete ? null : getReinforcementAllocation(territories, nextMemberId),
         combat: placementComplete ? {
             turnMemberId: nextMemberId,
             lastAttack: null,
@@ -63,13 +66,14 @@ function applyReinforcements(
     territories: MatchTerritory[],
     memberId: string,
     placements: readonly ReinforcementPlacement[],
+    allocation: ReinforcementAllocation | null,
 ): MatchTerritory[] {
     const owned = new Set(territories.filter((territory) => territory.memberId === memberId).map(({ territoryId }) => territoryId));
     const additions = new Map(placements.map(({ territoryId, armies }) => [territoryId, armies]));
     const total = placements.reduce((sum, { armies }) => sum + armies, 0);
 
     if (
-        total !== getReinforcementCount(owned.size)
+        total !== allocation?.total
         || additions.size !== placements.length
         || placements.some(({ territoryId }) => !owned.has(territoryId))
     ) {

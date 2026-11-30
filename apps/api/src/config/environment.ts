@@ -12,6 +12,7 @@ const POSTGRES_PROTOCOL_PATTERN = /^postgres(?:ql)?$/;
  */
 const environmentSchema = z.looseObject({
     NODE_ENV: z.enum(NODE_ENVIRONMENTS).optional(),
+    ROOM_IDLE_EXPIRATION_ENABLED: z.enum(['true', 'false']).optional(),
     PORT: z.string().regex(DIGITS_PATTERN, 'PORT must be a number.').optional(),
     DATABASE_URL: z.url({
         protocol: POSTGRES_PROTOCOL_PATTERN,

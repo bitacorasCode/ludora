@@ -1,4 +1,5 @@
 import { THOUSAND_GAME_ID } from '@ludora/contracts/games';
+import { THOUSAND_MATCH_PHASE } from '@ludora/contracts/games/thousand';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -86,7 +87,13 @@ export class ThousandService {
             if (!state) throw new NotFoundException();
 
             const next = update(state);
-            if (next !== state) await this.matches.update(room.id, data.matchId, next, tx);
+            if (next !== state) {
+                await this.matches.update(room.id, data.matchId, next, tx);
+
+                if (state.phase !== THOUSAND_MATCH_PHASE.finished && next.phase === THOUSAND_MATCH_PHASE.finished) {
+                    await this.rooms.finishMatch(room.id, data.matchId, tx);
+                }
+            }
 
             return toThousandMatchView(next, data.memberId);
         }, ROOM_TRANSACTION_OPTIONS);

@@ -71,6 +71,10 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
 
       if (result?.status === OPERATION_STATUS.error) {
         const { errorCode, statusCode, retryAfterSeconds } = result.error;
+        if (errorCode === ROOM_ERROR_CODES.inactive || errorCode === ROOM_ERROR_CODES.closed) {
+          router.refresh();
+          return;
+        }
         if (errorCode === ROOM_ERROR_CODES.playerRemoved) {
           toast.error(errors(ROOM_ERROR_CODES.playerRemoved));
           router.replace(APP_ROUTES.games);

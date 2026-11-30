@@ -30,6 +30,33 @@
         },
         "title": "Actividad"
     },
+    "Cards": {
+        "english": {
+            "joker": "Joker",
+            "label": "{rank} de {suit}",
+            "ranks": {
+                "10": "10",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "A": "As",
+                "J": "Jota",
+                "K": "Rey",
+                "Q": "Reina"
+            },
+            "suits": {
+                "clubs": "tréboles",
+                "diamonds": "diamantes",
+                "hearts": "corazones",
+                "spades": "picas"
+            }
+        }
+    },
     "Catalog": {
         "description": "Catálogo de Ludora, una plataforma de juegos de mesa en desarrollo.",
         "games": {
@@ -188,8 +215,11 @@
             "confirm": "Confirmar",
             "confirming": "Confirmando…",
             "error": "No pudimos guardar tus refuerzos.",
-            "otherTurn": "{name} está colocando sus refuerzos.",
-            "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}"
+            "otherTurn": "{name} está colocando {count, plural, one {# refuerzo} other {# refuerzos}}.",
+            "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}",
+            "sources": {
+                "territories": "{count} por territorios"
+            }
         },
         "seaConnection": "Conexión marítima",
         "selection": "Seleccionaste {territory}. Territorios vecinos: {neighbors}.",
@@ -237,6 +267,7 @@
             "vancouver": "Vancouver",
             "vietnam": "Vietnam"
         },
+        "territoryCount": "{count, plural, one {# territorio} other {# territorios}}",
         "undo": "Deshacer",
         "wrapRoutes": {
             "alaskaChukotka": "Alaska ↔ Chukotka",
@@ -565,6 +596,24 @@
     "Rooms": {
         "actionError": "No pudimos actualizar la sala",
         "backToGames": "Volver a Juegos",
+        "closure": {
+            "inactiveMatch": {
+                "description": "Todos se desconectaron antes de que terminara la partida.",
+                "title": "Partida cerrada por inactividad"
+            },
+            "inactiveRoom": {
+                "description": "La sala caducó después de que se desconectaran todos los jugadores.",
+                "title": "Sala cerrada por inactividad"
+            },
+            "matchFinished": {
+                "description": "El juego llegó a su fin.",
+                "title": "Partida terminada"
+            },
+            "roomClosed": {
+                "description": "La sala se quedó sin un anfitrión disponible.",
+                "title": "Sala cerrada"
+            }
+        },
         "create": {
             "action": "Crear sala privada",
             "error": "No pudimos crear la sala",
@@ -572,15 +621,18 @@
             "signIn": "Inicia sesión para crear una sala"
         },
         "errors": {
+            "ROOM_CLOSED": "La sala está cerrada.",
             "ROOM_FULL": "La sala está llena. Vuelve a intentarlo cuando se libere una plaza.",
             "ROOM_GAME_INVALID": "Elige un juego del catálogo.",
             "ROOM_GAME_PLAYER_COUNT_INVALID": "Cambió la cantidad de jugadores conectados. Revisa cuántos necesita el juego.",
             "ROOM_HOST_REQUIRED": "Solo el anfitrión actual puede gestionar esta sala.",
             "ROOM_HOST_TARGET_INVALID": "Ese jugador ya no puede ser anfitrión. Elige a otro jugador conectado con cuenta.",
+            "ROOM_INACTIVE": "La sala se cerró por inactividad.",
             "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión.",
             "ROOM_KICK_TARGET_INVALID": "Ya no puedes expulsar a ese jugador de la sala.",
             "ROOM_MATCH_COLOR_LOCKED": "Tu color ya está reservado.",
             "ROOM_MATCH_COLOR_TAKEN": "Otro jugador tomó este color. Elige uno que esté disponible.",
+            "ROOM_MATCH_FINISHED": "La partida terminó.",
             "ROOM_MATCH_IN_PROGRESS": "La partida ya empezó. La sala está cerrada a nuevos jugadores.",
             "ROOM_MEMBERSHIP_CHANGED": "Tu membresía en la sala cambió. Inténtalo de nuevo cuando se actualice la lista de jugadores.",
             "ROOM_PLAYER_REMOVED": "El anfitrión te expulsó de esta sala."
@@ -638,6 +690,13 @@
             "host": "Anfitrión",
             "offline": "Sin conexión",
             "title": "Jugadores"
+        },
+        "resume": {
+            "continueMatch": "Continuar partida",
+            "privateRoom": "Sala privada",
+            "returnToRoom": "Volver a la sala",
+            "roomDetails": "Sala de {host} · {count}/{capacity} jugadores",
+            "title": "En curso"
         },
         "title": "Sala privada",
         "transfer": {
@@ -697,31 +756,6 @@
             "discard": "Descartar {card}",
             "discarding": "Descartando…",
             "layDownGroup": "Bajar grupo"
-        },
-        "cards": {
-            "joker": "Joker",
-            "label": "{rank} de {suit}",
-            "ranks": {
-                "10": "10",
-                "2": "2",
-                "3": "3",
-                "4": "4",
-                "5": "5",
-                "6": "6",
-                "7": "7",
-                "8": "8",
-                "9": "9",
-                "A": "As",
-                "J": "Jota",
-                "K": "Rey",
-                "Q": "Reina"
-            },
-            "suits": {
-                "clubs": "tréboles",
-                "diamonds": "diamantes",
-                "hearts": "corazones",
-                "spades": "picas"
-            }
         },
         "draft": {
             "description": "Arma 3 tríos: tres cartas del mismo valor o un par con un comodín. Selecciona cartas de tu mano y ponlas en un trío.",

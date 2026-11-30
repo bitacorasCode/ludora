@@ -49,12 +49,24 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
   } = useMatchState(roomId, room);
   const selection = useTerritorySelection();
-  const placement = useReinforcementPlacement(opening, canPlace ? memberId : null,
-    isSubmitting, confirmPlacement);
-  const attack = useMatchAttack({ opening, memberId, isCombatTurn: canAttack, isSubmitting, selection, onConfirm: confirmAttack });
-  const movement = useArmyMovement({ opening, memberId, canMove, isSubmitting, selection });
   const feedback = useAttackFeedback(opening.combat?.lastAttack ?? null);
+  const actionsDisabled = isSubmitting || feedback.isRolling;
+  const placement = useReinforcementPlacement(opening, canPlace ? memberId : null,
+    actionsDisabled, confirmPlacement);
+  const attack = useMatchAttack({
+    opening, memberId, isCombatTurn: canAttack && !feedback.isRolling, isSubmitting: actionsDisabled, selection, onConfirm: confirmAttack,
+  });
+  const movement = useArmyMovement({ opening, memberId, canMove, isSubmitting: actionsDisabled, selection });
   const { width, height } = artwork.frame;
+  const previousTerritories = feedback.isRolling ? feedback.liveAttack?.previousTerritories : undefined;
+  const currentTerritories = canMove ? movement.territories : placement.displayedTerritories;
+  const boardTerritories = previousTerritories
+    ? currentTerritories.map((territory) => previousTerritories.find(({ territoryId }) => territoryId === territory.territoryId) ?? territory)
+    : currentTerritories;
+  const territoryCounts = new Map<string, number>();
+  for (const { memberId: owner } of boardTerritories) {
+    territoryCounts.set(owner, (territoryCounts.get(owner) ?? 0) + 1);
+  }
   const players = opening.players.map((player) => {
     const roll = opening.combat ? undefined : opening.rolls.find((entry) => entry.memberId === player.memberId);
 
@@ -63,6 +75,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
       name: player.guestNumber === null ? player.name ?? guests('guest') : guests('guestAlias', { number: player.guestNumber }),
       color: player.color ? MATCH_PLAYER_COLORS[player.color] : null,
       colorName: player.color ? t(`colors.${player.color}`) : null,
+      territoryCount: boardTerritories.length ? territoryCounts.get(player.memberId) ?? 0 : null,
       roll,
       eliminatedFromRoll: Boolean(roll && roll.round < opening.round && !opening.eligibleMemberIds.includes(player.memberId)),
     };
@@ -107,8 +120,11 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   }
 
   function getStatus() {
+    if (feedback.isRolling) return combat('rolling');
     if (canPlace) return reinforcement('remaining', { remaining: placement.remaining, total: placement.total });
-    if (placementPlayer) return reinforcement('otherTurn', { name: placementPlayer.name });
+    if (placementPlayer && opening.reinforcements) {
+      return reinforcement('otherTurn', { name: placementPlayer.name, count: opening.reinforcements.total });
+    }
     if (opening.combat) return getCombatStatus();
     if (isChoosingColors) return t(canChooseColor ? 'chooseColor' : 'waitingForColors');
     if (!viewerMission && opening.eligibleMemberIds.includes(memberId)) return missions('dealing');
@@ -117,12 +133,12 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
 
   function renderViewerControls() {
     if (canPlace) return <ReinforcementPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
-      isSubmitting={isSubmitting} undo={undoArmyChange} confirm={placement.confirm}
+      isSubmitting={actionsDisabled} undo={undoArmyChange} confirm={placement.confirm}
       reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
-    if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={isSubmitting} undo={undoArmyChange}
+    if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={actionsDisabled} undo={undoArmyChange}
       reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
     if (opening.combat) {
-      return <MatchCombatControls isCombatTurn={canAttack} isSubmitting={isSubmitting}
+      return <MatchCombatControls isCombatTurn={canAttack} isSubmitting={actionsDisabled}
         hasAttackResult={feedback.hasResult} onBeginMovement={startMovement}
         onViewLastAttack={feedback.review} />;
     }
@@ -137,12 +153,13 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   }
 
   const status = getStatus();
-  const boardTerritories = canMove ? movement.territories : placement.displayedTerritories;
+  const reinforcementBreakdown = opening.reinforcements?.sources
+    .map(({ kind, armies }) => reinforcement(`sources.${kind}`, { count: armies })).join(' · ');
   const boardSelection = canMove ? movement.boardSelection : attack.boardSelection;
   const viewerControls = renderViewerControls();
   const endTurnControl = (canAttack || canMove) && (
     <MatchEndTurnButton movedArmies={movement.hasChanges} conqueredTerritory={opening.combat?.conqueredThisTurn === true}
-      isSubmitting={isSubmitting} onFinish={finishTurn} />
+      isSubmitting={actionsDisabled} onFinish={finishTurn} />
   );
   const diceRoll = feedback.liveAttack && (
     <BoardDiceRoll key={feedback.liveAttack.revision} attack={feedback.liveAttack}
@@ -161,6 +178,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     <div data-board-expanded={isExpanded || undefined}
       className={cn('group/board min-w-0', isExpanded && 'fixed inset-x-0 top-0 z-40 h-dvh')}>
       <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} status={status}
+        statusDetail={feedback.isRolling ? undefined : reinforcementBreakdown}
         board={
           <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>

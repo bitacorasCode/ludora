@@ -8,6 +8,8 @@ import {
 } from '@ludora/contracts/games/thousand';
 import { useState } from 'react';
 
+import { useCardSelection } from '../../cards/hooks/use-card-selection';
+
 const EMPTY_DRAFT: string[][] = Array.from({ length: THOUSAND_INITIAL_MELD_GROUP_COUNT }, () => []);
 
 function pickCards(hand: readonly ThousandCard[], ids: readonly string[]) {
@@ -19,23 +21,12 @@ function pickCards(hand: readonly ThousandCard[], ids: readonly string[]) {
  * for their first lay-down. Cards that leave the hand drop out automatically.
  */
 export function useMeldSelection(hand: readonly ThousandCard[]) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [draftIds, setDraftIds] = useState<string[][]>(EMPTY_DRAFT);
-  const handIds = new Set(hand.map(({ id }) => id));
-  const draft = draftIds.map((group) => pickCards(hand, group.filter((id) => handIds.has(id))));
+  const draft = draftIds.map((group) => pickCards(hand, group));
   const draftedIds = new Set(draft.flat().map(({ id }) => id));
-  const selected = pickCards(hand, selectedIds.filter((id) => handIds.has(id) && !draftedIds.has(id)));
-  const selectedSet = new Set(selected.map(({ id }) => id));
   const looseCards = hand.filter((card) => !draftedIds.has(card.id));
+  const { selected, selectedSet, toggle, clearSelection } = useCardSelection(looseCards);
   const draftProblems = draft.map((group) => getThousandGroupProblem(group, THOUSAND_MIN_GROUP_SIZE));
-
-  function toggle(cardId: string) {
-    setSelectedIds((ids) => ids.includes(cardId) ? ids.filter((id) => id !== cardId) : [...ids, cardId]);
-  }
-
-  function clearSelection() {
-    setSelectedIds([]);
-  }
 
   /** Whether the selection still fits in this draft trio. */
   function canMoveSelectionTo(index: number) {
@@ -47,7 +38,7 @@ export function useMeldSelection(hand: readonly ThousandCard[]) {
 
     const ids = selected.map(({ id }) => id);
     setDraftIds(draft.map((group, position) => [...group.map(({ id }) => id), ...(position === index ? ids : [])]));
-    setSelectedIds([]);
+    clearSelection();
   }
 
   function returnToHand(cardId: string) {

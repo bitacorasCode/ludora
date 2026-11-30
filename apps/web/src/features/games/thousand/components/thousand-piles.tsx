@@ -4,10 +4,11 @@ import { useTranslations } from 'next-intl';
 import { ActionButton } from '@/components/buttons';
 import { Caption, SubsectionTitle } from '@/components/typography';
 
-import { useCardLabel } from '../hooks/use-card-label';
-import { CardStack } from './card-stack';
-import { EmptyCardSlot } from './empty-card-slot';
-import { PlayingCard, PlayingCardBack } from './playing-card';
+import { CardBack } from '../../cards/components/card-back';
+import { CardStack } from '../../cards/components/card-stack';
+import { EmptyCardSlot } from '../../cards/components/empty-card-slot';
+import { EnglishCardFace } from '../../cards/english/components/english-card-face';
+import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 
 type ThousandPilesProps = {
   stockCount: number;
@@ -25,7 +26,7 @@ const PILE_TITLE_CLASSES = 'text-sm font-medium';
 /** The face-down stock and the face-up discard pile, which is always taken whole. */
 export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, pendingSource, onDraw }: ThousandPilesProps) {
   const t = useTranslations('Thousand.piles');
-  const getCardLabel = useCardLabel();
+  const { getCardLabel } = useEnglishCardLabel();
   const discardCount = discardPile.length;
   const topDiscard = discardPile.at(-1);
 
@@ -34,9 +35,9 @@ export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, 
     <section aria-label={t('label')} className='grid grid-cols-[auto_auto] justify-center gap-x-10 gap-y-2'>
       <div className={PILE_COLUMN_CLASSES}>
         <SubsectionTitle className={PILE_TITLE_CLASSES}>{t('stock')}</SubsectionTitle>
-        <div data-thousand-deal-source>
+        <div data-card-deal-source>
           {stockCount > 0
-            ? <CardStack count={stockCount} variant='back' top={<PlayingCardBack />} />
+            ? <CardStack count={stockCount} variant='back' top={<CardBack />} />
             : <EmptyCardSlot />}
         </div>
         <Caption>{t('cardCount', { count: stockCount })}</Caption>
@@ -52,7 +53,7 @@ export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, 
         {topDiscard
           ? (
             <CardStack count={discardCount} variant='face'
-              top={<PlayingCard card={topDiscard} label={t('topDiscard', { card: getCardLabel(topDiscard) })} />} />
+              top={<EnglishCardFace card={topDiscard} label={t('topDiscard', { card: getCardLabel(topDiscard) })} />} />
           )
           : <EmptyCardSlot />}
         <Caption>{t('cardCount', { count: discardCount })}</Caption>

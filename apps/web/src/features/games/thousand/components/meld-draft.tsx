@@ -7,9 +7,10 @@ import { Caption, SubsectionTitle } from '@/components/typography';
 import { Button, Card, CardContent, CardDescription, CardHeader } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
-import { useCardLabel } from '../hooks/use-card-label';
-import { EmptyCardSlot } from './empty-card-slot';
-import { PlayingCardButton } from './playing-card-button';
+import { CardButton } from '../../cards/components/card-button';
+import { EmptyCardSlot } from '../../cards/components/empty-card-slot';
+import { EnglishCardFace } from '../../cards/english/components/english-card-face';
+import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 
 const DRAFT_CARD_OVERLAP_CLASSES = '-ms-8 sm:-ms-9';
 
@@ -33,7 +34,7 @@ export function MeldDraft({
   isLayingDown, onLayDown,
 }: MeldDraftProps) {
   const t = useTranslations('Thousand.draft');
-  const getCardLabel = useCardLabel();
+  const { getCardLabel } = useEnglishCardLabel();
   const titleId = useId();
 
   return (
@@ -55,9 +56,10 @@ export function MeldDraft({
                     <ul role='list' className='flex'>
                       {group.map((card, position) => (
                         <li key={card.id} className={cn(position > 0 && DRAFT_CARD_OVERLAP_CLASSES)}>
-                          <PlayingCardButton card={card} label={getCardLabel(card)}
-                            aria-label={t('returnCard', { card: getCardLabel(card) })}
-                            onClick={() => onReturnToHand(card.id)} />
+                          <CardButton aria-label={t('returnCard', { card: getCardLabel(card) })}
+                            onClick={() => onReturnToHand(card.id)}>
+                            <EnglishCardFace card={card} label={getCardLabel(card)} />
+                          </CardButton>
                         </li>
                       ))}
                     </ul>

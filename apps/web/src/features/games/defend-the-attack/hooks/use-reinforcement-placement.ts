@@ -1,6 +1,5 @@
 import {
   type DefendTheAttackTerritoryId,
-  getReinforcementCount,
   type MatchOpening,
   type ReinforcementPlacement,
 } from '@ludora/contracts/games/defend-the-attack';
@@ -10,7 +9,7 @@ type PlacementDraft = { revision: number; territoryIds: readonly DefendTheAttack
 const EMPTY_PLACEMENTS: readonly DefendTheAttackTerritoryId[] = [];
 
 export function useReinforcementPlacement(
-  { territories, revision }: Pick<MatchOpening, 'territories' | 'revision'>,
+  { territories, revision, reinforcements }: Pick<MatchOpening, 'territories' | 'revision' | 'reinforcements'>,
   activeMemberId: string | null,
   isSubmitting: boolean,
   submit: (placements: ReinforcementPlacement[]) => void,
@@ -20,7 +19,7 @@ export function useReinforcementPlacement(
   const targets = activeMemberId === null ? null : new Set(territories
     .filter(({ memberId }) => memberId === activeMemberId)
     .map(({ territoryId }) => territoryId));
-  const total = targets ? getReinforcementCount(targets.size) : 0;
+  const total = reinforcements?.total ?? 0;
   const remaining = targets ? total - territoryIds.length : 0;
   const placedArmies = new Map<DefendTheAttackTerritoryId, number>();
 

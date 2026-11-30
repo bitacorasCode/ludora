@@ -9,7 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import type { RoomMemberTargetDto, RotateRoomInviteDto, SelectRoomGameDto } from './room-requests.js';
-import { assertLobbyOpen } from './room-state.js';
+import { assertLobbyOpen, getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 export type RoomMatchSetup = {
@@ -135,7 +135,7 @@ export class RoomModerationService {
     private async lockRoomForHost(roomId: string, userId: string, memberId: string, tx: Prisma.TransactionClient) {
         const room = await this.roomRepository.lockById(roomId, tx);
         const { idleSince } = getRoomPresenceCutoffs();
-        const host = room?.hostId === userId && room.lastActiveAt > idleSince
+        const host = room?.hostId === userId && !getRoomClosure(room, idleSince)
             ? await this.roomRepository.findMembership(room.id, { userId }, tx)
             : null;
 

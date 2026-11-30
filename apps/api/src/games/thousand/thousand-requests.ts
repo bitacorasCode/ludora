@@ -1,20 +1,18 @@
 import {
-    THOUSAND_DECK_COUNT,
     THOUSAND_DRAW_SOURCE,
     THOUSAND_INITIAL_MELD_GROUP_COUNT,
-    THOUSAND_JOKERS_PER_DECK,
     THOUSAND_MIN_GROUP_SIZE,
-    THOUSAND_RANKS,
-    THOUSAND_SUITS,
 } from '@ludora/contracts/games/thousand';
 import { z } from 'zod';
 
 import { guestRoomAccessSchema, roomMemberSchema } from '../../rooms/room-requests.js';
+import { getEnglishDecksSize } from '../shared/cards/english-deck.js';
+import { THOUSAND_DECKS } from './rules/deck.js';
 
 // Card IDs look like `1-hearts-10` or `0-joker-1`.
 const MAX_CARD_ID_LENGTH = 16;
 // No request can name more cards than the decks hold.
-const TOTAL_CARD_COUNT = THOUSAND_DECK_COUNT * (THOUSAND_SUITS.length * THOUSAND_RANKS.length + THOUSAND_JOKERS_PER_DECK);
+const TOTAL_CARD_COUNT = getEnglishDecksSize(THOUSAND_DECKS);
 
 const cardIdSchema = z.string().min(1).max(MAX_CARD_ID_LENGTH);
 const cardIdsSchema = z.array(cardIdSchema).min(1).max(TOTAL_CARD_COUNT);

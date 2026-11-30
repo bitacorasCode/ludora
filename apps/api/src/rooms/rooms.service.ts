@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ROOM_CLOSE_REASON, ROOM_ERROR_CODES,type RoomCloseReason } from '@ludora/contracts/rooms';
+import { ConflictException, ForbiddenException, GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,7 +10,7 @@ import { getGuestIdentity, type RoomMemberIdentity } from './room-member-identit
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
 import { RoomPresenceService } from './room-presence.service.js';
 import type { JoinGuestRoomDto, RoomMemberDto } from './room-requests.js';
-import { assertLobbyOpen } from './room-state.js';
+import { assertLobbyOpen, getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 type JoiningMember = { userId: string } | { guestCredential: string };
@@ -40,12 +40,24 @@ export class RoomsService {
         return this.join(inviteCode, { guestCredential });
     }
 
-    getForUser(roomId: string, userId: string) {
-        return this.getForMember(roomId, { userId });
+    getForUser(roomId: string, userId: string, matchId?: string) {
+        return this.getForMember(roomId, { userId }, matchId);
     }
 
-    getForGuest(roomId: string, guestCredential: string) {
-        return this.getForMember(roomId, getGuestIdentity(roomId, guestCredential));
+    getForGuest(roomId: string, guestCredential: string, matchId?: string) {
+        return this.getForMember(roomId, getGuestIdentity(roomId, guestCredential), matchId);
+    }
+
+    listForUser(userId: string) {
+        return this.listActiveRooms({ userId });
+    }
+
+    listForGuest(roomIds: string[], guestCredential: string) {
+        return this.listActiveRooms({ OR: roomIds.map((roomId) => ({ roomId, ...getGuestIdentity(roomId, guestCredential) })) });
+    }
+
+    finishMatch(roomId: string, matchId: string, tx: Prisma.TransactionClient) {
+        return this.roomRepository.finishMatch(roomId, matchId, tx);
     }
 
     leaveAsUser(roomId: string, memberId: string, userId: string) {
@@ -73,11 +85,12 @@ export class RoomsService {
         const room = await this.roomRepository.lockById(roomId, tx);
         const { idleSince } = getRoomPresenceCutoffs();
 
-        if (room?.activeMatchId !== matchId || room.lastActiveAt <= idleSince) throw new NotFoundException();
+        if (room?.activeMatchId !== matchId) throw new NotFoundException();
 
         const membership = await this.roomRepository.findMembership(room.id, identity, tx);
 
         if (!membership) throw new NotFoundException();
+        assertRoomAvailable(getRoomClosure(room, idleSince));
         if (membership.id !== memberId) {
             throw new ConflictException('Your room membership has changed.', {
                 errorCode: ROOM_ERROR_CODES.membershipChanged,
@@ -93,7 +106,7 @@ export class RoomsService {
             const now = new Date();
             const { idleSince } = getRoomPresenceCutoffs(now.getTime());
 
-            if (!room || room.lastActiveAt <= idleSince) {
+            if (!room || getRoomClosure(room, idleSince)) {
                 throw new NotFoundException('This invitation is no longer valid.', {
                     errorCode: ROOM_ERROR_CODES.invitationInvalid,
                 });
@@ -144,7 +157,7 @@ export class RoomsService {
             const room = await this.roomRepository.lockById(roomId, tx);
             const { connectedSince, idleSince } = getRoomPresenceCutoffs();
 
-            if (!room || room.lastActiveAt <= idleSince) return { accepted: true };
+            if (!room || getRoomClosure(room, idleSince)) return { accepted: true };
 
             const membership = await this.roomRepository.findMembership(room.id, identity, tx);
 
@@ -161,7 +174,7 @@ export class RoomsService {
                 const nextHost = await this.roomRepository.findNextHost(room.id, membership.id, connectedSince, tx);
 
                 if (!nextHost?.userId) {
-                    await this.roomRepository.deleteRoom(room.id, tx);
+                    await this.roomRepository.closeRoom(room.id, ROOM_CLOSE_REASON.hostUnavailable, tx);
                     return { accepted: true };
                 }
 
@@ -174,7 +187,15 @@ export class RoomsService {
         }, ROOM_TRANSACTION_OPTIONS);
     }
 
-    private async getForMember(roomId: string, identity: RoomMemberIdentity) {
+    private async listActiveRooms(member: Prisma.RoomMemberWhereInput) {
+        const rooms = await this.roomRepository.listActiveRooms(member, getRoomPresenceCutoffs().idleSince);
+
+        return rooms.map(({ host, _count: { members }, ...room }) => ({
+            ...room, hostNickname: host.nickname, memberCount: members,
+        }));
+    }
+
+    private async getForMember(roomId: string, identity: RoomMemberIdentity, matchId?: string) {
         const membership = await this.roomRepository.findForMember(roomId, identity);
         const { connectedSince, idleSince } = getRoomPresenceCutoffs();
 
@@ -185,7 +206,17 @@ export class RoomsService {
 
         const { room, id: memberId, userId } = membership;
 
-        if (room.lastActiveAt <= idleSince) throw new NotFoundException();
+        if (matchId) {
+            const match = await this.roomRepository.findMatchStatus(roomId, matchId);
+
+            if (!match) throw new NotFoundException();
+            if (match.finishedAt) {
+                throw new GoneException('This match has finished.', { errorCode: ROOM_ERROR_CODES.matchFinished });
+            }
+            if (matchId !== room.activeMatchId) throw new NotFoundException();
+        }
+
+        assertRoomAvailable(getRoomClosure(room, idleSince));
 
         return {
             activeMatchId: room.activeMatchId,
@@ -210,5 +241,14 @@ export class RoomsService {
                 errorCode: ROOM_ERROR_CODES.playerRemoved,
             });
         }
+    }
+}
+
+function assertRoomAvailable(closure: RoomCloseReason | null) {
+    if (closure === ROOM_CLOSE_REASON.inactive) {
+        throw new GoneException('This room closed due to inactivity.', { errorCode: ROOM_ERROR_CODES.inactive });
+    }
+    if (closure) {
+        throw new GoneException('This room is closed.', { errorCode: ROOM_ERROR_CODES.closed });
     }
 }

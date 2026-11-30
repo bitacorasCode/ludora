@@ -1,3 +1,4 @@
+import { ROOM_CLOSE_REASON } from '@ludora/contracts/rooms';
 import { Injectable } from '@nestjs/common';
 
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -35,7 +36,14 @@ export class RoomPresenceRepository {
         return tx.roomMember.deleteMany({ where: { roomId, id: { in: memberIds } } });
     }
 
-    deleteIdleRooms(idleSince: Date) {
-        return this.prisma.room.deleteMany({ where: { lastActiveAt: { lte: idleSince } } });
+    closeIdleRooms(idleSince: Date, closedAt: Date) {
+        return this.prisma.room.updateMany({
+            where: { closedAt: null, lastActiveAt: { lte: idleSince } },
+            data: { closedAt, closeReason: ROOM_CLOSE_REASON.inactive },
+        });
+    }
+
+    deleteClosedRooms(closedBefore: Date) {
+        return this.prisma.room.deleteMany({ where: { closedAt: { lte: closedBefore } } });
     }
 }

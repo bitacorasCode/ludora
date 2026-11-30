@@ -1,5 +1,6 @@
 import {
     applyArmyMoves,
+    getReinforcementAllocation,
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
     type MatchArmyMove,
@@ -83,6 +84,9 @@ export function advanceTurn(
         ...state,
         revision: state.revision + 1,
         territories,
+        reinforcements: next && phase === MATCH_TURN_PHASE.reinforcements
+            ? getReinforcementAllocation(territories, next.memberId)
+            : null,
         combat: { ...combat, turnMemberId: next?.memberId ?? null, phase, round, conqueredThisTurn: false },
     };
 }

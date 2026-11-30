@@ -1,5 +1,6 @@
 import {
     DEFEND_THE_ATTACK_TERRITORY_IDS,
+    getReinforcementAllocation,
     INITIAL_TERRITORY_ARMIES,
     type MatchOpening,
     type MatchOpeningPlayer,
@@ -24,6 +25,7 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Mat
         revision: INITIAL_REVISION,
         firstPlayerId: null,
         initialPlacementMemberId: null,
+        reinforcements: null,
         territories: [],
         combat: null,
     };
@@ -80,13 +82,15 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
     }
 
     const firstPlayerId = leaders[0].memberId;
+    const territories = dealTerritories(opening.players, firstPlayerId);
 
     return {
         ...next,
         firstPlayerId,
         initialPlacementMemberId: firstPlayerId,
         eligibleMemberIds: [],
-        territories: dealTerritories(opening.players, firstPlayerId),
+        territories,
+        reinforcements: getReinforcementAllocation(territories, firstPlayerId),
     };
 }
 

@@ -8,6 +8,7 @@ import { thousandMatchViewSchema } from '@/features/games/thousand/schema';
 export const roomIdSchema = z.uuid();
 export const roomInviteCodeSchema = z.uuidv4();
 export const roomGuestCredentialSchema = z.uuidv4();
+const roomCapacitySchema = z.int().positive();
 
 export const roomReferenceSchema = z.object({
     id: roomIdSchema,
@@ -15,6 +16,13 @@ export const roomReferenceSchema = z.object({
 
 export const roomMutationSchema = z.object({ accepted: z.literal(true) });
 export const roomMatchSchema = z.object({ matchId: z.uuid() });
+export const activeRoomsSchema = z.array(roomReferenceSchema.extend({
+    activeMatchId: roomMatchSchema.shape.matchId.nullable(),
+    selectedGameId: gameIdSchema.nullable(),
+    capacity: roomCapacitySchema,
+    hostNickname: z.string(),
+    memberCount: z.int().positive(),
+}));
 
 export const roomViewerSchema = z.object({
     memberId: z.uuid(),
@@ -22,7 +30,7 @@ export const roomViewerSchema = z.object({
 });
 
 export const roomRosterSchema = z.object({
-    capacity: z.int().positive(),
+    capacity: roomCapacitySchema,
     members: z.array(z.object({
         id: z.uuid(),
         name: z.string().nullable(),

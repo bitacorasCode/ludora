@@ -218,16 +218,23 @@ reserves the localized guest alias format.
 
 Leaving and transferring ownership lock the same room row as joining. When
 the host leaves, the earliest-joined connected registered member becomes
-host. If no eligible member remains, closing the room removes its
-memberships and invalidates its invitation.
+host. If no eligible member remains, the room closes and its invitation is
+invalidated. Former members can still read why the room closed during the
+seven-day retention window.
 
 Heartbeats update the member and room timestamps under the room lock. A
 member is connected if its last signal is less than two minutes old. While
 the room has connected members, a heartbeat releases seats that have been
 inactive for five minutes and applies the same host succession rule. If the
-whole room disconnects, its seats are kept until 30 minutes after the last
-room activity. Nest sweeps expired rooms once a minute. Reads and joins apply
-the expiration deadline even between sweeps.
+whole room disconnects, idle expiration closes the room 30 minutes after the
+last activity. Nest closes expired rooms once a minute. Reads and joins apply
+the deadline even between sweeps. Cleanup removes rooms after the retention
+window.
+
+Idle expiration is disabled by default when `NODE_ENV="development"` and
+enabled otherwise. Set `ROOM_IDLE_EXPIRATION_ENABLED="true"` locally to
+exercise expiration. Before deploying on Render, confirm the 30-minute policy
+is enabled and the variable is set to `"true"` or left unset.
 
 Removing a member stores a room-scoped ban for the account or guest credential
 and frees the seat in the same transaction. Joining checks this ban even after
@@ -240,7 +247,15 @@ connected players, including guests. Each game's player limits come from
 Starting a match assigns one active match ID while holding the same room lock.
 New members and lobby changes are blocked while that ID is set. Current
 members can reconnect, and heartbeats preserve their seats while the match is
-active. The room still expires after 30 minutes without a heartbeat.
+active. The idle expiration policy also applies to rooms with an active match.
+The finish time is recorded under the same lock as the winning move so that
+an old match link can explain that the game has finished.
+
+`GET /rooms/active/memberships` lists an authenticated member's active rooms
+and matches. `POST /rooms/active/memberships/guest` checks up to twelve room
+references against the guest credential. Room reads accept an optional
+`matchId` query parameter. Authorized viewers receive `410 Gone` with a
+specific error code for a closed room or a finished match.
 
 Each game's moves live under `/rooms/:roomId/match/<gameId>`, so games never
 share a route. The `room_matches.state` column holds the complete state of
@@ -282,14 +297,15 @@ Starting with the second combat round, each turn requires reinforcements
 before attacking. The API applies the same formula and validates the exact
 allocation against the territories the player owns and the current match
 revision. Confirming placement opens the attack phase for the same player.
-Automated combat, start-of-turn reinforcement, and movement coverage is
-deferred until requested.
+Automated combat, synchronized result reveal, start-of-turn reinforcement,
+active-room discovery, room closure, and movement coverage is deferred until
+requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five
 players. Jokers and red aces are wildcards (`isThousandWildcard`); black aces are
 ordinary cards. The match row stores the complete state, including the stock order
 and every hand. Room reads and move responses return only the viewer's table,
-built by `toMilMatchView`. It contains the viewer's own hand, card counts for
+built by `toThousandMatchView`. It contains the viewer's own hand, card counts for
 the other seats, the stock size, and the whole discard pile. `drawnCardIds`
 lists the cards from the viewer's latest draw and stays empty for everyone
 else, so other players never learn which card came from the stock. To decide who goes first, each eligible player draws one
@@ -308,6 +324,9 @@ player can lay down groups of three or more cards and add cards to any group on
 the table, their own or another player's. Every group keeps one rank and at
 most one wildcard; wildcards stay on the table once played. The group rules
 live in `getThousandGroupProblem` so the web app validates drafts the same way.
+Building English decks and dealing hands around the table live in
+`src/games/shared/cards`, and the suits, ranks, and card type come from
+`@ludora/contracts/cards/english`, so other card games can reuse them.
 A player who runs out of cards, by discarding the last one or by laying
 everything down, wins and the match moves to `finished`. Scoring and rebuilding
 an empty stock are not implemented yet.

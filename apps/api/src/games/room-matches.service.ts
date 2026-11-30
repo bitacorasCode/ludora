@@ -59,12 +59,12 @@ export class RoomMatchesService {
             (setup, tx) => this.games[setup.gameId].createMatch(setup, tx));
     }
 
-    async getForUser(roomId: string, userId: string) {
-        return this.withMatch(roomId, await this.rooms.getForUser(roomId, userId));
+    async getForUser(roomId: string, userId: string, matchId?: string) {
+        return this.withMatch(roomId, await this.rooms.getForUser(roomId, userId, matchId));
     }
 
-    async getForGuest(roomId: string, guestCredential: string) {
-        return this.withMatch(roomId, await this.rooms.getForGuest(roomId, guestCredential));
+    async getForGuest(roomId: string, guestCredential: string, matchId?: string) {
+        return this.withMatch(roomId, await this.rooms.getForGuest(roomId, guestCredential, matchId));
     }
 
     private async withMatch(roomId: string, room: RoomDetails) {

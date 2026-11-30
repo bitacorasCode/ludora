@@ -1,17 +1,11 @@
+import type { EnglishCard } from '../cards/english.js';
+
 export const THOUSAND_DECK_COUNT: 2;
 export const THOUSAND_JOKERS_PER_DECK: 2;
 export const THOUSAND_HAND_SIZE: 12;
 
-export const THOUSAND_SUITS: readonly ['clubs', 'diamonds', 'hearts', 'spades'];
-export const THOUSAND_RANKS: readonly ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-export const THOUSAND_JOKER_RANK: 'joker';
-
-export type ThousandSuit = (typeof THOUSAND_SUITS)[number];
-export type ThousandRank = (typeof THOUSAND_RANKS)[number];
-
-export type ThousandCard =
-    | { id: string; rank: ThousandRank; suit: ThousandSuit }
-    | { id: string; rank: typeof THOUSAND_JOKER_RANK; suit: null };
+/** Thousand plays with English cards; the alias keeps game signatures readable. */
+export type ThousandCard = EnglishCard;
 
 export const THOUSAND_MATCH_PHASE: Readonly<{ firstPlayerDraw: 'first-player-draw'; playing: 'playing'; finished: 'finished' }>;
 export const THOUSAND_TURN_STEP: Readonly<{ draw: 'draw'; play: 'play' }>;
@@ -50,7 +44,6 @@ export const THOUSAND_ERROR_CODES: Readonly<{
     turnRequired: 'THOUSAND_TURN_REQUIRED';
 }>;
 
-export declare function isThousandJoker(card: ThousandCard): boolean;
 export declare function isThousandRedAce(card: ThousandCard): boolean;
 /** Jokers and red aces can stand in for other cards. */
 export declare function isThousandWildcard(card: ThousandCard): boolean;
@@ -79,10 +72,10 @@ export type ThousandTurn = { memberId: string; step: ThousandTurnStep };
 /** The most recent draw. Cards taken from the stock stay hidden from the other players. */
 export type ThousandLastDraw = { memberId: string; source: ThousandDrawSource; cardCount: number };
 
-/** What one member may see: their own hand, card counts for everyone else, and the public piles. */
 /** A group of cards laid down on the table. Any player who has laid down can add to it. */
 export type ThousandMeld = { id: string; memberId: string; cards: ThousandCard[] };
 
+/** What one member may see: their own hand, card counts for everyone else, and the public piles. */
 export type ThousandMatchView = {
     /** `laidDownTurn` is the turn number when the player first laid down, or null. */
     players: (ThousandPlayer & { handCount: number; laidDownTurn: number | null })[];

@@ -1,13 +1,9 @@
-// Two standard decks, each with two jokers.
+import { ENGLISH_ACE_RANK, ENGLISH_RANKS, isEnglishJoker, isEnglishRedCard } from '../cards/english.js';
+
+// Two English decks, each with two jokers.
 export const THOUSAND_DECK_COUNT = 2;
 export const THOUSAND_JOKERS_PER_DECK = 2;
 export const THOUSAND_HAND_SIZE = 12;
-
-export const THOUSAND_SUITS = Object.freeze(['clubs', 'diamonds', 'hearts', 'spades']);
-
-// Ascending order. Jokers rank above the ace when drawing for the first turn.
-export const THOUSAND_RANKS = Object.freeze(['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']);
-export const THOUSAND_JOKER_RANK = 'joker';
 
 export const THOUSAND_MATCH_PHASE = Object.freeze({
     firstPlayerDraw: 'first-player-draw',
@@ -57,25 +53,18 @@ export const THOUSAND_ERROR_CODES = Object.freeze({
     turnRequired: 'THOUSAND_TURN_REQUIRED',
 });
 
-export function isThousandJoker(card) {
-    return card.rank === THOUSAND_JOKER_RANK;
-}
-
 // Red aces are wildcards like jokers; black aces are ordinary cards.
-const THOUSAND_WILDCARD_ACE_SUITS = Object.freeze(['diamonds', 'hearts']);
-const THOUSAND_ACE_RANK = 'A';
-
 export function isThousandRedAce(card) {
-    return card.rank === THOUSAND_ACE_RANK && THOUSAND_WILDCARD_ACE_SUITS.includes(card.suit);
+    return card.rank === ENGLISH_ACE_RANK && isEnglishRedCard(card);
 }
 
 export function isThousandWildcard(card) {
-    return isThousandJoker(card) || isThousandRedAce(card);
+    return isEnglishJoker(card) || isThousandRedAce(card);
 }
 
-/** Higher values win the draw that decides who plays first; suits do not matter. */
+/** Higher values win the draw that decides who plays first: jokers, then aces down to 2. Suits do not matter. */
 export function getFirstPlayerDrawValue(card) {
-    return isThousandJoker(card) ? THOUSAND_RANKS.length : THOUSAND_RANKS.indexOf(card.rank);
+    return isEnglishJoker(card) ? ENGLISH_RANKS.length : ENGLISH_RANKS.indexOf(card.rank);
 }
 
 /**

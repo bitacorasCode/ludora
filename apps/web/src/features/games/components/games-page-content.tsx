@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { PageContainer, PageSection } from '@/components/layout';
 import { PageTitle } from '@/components/typography';
 import { Skeleton } from '@/components/ui';
+import { ActiveRooms } from '@/features/rooms/components/active-rooms';
 import { CreateRoomEntry } from '@/features/rooms/components/create-room-entry';
 
 import { GameSummaryCard } from './game-summary-card';
@@ -21,6 +22,9 @@ export function GamesPageContent() {
             <CreateRoomEntry />
           </Suspense>
         </div>
+        <Suspense>
+          <ActiveRooms />
+        </Suspense>
         <ul role='list' className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
           {GAME_DEFINITIONS.map((game) => (
             <li key={game.id}>

@@ -30,6 +30,33 @@
         },
         "title": "Activity"
     },
+    "Cards": {
+        "english": {
+            "joker": "Joker",
+            "label": "{rank} of {suit}",
+            "ranks": {
+                "10": "10",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "A": "Ace",
+                "J": "Jack",
+                "K": "King",
+                "Q": "Queen"
+            },
+            "suits": {
+                "clubs": "clubs",
+                "diamonds": "diamonds",
+                "hearts": "hearts",
+                "spades": "spades"
+            }
+        }
+    },
     "Catalog": {
         "description": "Game catalog for Ludora, an online board game platform in development.",
         "games": {
@@ -188,8 +215,11 @@
             "confirm": "Confirm",
             "confirming": "Confirming…",
             "error": "We couldn't save your reinforcements.",
-            "otherTurn": "{name} is placing their reinforcements.",
-            "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}"
+            "otherTurn": "{name} is placing {count, plural, one {# reinforcement} other {# reinforcements}}.",
+            "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}",
+            "sources": {
+                "territories": "{count} from territories"
+            }
         },
         "seaConnection": "Sea connection",
         "selection": "{territory} selected. Neighbors: {neighbors}.",
@@ -237,6 +267,7 @@
             "vancouver": "Vancouver",
             "vietnam": "Vietnam"
         },
+        "territoryCount": "{count, plural, one {# territory} other {# territories}}",
         "undo": "Undo",
         "wrapRoutes": {
             "alaskaChukotka": "Alaska ↔ Chukotka",
@@ -565,6 +596,24 @@
     "Rooms": {
         "actionError": "We couldn't update the room",
         "backToGames": "Back to games",
+        "closure": {
+            "inactiveMatch": {
+                "description": "Everyone disconnected before the match ended.",
+                "title": "Match closed due to inactivity"
+            },
+            "inactiveRoom": {
+                "description": "The room expired after all players disconnected.",
+                "title": "Room closed due to inactivity"
+            },
+            "matchFinished": {
+                "description": "The game has ended.",
+                "title": "Match finished"
+            },
+            "roomClosed": {
+                "description": "The room no longer has an available host.",
+                "title": "Room closed"
+            }
+        },
         "create": {
             "action": "Create private room",
             "error": "We couldn't create the room",
@@ -572,15 +621,18 @@
             "signIn": "Sign in to create a room"
         },
         "errors": {
+            "ROOM_CLOSED": "The room is closed.",
             "ROOM_FULL": "The room is full. Try again when a seat becomes available.",
             "ROOM_GAME_INVALID": "Choose a game from the catalog.",
             "ROOM_GAME_PLAYER_COUNT_INVALID": "The number of connected players changed. Check the game’s player requirements.",
             "ROOM_HOST_REQUIRED": "Only the current host can manage this room.",
             "ROOM_HOST_TARGET_INVALID": "That player can no longer become the host. Choose another connected player with an account.",
+            "ROOM_INACTIVE": "The room closed due to inactivity.",
             "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link.",
             "ROOM_KICK_TARGET_INVALID": "That player can no longer be removed from the room.",
             "ROOM_MATCH_COLOR_LOCKED": "Your color is already reserved.",
             "ROOM_MATCH_COLOR_TAKEN": "Another player took this color. Choose an available color.",
+            "ROOM_MATCH_FINISHED": "The match has finished.",
             "ROOM_MATCH_IN_PROGRESS": "The match has already started. The room is closed to new players.",
             "ROOM_MEMBERSHIP_CHANGED": "Your room membership has changed. Try again once the player list updates.",
             "ROOM_PLAYER_REMOVED": "The host removed you from this room."
@@ -638,6 +690,13 @@
             "host": "Host",
             "offline": "Offline",
             "title": "Players"
+        },
+        "resume": {
+            "continueMatch": "Continue match",
+            "privateRoom": "Private room",
+            "returnToRoom": "Return to room",
+            "roomDetails": "Hosted by {host} · {count}/{capacity} players",
+            "title": "In progress"
         },
         "title": "Private room",
         "transfer": {
@@ -697,31 +756,6 @@
             "discard": "Discard {card}",
             "discarding": "Discarding…",
             "layDownGroup": "Lay down group"
-        },
-        "cards": {
-            "joker": "Joker",
-            "label": "{rank} of {suit}",
-            "ranks": {
-                "10": "10",
-                "2": "2",
-                "3": "3",
-                "4": "4",
-                "5": "5",
-                "6": "6",
-                "7": "7",
-                "8": "8",
-                "9": "9",
-                "A": "Ace",
-                "J": "Jack",
-                "K": "King",
-                "Q": "Queen"
-            },
-            "suits": {
-                "clubs": "clubs",
-                "diamonds": "diamonds",
-                "hearts": "hearts",
-                "spades": "spades"
-            }
         },
         "draft": {
             "description": "Build 3 trios: three cards of the same rank or a pair plus one wildcard. Select cards from your hand and place them in a trio.",
