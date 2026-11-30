@@ -16,6 +16,10 @@
             "types": "./games/defend-the-attack.d.ts",
             "import": "./games/defend-the-attack.js"
         },
+        "./games/mil": {
+            "types": "./games/mil.d.ts",
+            "import": "./games/mil.js"
+        },
         "./http": {
             "types": "./http/index.d.ts",
             "import": "./http/index.js"

@@ -1,9 +1,8 @@
 import 'server-only';
 
 import type { GameId } from '@ludora/contracts/games';
-import type { MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import type { z } from 'zod';
 
-import { matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
@@ -13,6 +12,8 @@ import { roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSc
 import { getRoomGuestCredential } from './guest-cookie';
 
 const ROOMS_ENDPOINT = '/rooms';
+
+type MatchActionPayload = { matchId: string } & Record<string, unknown>;
 
 export async function createRoom() {
     const result = await authenticatedApi.post(ROOMS_ENDPOINT, undefined);
@@ -120,28 +121,17 @@ export async function startMatch(roomId: string, memberId: string) {
     return parseApiResponse(result, roomMatchSchema);
 }
 
-export function reserveMatchColor(roomId: string, matchId: string, color: MatchPlayerColor, viewer: RoomViewer) {
-    return postMatchState(roomId, 'color', { matchId, color }, viewer);
-}
-
-export function rollMatchOpening(roomId: string, matchId: string, round: number, viewer: RoomViewer) {
-    return postMatchState(roomId, 'roll', { matchId, round }, viewer);
-}
-
-export function saveInitialPlacement(roomId: string, matchId: string, placements: ReinforcementPlacement[], viewer: RoomViewer) {
-    return postMatchState(roomId, 'placement', { matchId, placements }, viewer);
-}
-
-export async function postMatchState(
-    roomId: string,
-    action: string,
-    payload: { matchId: string } & Record<string, unknown>,
+/** Sends one game's move as the viewer, using the guest route when the viewer has no account. */
+export async function postMatchAction<T>(
+    { roomId, gameId, action }: { roomId: string; gameId: GameId; action: string },
+    payload: MatchActionPayload,
     { memberId, isGuest }: RoomViewer,
+    schema: z.ZodType<T>,
 ) {
-    const path = `${ROOMS_ENDPOINT}/${roomId}/match/${action}`;
+    const path = `${ROOMS_ENDPOINT}/${roomId}/match/${gameId}/${action}`;
     const data = { ...payload, memberId };
 
-    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data), matchOpeningSchema);
+    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data), schema);
 
     const guestCredential = await getRoomGuestCredential();
 
@@ -149,5 +139,5 @@ export async function postMatchState(
         return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
     }
 
-    return parseApiResponse(await publicApi.post(`${path}/guest`, { ...data, guestCredential }), matchOpeningSchema);
+    return parseApiResponse(await publicApi.post(`${path}/guest`, { ...data, guestCredential }), schema);
 }

@@ -1,6 +1,8 @@
+import { DEFEND_THE_ATTACK_GAME_ID, type GameId, MIL_GAME_ID } from '@ludora/contracts/games';
 import { z } from 'zod';
 
 import { matchMissionSchema, matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
+import { milMatchViewSchema } from '@/features/games/mil/schema';
 import { gameIdSchema } from '@/features/games/schema';
 
 export const roomIdSchema = z.uuid();
@@ -31,20 +33,34 @@ export const roomRosterSchema = z.object({
     })),
 });
 
+// `gameId` tells which game's state the room is carrying.
+export const roomMatchViewSchema = z.discriminatedUnion('gameId', [
+    z.object({
+        gameId: z.literal(DEFEND_THE_ATTACK_GAME_ID),
+        state: matchOpeningSchema,
+        viewerMission: matchMissionSchema.nullable(),
+    }),
+    z.object({
+        gameId: z.literal(MIL_GAME_ID),
+        state: milMatchViewSchema,
+    }),
+]);
+
 export const roomDetailsSchema = roomRosterSchema.extend({
     activeMatchId: roomMatchSchema.shape.matchId.nullable(),
     inviteCode: roomInviteCodeSchema.nullable(),
-    matchOpening: matchOpeningSchema.nullable(),
+    match: roomMatchViewSchema.nullable(),
     selectedGameId: gameIdSchema.nullable(),
     viewer: roomViewerSchema,
-    viewerMission: matchMissionSchema.nullable(),
 });
 
 export type RoomReference = z.infer<typeof roomReferenceSchema>;
 export type RoomDetails = z.infer<typeof roomDetailsSchema>;
-export type ActiveRoomMatch = Omit<RoomDetails, 'activeMatchId' | 'matchOpening'> & {
+export type RoomMatchView = z.infer<typeof roomMatchViewSchema>;
+/** A room with an active match, optionally narrowed to one game. */
+export type ActiveRoomMatch<TGameId extends GameId = GameId> = Omit<RoomDetails, 'activeMatchId' | 'match'> & {
     activeMatchId: string;
-    matchOpening: z.infer<typeof matchOpeningSchema>;
+    match: Extract<RoomMatchView, { gameId: TGameId }>;
 };
 export type RoomRoster = z.infer<typeof roomRosterSchema>;
 export type RoomViewer = z.infer<typeof roomViewerSchema>;

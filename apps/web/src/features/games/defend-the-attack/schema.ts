@@ -5,6 +5,7 @@ import {
     DIE_SIDES,
     MATCH_MISSION_KIND,
     MATCH_PLAYER_COLORS,
+    MATCH_TURN_PHASE,
     type MatchAttackResult,
     type MatchMission,
     type MatchOpening,
@@ -19,7 +20,7 @@ const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayer
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
 const dieValueSchema = z.int().min(MIN_DIE_VALUE).max(DIE_SIDES);
 const revisionSchema = z.int().nonnegative();
-const attackSelectionSchema = z.object({
+const territoryPairSchema = z.object({
     fromTerritoryId: territoryIdSchema,
     toTerritoryId: territoryIdSchema,
 });
@@ -28,7 +29,7 @@ const attackSideSchema = z.object({
     dice: z.array(dieValueSchema).min(MIN_DIE_VALUE).max(MAX_COMBAT_DICE),
     losses: z.int().nonnegative().max(MAX_COMBAT_DICE),
 });
-const attackResultSchema = attackSelectionSchema.extend({
+const attackResultSchema = territoryPairSchema.extend({
     attacker: attackSideSchema,
     defender: attackSideSchema,
     conquered: z.boolean(),
@@ -71,6 +72,8 @@ export const matchOpeningSchema = z.object({
     combat: z.object({
         turnMemberId: z.uuid().nullable(),
         lastAttack: attackResultSchema.nullable(),
+        phase: z.enum(MATCH_TURN_PHASE),
+        conqueredThisTurn: z.boolean(),
     }).nullable(),
 }) satisfies z.ZodType<MatchOpening>;
 
@@ -79,11 +82,15 @@ const matchRequestSchema = z.object({
     matchId: z.uuid(),
 });
 
-export const endTurnRequestSchema = matchRequestSchema.extend({
+export const turnRequestSchema = matchRequestSchema.extend({
     expectedRevision: revisionSchema,
 });
 
-export const attackRequestSchema = endTurnRequestSchema.extend(attackSelectionSchema.shape);
+export const attackRequestSchema = turnRequestSchema.extend(territoryPairSchema.shape);
+
+export const endTurnRequestSchema = turnRequestSchema.extend({
+    moves: z.array(territoryPairSchema.extend({ armies: z.int().positive() })),
+});
 
 export const openingColorSchema = matchRequestSchema.extend({
     color: playerColorSchema,

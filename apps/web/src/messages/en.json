@@ -33,6 +33,10 @@
     "Catalog": {
         "description": "Game catalog for Ludora, an online board game platform in development.",
         "games": {
+            "mil": {
+                "description": "Card game played with two standard decks. Build trios and lay down before everyone else.",
+                "title": "Mil"
+            },
             "territorial-conquest": {
                 "description": "Take turns competing for territories on a world map. Dice resolve battles.",
                 "title": "Defend The Attack"
@@ -90,13 +94,26 @@
             "diceCount": "{count, plural, one {# die} other {# dice}}",
             "diceLabel": "{role} dice",
             "endTurn": "End turn",
+            "endTurnConfirmTitle": "Are you sure you want to end your turn?",
+            "endTurnWithoutConquest": "You haven't conquered any territories this turn.",
+            "endTurnWithoutMovement": "You haven't moved any armies this turn.",
             "errors": {
                 "MATCH_ATTACK_INVALID": "Choose a neighboring enemy territory and an origin with at least two armies.",
+                "MATCH_ATTACK_PHASE_REQUIRED": "The attack phase has ended for this turn.",
+                "MATCH_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
+                "MATCH_MOVEMENT_PHASE_REQUIRED": "Enter the movement phase before moving armies.",
                 "MATCH_STATE_CHANGED": "The board changed. Review it and try again.",
                 "MATCH_TURN_REQUIRED": "Wait until it's your turn."
             },
             "lastAttack": "Last attack",
             "losses": "{count, plural, =0 {No armies lost} one {# army lost} other {# armies lost}}",
+            "movementChooseTarget": "Click a reachable territory to move one army.",
+            "movementNoTargets": "No friendly territories are within reach. Choose another origin or end your turn.",
+            "movementOtherTurn": "{name} is moving their armies.",
+            "movementPath": "Selected route from {path}.",
+            "movementReachable": "From {territory} you can reach {targets}.",
+            "movementSaving": "Saving…",
+            "movementStart": "Move armies",
             "noOpponents": "No opponents remain on the board.",
             "noTargets": "This territory has no enemy neighbors. Choose another territory or end your turn.",
             "otherTurn": "It's {name}'s turn to attack.",
@@ -166,15 +183,10 @@
             "waitingForColors": "Waiting for the other players to choose their colors."
         },
         "reinforcements": {
-            "add": "Add an army",
-            "added": "Armies added to this territory",
-            "chooseTerritory": "Select one of your territories",
             "confirm": "Confirm",
             "confirming": "Confirming…",
             "otherTurn": "{name} is placing their initial reinforcements.",
-            "remaining": "{remaining} of {total} reinforcements left",
-            "remove": "Remove an added army",
-            "yourTurn": "Your turn to place initial reinforcements."
+            "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}"
         },
         "seaConnection": "Sea connection",
         "selection": "{territory} selected. Neighbors: {neighbors}.",
@@ -222,6 +234,7 @@
             "vancouver": "Vancouver",
             "vietnam": "Vietnam"
         },
+        "undo": "Undo",
         "wrapRoutes": {
             "alaskaChukotka": "Alaska ↔ Chukotka",
             "chileNewZealand": "Chile and Bolivia ↔ New Zealand"
@@ -364,6 +377,88 @@
     "Metadata": {
         "description": "Discover games, meet up with friends, and share new games in one place.",
         "title": "Ludora - The platform for your games"
+    },
+    "Mil": {
+        "actionError": "We couldn’t complete the move.",
+        "cards": {
+            "joker": "Joker",
+            "label": "{rank} of {suit}",
+            "ranks": {
+                "10": "10",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "A": "Ace",
+                "J": "Jack",
+                "K": "King",
+                "Q": "Queen"
+            },
+            "suits": {
+                "clubs": "clubs",
+                "diamonds": "diamonds",
+                "hearts": "hearts",
+                "spades": "spades"
+            }
+        },
+        "errors": {
+            "MIL_CARD_NOT_IN_HAND": "Choose a card from your hand.",
+            "MIL_DISCARD_PILE_EMPTY": "The discard pile is empty.",
+            "MIL_DISCARD_REQUIRED": "You already drew. Discard a card to finish your turn.",
+            "MIL_DRAW_REQUIRED": "Draw from the stock or the discard pile before discarding.",
+            "MIL_STATE_CHANGED": "The table changed. Review it and try again.",
+            "MIL_STOCK_EMPTY": "The stock is empty.",
+            "MIL_TURN_REQUIRED": "Wait for your turn."
+        },
+        "firstPlayer": {
+            "draw": "Draw a card",
+            "drawing": "Drawing…"
+        },
+        "hand": {
+            "chooseCard": "Choose a card to discard",
+            "discard": "Discard {card}",
+            "discarding": "Discarding…",
+            "groups": {
+                "jokers": "Jokers, wildcards",
+                "red-aces": "Red aces, wildcards"
+            },
+            "label": "Your hand",
+            "newBadge": "New",
+            "newCard": "{card}, just drawn"
+        },
+        "label": "Mil table",
+        "lastDraw": {
+            "discardPile": "{name} took the discard pile ({count, plural, one {# card} other {# cards}}).",
+            "stock": "{name} drew from the stock."
+        },
+        "piles": {
+            "cardCount": "{count, plural, =0 {No cards} one {# card} other {# cards}}",
+            "discardPile": "Discard pile",
+            "drawStock": "Draw from the stock",
+            "label": "Stock and discard pile",
+            "stock": "Stock",
+            "takeDiscardPile": "Take the discard pile",
+            "topDiscard": "Top card of the discard pile: {card}"
+        },
+        "seat": {
+            "cards": "{count, plural, one {# card} other {# cards}}",
+            "dealer": "Dealer",
+            "firstPlayerCard": "Drew {card}",
+            "turn": "Playing"
+        },
+        "status": {
+            "dealing": "{name} is dealing the cards…",
+            "firstPlayerPrompt": "Draw a card to decide who goes first. The highest card wins: Joker, Ace, K, Q, J, and so on down to 2.",
+            "firstPlayerTie": "There was a tie for the highest card. The tied players draw again.",
+            "firstPlayerWaiting": "Waiting for the other players to draw.",
+            "otherTurn": "{name}’s turn.",
+            "yourDiscard": "Choose a card from your hand to discard.",
+            "yourDraw": "Your turn. Draw from the stock or take the whole discard pile."
+        }
     },
     "NotFound": {
         "description": "The page you are looking for does not exist or has moved.",

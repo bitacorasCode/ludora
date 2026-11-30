@@ -33,6 +33,10 @@
     "Catalog": {
         "description": "Catálogo de Ludora, una plataforma de juegos de mesa en desarrollo.",
         "games": {
+            "mil": {
+                "description": "Juego de cartas con dos barajas inglesas. Arma tríos y bájate antes que el resto.",
+                "title": "Mil"
+            },
             "territorial-conquest": {
                 "description": "Disputa territorios por turnos en un mapa mundial. Los dados deciden los combates.",
                 "title": "Defiende El Ataque"
@@ -90,13 +94,26 @@
             "diceCount": "{count, plural, one {# dado} other {# dados}}",
             "diceLabel": "Dados del {role}",
             "endTurn": "Finalizar turno",
+            "endTurnConfirmTitle": "¿Seguro que quieres finalizar el turno?",
+            "endTurnWithoutConquest": "No has conquistado ningún territorio en este turno.",
+            "endTurnWithoutMovement": "No has repartido ejércitos en este turno.",
             "errors": {
                 "MATCH_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
+                "MATCH_ATTACK_PHASE_REQUIRED": "La fase de ataque de este turno ya terminó.",
+                "MATCH_MOVEMENT_INVALID": "Mueve ejércitos por una ruta de territorios propios y deja al menos uno en el origen.",
+                "MATCH_MOVEMENT_PHASE_REQUIRED": "Entra en la fase de movimiento para trasladar ejércitos.",
                 "MATCH_STATE_CHANGED": "El tablero cambió. Revísalo e inténtalo de nuevo.",
                 "MATCH_TURN_REQUIRED": "Espera a que llegue tu turno."
             },
             "lastAttack": "Último ataque",
             "losses": "{count, plural, =0 {Sin bajas} one {# ejército perdido} other {# ejércitos perdidos}}",
+            "movementChooseTarget": "Haz clic en un territorio conectado para mover un ejército.",
+            "movementNoTargets": "No hay otros territorios propios conectados. Elige otro origen o finaliza tu turno.",
+            "movementOtherTurn": "{name} está moviendo sus ejércitos.",
+            "movementPath": "Ruta seleccionada desde {path}.",
+            "movementReachable": "Desde {territory} puedes llegar a {targets}.",
+            "movementSaving": "Guardando…",
+            "movementStart": "Mover ejércitos",
             "noOpponents": "No quedan rivales en el tablero.",
             "noTargets": "Este territorio no tiene vecinos enemigos. Elige otro o finaliza tu turno.",
             "otherTurn": "Es el turno de {name} de atacar.",
@@ -166,15 +183,10 @@
             "waitingForColors": "Esperando a que los demás jugadores elijan su color."
         },
         "reinforcements": {
-            "add": "Añadir un ejército",
-            "added": "Ejércitos añadidos a este territorio",
-            "chooseTerritory": "Selecciona uno de tus territorios",
             "confirm": "Confirmar",
             "confirming": "Confirmando…",
             "otherTurn": "{name} está colocando sus refuerzos iniciales.",
-            "remaining": "Te quedan {remaining} de {total} refuerzos",
-            "remove": "Retirar un ejército añadido",
-            "yourTurn": "Es tu turno de colocar refuerzos iniciales."
+            "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}"
         },
         "seaConnection": "Conexión marítima",
         "selection": "Seleccionaste {territory}. Territorios vecinos: {neighbors}.",
@@ -222,6 +234,7 @@
             "vancouver": "Vancouver",
             "vietnam": "Vietnam"
         },
+        "undo": "Deshacer",
         "wrapRoutes": {
             "alaskaChukotka": "Alaska ↔ Chukotka",
             "chileNewZealand": "Chile y Bolivia ↔ Nueva Zelanda"
@@ -364,6 +377,88 @@
     "Metadata": {
         "description": "Descubre juegos, reúne a tus amigos y comparte nuevas partidas desde un solo lugar.",
         "title": "Ludora - La plataforma para tus juegos"
+    },
+    "Mil": {
+        "actionError": "No pudimos completar la jugada.",
+        "cards": {
+            "joker": "Joker",
+            "label": "{rank} de {suit}",
+            "ranks": {
+                "10": "10",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "A": "As",
+                "J": "Jota",
+                "K": "Rey",
+                "Q": "Reina"
+            },
+            "suits": {
+                "clubs": "tréboles",
+                "diamonds": "diamantes",
+                "hearts": "corazones",
+                "spades": "picas"
+            }
+        },
+        "errors": {
+            "MIL_CARD_NOT_IN_HAND": "Elige una carta de tu mano.",
+            "MIL_DISCARD_PILE_EMPTY": "No hay cartas en el descarte.",
+            "MIL_DISCARD_REQUIRED": "Ya robaste. Descarta una carta para terminar tu turno.",
+            "MIL_DRAW_REQUIRED": "Roba del mazo o del descarte antes de descartar.",
+            "MIL_STATE_CHANGED": "La mesa cambió. Revísala e inténtalo de nuevo.",
+            "MIL_STOCK_EMPTY": "El mazo se agotó.",
+            "MIL_TURN_REQUIRED": "Espera a que llegue tu turno."
+        },
+        "firstPlayer": {
+            "draw": "Sacar carta",
+            "drawing": "Sacando…"
+        },
+        "hand": {
+            "chooseCard": "Elige una carta para descartar",
+            "discard": "Descartar {card}",
+            "discarding": "Descartando…",
+            "groups": {
+                "jokers": "Jokers, comodines",
+                "red-aces": "Ases rojos, comodines"
+            },
+            "label": "Tu mano",
+            "newBadge": "Nueva",
+            "newCard": "{card}, recién robada"
+        },
+        "label": "Mesa de Mil",
+        "lastDraw": {
+            "discardPile": "{name} se llevó el descarte ({count, plural, one {# carta} other {# cartas}}).",
+            "stock": "{name} robó del mazo."
+        },
+        "piles": {
+            "cardCount": "{count, plural, =0 {Sin cartas} one {# carta} other {# cartas}}",
+            "discardPile": "Descarte",
+            "drawStock": "Robar del mazo",
+            "label": "Mazo y descarte",
+            "stock": "Mazo",
+            "takeDiscardPile": "Llevarse el descarte",
+            "topDiscard": "Carta de arriba del descarte: {card}"
+        },
+        "seat": {
+            "cards": "{count, plural, one {# carta} other {# cartas}}",
+            "dealer": "Reparte",
+            "firstPlayerCard": "Sacó {card}",
+            "turn": "Juega"
+        },
+        "status": {
+            "dealing": "{name} está repartiendo las cartas…",
+            "firstPlayerPrompt": "Saca una carta para decidir quién empieza. Gana la más alta: Joker, As, K, Q, J y así hasta el 2.",
+            "firstPlayerTie": "Hubo empate en la carta más alta. Vuelven a sacar quienes empataron.",
+            "firstPlayerWaiting": "Esperando a que los demás saquen su carta.",
+            "otherTurn": "Turno de {name}.",
+            "yourDiscard": "Elige una carta de tu mano para descartar.",
+            "yourDraw": "Tu turno. Roba del mazo o llévate todo el descarte."
+        }
     },
     "NotFound": {
         "description": "La página que buscas no existe o cambió de dirección.",

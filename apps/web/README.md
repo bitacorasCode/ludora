@@ -476,19 +476,42 @@ Only players tied for the highest roll roll again. Once the opening is decided,
 the board shows the first player and a troop marker in each territory, in its
 owner's color. Reloading restores the state of the opening and the board.
 
-During initial placement, each player selects owned territories and adds or
-removes draft reinforcements until all assigned armies are placed. Confirming
-commits the distribution for everyone and advances the turn. Draft adjustments
-are local to the current view until confirmed.
+During initial placement, selecting an owned territory adds one reinforcement.
+Right-click or use Shift with Enter or Space to remove a draft reinforcement
+from that territory, or use **Undo** to remove the most recent one. Confirming
+commits the distribution for everyone and advances the turn after all assigned
+armies are placed.
 
 After initial placement, players attack from an owned territory with at least
 two armies by selecting a neighboring enemy territory. The confirmation dialog
 shows the dice counts. After confirmation, both rows of dice roll over the board.
 The final dice, losses, and territory highlights appear when the dice settle.
-Players can review the latest result from **Last attack**.
-**End turn** hands play to the next player who owns territory. Board
+Players can review the latest result from **Last attack**. Opening dice use
+the same animation at each player's seat.
+
+**Move armies** starts the movement phase for the rest of the turn.
+Selecting an origin highlights all destinations reachable through territory
+the player owns. Selecting a destination moves one army in the draft and
+displays the route. **Undo** reverses the latest move.
+**End turn**, at the bottom right of the board, asks for confirmation if the
+player hasn't conquered territory or moved armies. It commits the draft and
+hands play to the next player who owns territory. Board
 and turn updates continue polling while the match is visible. Automated
-combat coverage is deferred until requested.
+combat and movement coverage is deferred until requested.
+
+The catalog also offers Mil, a card game for two to five players. Its match
+page starts with each player drawing a card from their seat. The highest card
+plays first and tied players draw again. Players who watch the draw end see the
+deal: card backs fly from the stock to every seat while hands and counters fill
+up, unless the system asks for reduced motion. The stock and the discard pile
+grow as stacks, and the discard pile shows only its top card with the total
+below. Other players appear with their hands seen from behind and a card count.
+Each player sees only their own hand: single cards first, then pairs, then
+trios or more, each from lowest to highest. Red aces and jokers are wildcards
+and always sit at the right end, separated from the rest and from each other. On their turn, players draw
+from the stock or take the whole discard pile. The cards they just drew are
+marked **New** until they select one card and discard it. The table refreshes
+through the same room polling as the board game. Automated Mil coverage is deferred until requested.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat

@@ -164,10 +164,10 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `GET`  | `/profile`                  | Returns the authenticated user's avatar preset and biography.                                                           |
 | `PUT`  | `/profile`                  | Saves `avatarPresetId` and `bio` for the authenticated user. Requires `expectedUserId` to match the JWT user ID.            |
 | `POST` | `/rooms`                    | Creates a private room for the authenticated host and returns `id`, `capacity`, and `inviteCode` (`201`).                 |
-| `GET`  | `/rooms/:roomId`            | Returns the roster, capacity, and nullable `selectedGameId` and `activeMatchId` to an authenticated member (`200`). Only the host of an open lobby receives the invitation code. |
+| `GET`  | `/rooms/:roomId`            | Returns the roster, capacity, and nullable `selectedGameId`, `activeMatchId`, and `match` to an authenticated member (`200`). Only the host of an open lobby receives the invitation code. |
 | `POST` | `/rooms/join`               | Lets an authenticated user join with an `inviteCode` and returns the room ID (`200`).                                  |
 | `POST` | `/rooms/join/guest`         | Internal. Accepts `inviteCode` and `guestCredential` and returns the room ID (`200`).                                     |
-| `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster, capacity, and nullable `selectedGameId` and `activeMatchId` to a guest with the corresponding `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/guest-access` | Internal. Returns the roster, capacity, and nullable `selectedGameId`, `activeMatchId`, and `match` to a guest with the corresponding `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/leave`       | Removes the authenticated membership identified by `memberId` and returns `{ accepted: true }` (`200`).             |
 | `POST` | `/rooms/:roomId/leave/guest` | Internal. Removes the guest membership using `memberId` and `guestCredential` (`200`).                             |
 | `POST` | `/rooms/:roomId/presence`    | Records a heartbeat for the authenticated `memberId` and returns `{ accepted: true }` (`200`).                       |
@@ -177,16 +177,24 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
 | `POST` | `/rooms/:roomId/game`        | The current host selects a compatible game using `memberId` and `gameId`. Returns `{ accepted: true }` (`200`). |
 | `POST` | `/rooms/:roomId/match/start` | Starts the selected game for the current host using `memberId`. Rechecks connected player limits and returns `{ matchId }` (`200`). |
-| `POST` | `/rooms/:roomId/match/color` | Reserves an available `color` for the authenticated `memberId` in the specified `matchId`. Returns the current opening state (`200`). |
-| `POST` | `/rooms/:roomId/match/color/guest` | Internal. Reserves a color using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/roll` | Records an opening die roll for the authenticated `memberId` in the specified `matchId` and `round`. Returns the current opening state (`200`). |
-| `POST` | `/rooms/:roomId/match/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/placement` | Confirms the initial reinforcement turn for the authenticated `memberId` using `matchId` and `placements`. Returns the updated opening state (`200`). |
-| `POST` | `/rooms/:roomId/match/placement/guest` | Internal. Confirms initial reinforcements using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/attack` | Resolves an attack from `fromTerritoryId` to `toTerritoryId` for `memberId` at the submitted `expectedRevision`. Returns the updated match state (`200`). |
-| `POST` | `/rooms/:roomId/match/attack/guest` | Internal. Resolves the same attack using the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/turn/end` | Ends the authenticated member's turn at the submitted `expectedRevision`. Returns the updated match state (`200`). |
-| `POST` | `/rooms/:roomId/match/turn/end/guest` | Internal. Ends the turn using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/color` | Reserves an available `color` for the authenticated `memberId` in the specified `matchId`. Returns the current opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/color/guest` | Internal. Reserves a color using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/roll` | Records an opening die roll for the authenticated `memberId` in the specified `matchId` and `round`. Returns the current opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/placement` | Confirms the initial reinforcement turn for the authenticated `memberId` using `matchId` and `placements`. Returns the updated opening state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/placement/guest` | Internal. Confirms initial reinforcements using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/attack` | Resolves an attack from `fromTerritoryId` to `toTerritoryId` for `memberId` at the submitted `expectedRevision`. Returns the updated match state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/attack/guest` | Internal. Resolves the same attack using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/turn/movement` | Starts the authenticated member's movement phase at the submitted `expectedRevision` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/turn/movement/guest` | Internal. Starts movement using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/turn/end` | Applies the ordered `moves` and ends the authenticated member's turn at the submitted `expectedRevision`. Returns the updated match state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/turn/end/guest` | Internal. Ends the turn using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/first-player` | Draws a card for the authenticated `memberId` to decide who plays first, using `matchId` and `round`. Returns the viewer's table (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/first-player/guest` | Internal. Draws for the first turn using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/draw` | Takes the top card of the stock or the whole discard pile, chosen with `source`, at the submitted `expectedRevision`. Returns the viewer's table (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/draw/guest` | Internal. Draws using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/discard` | Discards `cardId` from the authenticated member's hand and passes the turn, at the submitted `expectedRevision` (`200`). |
+| `POST` | `/rooms/:roomId/match/mil/discard/guest` | Internal. Discards using the same fields and the guest's `guestCredential` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -228,6 +236,11 @@ New members and lobby changes are blocked while that ID is set. Current
 members can reconnect, and heartbeats preserve their seats while the match is
 active. The room still expires after 30 minutes without a heartbeat.
 
+Each game's moves live under `/rooms/:roomId/match/<gameId>`, so games never
+share a route. The `room_matches.state` column holds the complete state of
+whichever game is active. Room reads return a nullable `match` object whose
+`gameId` tells clients how to read its `state`.
+
 Defend The Attack stores the opening state with the match. It seats connected
 members in join order and includes the host who starts it. Each player reserves
 one available color under the room lock. When the final color is chosen, the
@@ -237,7 +250,7 @@ immediately converts the objective to conquering 24 territories. Other
 elimination cards record the same fallback for when a different player defeats
 the target. Combat will resolve that fallback and check for victory after play
 starts. Room reads return only the authorized seat's mission in
-`viewerMission`. Each eligible member can roll once per round. Ties for the highest
+`match.viewerMission`. Each eligible member can roll once per round. Ties for the highest
 roll advance only the tied players to the next round. Once a winner is known,
 the API shuffles all 42 territories,
 deals them in turn order with any extras going to the last players, and places
@@ -246,15 +259,38 @@ continues in seat order. Each player places half their territories in
 reinforcements, rounded down, with a minimum of three. Within one transaction
 the API checks the turn, ownership, and exact reinforcement total, adds the
 armies, and advances to the next player. Room reads include this state in
-`matchOpening`.
+`match.state`.
 
 The final placement opens combat with the opening winner. The API verifies
 the turn, board revision, ownership, and land or sea adjacency while holding
 the room lock. It rolls up to three dice per side, pairs them highest first,
 and gives ties to the defender. A conquest transfers one army and the latest
-attack result is saved with the board. Ending the turn advances in seat order
-and skips players without territory. Automated combat coverage is deferred
-until requested.
+attack result is saved with the board. The current turn also records whether
+the player has conquered any territory. Starting movement ends the attack
+phase for the current turn. The server applies movement when the turn ends.
+Each move requires a continuous land or sea route through territories owned by
+the player and leaves at least one army at the origin. Movement and turn
+advancement commit together.
+Ending the turn advances in seat order and skips players without territory.
+Automated combat and movement coverage is deferred until requested.
+
+Mil is played with two standard decks and four jokers, for two to five
+players. Jokers and red aces are wildcards (`isMilWildcard`); black aces are
+ordinary cards. The match row stores the complete state, including the stock order
+and every hand. Room reads and move responses return only the viewer's table,
+built by `toMilMatchView`. It contains the viewer's own hand, card counts for
+the other seats, the stock size, and the whole discard pile. `drawnCardIds`
+lists the cards from the viewer's latest draw and stays empty for everyone
+else, so other players never learn which card came from the stock. To decide who goes first, each eligible player draws one
+card from a shuffled deck. Jokers rank highest, followed by A, K, Q, and so on
+down to 2. Suits do not matter. Ties for the highest card advance only the tied
+players to another draw. The winner's previous seat deals 12 cards to everyone
+from a fresh shuffle and turns up the first discard. Turns pass in seat order.
+On each turn, the player draws either the top card of the stock or the whole
+discard pile, then discards any card from their hand. Each move checks the
+match revision and turn step under the room lock. Laying down, finishing a
+round, scoring, and rebuilding an empty stock are not implemented yet.
+Automated Mil coverage is deferred until requested.
 
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host

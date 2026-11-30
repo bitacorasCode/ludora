@@ -125,7 +125,7 @@ model Room {
 model RoomMatch {
   id      String @id @db.Uuid
   roomId  String @map("room_id") @db.Uuid
-  opening Json
+  state   Json
 
   room     Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
   missions RoomMatchMission[]

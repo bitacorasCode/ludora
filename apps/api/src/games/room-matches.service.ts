@@ -1,24 +1,57 @@
-import { DEFEND_THE_ATTACK_GAME_ID, findGameDefinition, type GameId } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID, findGameDefinition, type GameId, MIL_GAME_ID } from '@ludora/contracts/games';
+import type { MatchMission, MatchOpening } from '@ludora/contracts/games/defend-the-attack';
+import type { MilMatchView } from '@ludora/contracts/games/mil';
 import { Injectable } from '@nestjs/common';
 
 import { type InitializeRoomMatch, RoomModerationService } from '../rooms/room-moderation.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { DefendTheAttackService } from './defend-the-attack/defend-the-attack.service.js';
+import { MilService } from './mil/mil.service.js';
 
 type RoomDetails = Awaited<ReturnType<RoomsService['getForUser']>>;
 
+/** The active match as one member may see it. `gameId` tells clients how to read `state`. */
+type RoomMatchView =
+    | { gameId: typeof DEFEND_THE_ATTACK_GAME_ID; state: MatchOpening; viewerMission: MatchMission | null }
+    | { gameId: typeof MIL_GAME_ID; state: MilMatchView };
+
+type RoomGame = {
+    createMatch: InitializeRoomMatch;
+    getViewerMatch: (roomId: string, matchId: string, memberId: string) => Promise<RoomMatchView | null>;
+};
+
 @Injectable()
 export class RoomMatchesService {
-    private readonly games;
+    private readonly games: Record<GameId, RoomGame>;
 
     constructor(
         private readonly rooms: RoomsService,
         private readonly moderation: RoomModerationService,
         defendTheAttack: DefendTheAttackService,
+        mil: MilService,
     ) {
         this.games = {
-            [DEFEND_THE_ATTACK_GAME_ID]: defendTheAttack,
-        } satisfies Record<GameId, { createMatch: InitializeRoomMatch }>;
+            [DEFEND_THE_ATTACK_GAME_ID]: {
+                createMatch: (setup, tx) => defendTheAttack.createMatch(setup, tx),
+                getViewerMatch: async (roomId, matchId, memberId) => {
+                    const match = await defendTheAttack.getForViewer(roomId, matchId, memberId);
+
+                    return match && {
+                        gameId: DEFEND_THE_ATTACK_GAME_ID,
+                        state: match.opening,
+                        viewerMission: match.mission,
+                    };
+                },
+            },
+            [MIL_GAME_ID]: {
+                createMatch: (setup, tx) => mil.createMatch(setup, tx),
+                getViewerMatch: async (roomId, matchId, memberId) => {
+                    const state = await mil.getForViewer(roomId, matchId, memberId);
+
+                    return state && { gameId: MIL_GAME_ID, state };
+                },
+            },
+        };
     }
 
     startMatch(roomId: string, userId: string, memberId: string) {
@@ -37,13 +70,9 @@ export class RoomMatchesService {
     private async withMatch(roomId: string, room: RoomDetails) {
         const game = room.selectedGameId ? findGameDefinition(room.selectedGameId) : undefined;
         const match = game && room.activeMatchId
-            ? await this.games[game.id].getForViewer(roomId, room.activeMatchId, room.viewer.memberId)
+            ? await this.games[game.id].getViewerMatch(roomId, room.activeMatchId, room.viewer.memberId)
             : null;
 
-        return {
-            ...room,
-            matchOpening: match?.opening ?? null,
-            viewerMission: match?.mission ?? null,
-        };
+        return { ...room, match };
     }
 }

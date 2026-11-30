@@ -1,10 +1,8 @@
 'use server';
 
 import type { GameId } from '@ludora/contracts/games';
-import type { MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 
-import { initialPlacementSchema, openingColorSchema, openingRollSchema } from '@/features/games/defend-the-attack/schema';
 import { gameIdSchema } from '@/features/games/schema';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
@@ -19,9 +17,6 @@ import {
     joinUserRoom,
     kickRoomMember,
     leaveRoomMember,
-    reserveMatchColor,
-    rollMatchOpening,
-    saveInitialPlacement,
     setRoomGame,
     startMatch,
 } from './server/rooms-api';
@@ -123,31 +118,4 @@ export async function startRoomMatch(roomId: string, memberId: string) {
     if (!room.success || !member.success) return invalidRoomRequest;
 
     return startMatch(room.data, member.data);
-}
-
-export async function chooseMatchColor(roomId: string, matchId: string, color: MatchPlayerColor, viewer: RoomViewer) {
-    const request = openingColorSchema.safeParse({ roomId, matchId, color });
-    const member = roomViewerSchema.safeParse(viewer);
-
-    if (!request.success || !member.success) return invalidRoomRequest;
-
-    return reserveMatchColor(request.data.roomId, request.data.matchId, request.data.color, member.data);
-}
-
-export async function rollOpeningDie(roomId: string, matchId: string, round: number, viewer: RoomViewer) {
-    const request = openingRollSchema.safeParse({ roomId, matchId, round });
-    const member = roomViewerSchema.safeParse(viewer);
-
-    if (!request.success || !member.success) return invalidRoomRequest;
-
-    return rollMatchOpening(request.data.roomId, request.data.matchId, request.data.round, member.data);
-}
-
-export async function confirmInitialPlacement(roomId: string, matchId: string, placements: ReinforcementPlacement[], viewer: RoomViewer) {
-    const request = initialPlacementSchema.safeParse({ roomId, matchId, placements });
-    const member = roomViewerSchema.safeParse(viewer);
-
-    if (!request.success || !member.success) return invalidRoomRequest;
-
-    return saveInitialPlacement(request.data.roomId, request.data.matchId, request.data.placements, member.data);
 }

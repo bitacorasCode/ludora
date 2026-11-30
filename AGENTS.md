@@ -66,3 +66,25 @@
 - Group variables by responsibility and keep each local file and its example in
   the same order. Preserve existing values when reformatting, keep real secrets
   out of examples, and account for the owning loader's interpolation rules.
+
+# Games
+
+- Keep each game in `apps/api/src/games/<game>` and
+  `apps/web/src/features/games/<game>`, with its shared rules and types in
+  `packages/contracts/games/<game>.js`. Register it in `GAME_DEFINITIONS` and
+  in `RoomMatchesService`.
+- Expose moves under `getRoomMatchRoute(<GAME_ID>)`
+  (`/rooms/:roomId/match/<gameId>/...`), each with a `/guest` variant. Do not
+  add game routes directly under `/rooms/:roomId/match`.
+- Store the complete match state in `room_matches.state`. Room reads return
+  `match: { gameId, state, ... }`; check `match.gameId` before reading `state`.
+- Keep hidden information (hands, decks, secret missions) on the server and
+  return a per-viewer view.
+- Apply each move in one transaction with `RoomsService.lockMatchForMember`,
+  checking `expectedRevision` and the turn.
+- Keep `features/rooms` game-agnostic. Put a game's server actions and API
+  calls in its feature, sending moves through `postMatchAction` from
+  `<game>/server/`.
+- Reuse helpers in `apps/api/src/games/shared` (such as `shuffle`) instead of
+  copying them.
+- Type a game's room with its alias (`DefendTheAttackRoom`, `MilRoom`).
