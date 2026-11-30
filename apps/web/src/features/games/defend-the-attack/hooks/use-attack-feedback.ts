@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
+import { getDiceRollDurationMs } from '../dice-motion';
+
 const ATTACK_RESULT_DURATION_MS = 6 * MILLISECONDS_PER_SECOND;
-export const ATTACK_ROLL_DURATION_MS = 900;
 
 export function useAttackFeedback(lastAttack: MatchAttackResult | null) {
   const [dismissedRevision, setDismissedRevision] = useState(lastAttack?.revision);
@@ -18,8 +19,7 @@ export function useAttackFeedback(lastAttack: MatchAttackResult | null) {
   useEffect(() => {
     if (liveRevision === undefined) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const reveal = window.setTimeout(() => setRevealedRevision(liveRevision), reduceMotion ? 0 : ATTACK_ROLL_DURATION_MS);
+    const reveal = window.setTimeout(() => setRevealedRevision(liveRevision), getDiceRollDurationMs());
     const hide = window.setTimeout(() => setDismissedRevision(liveRevision), ATTACK_RESULT_DURATION_MS);
 
     return () => {

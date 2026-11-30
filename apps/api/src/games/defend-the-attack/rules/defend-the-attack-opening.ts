@@ -8,8 +8,8 @@ import {
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { ConflictException } from '@nestjs/common';
 
+import { shuffle } from '../../shared/shuffle.js';
 import { rollDie } from './dice.js';
-import { shuffle } from './shuffle.js';
 
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
@@ -73,7 +73,6 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
     if (leaders.length > 1) {
         return {
             ...next,
-            rolls: leaders,
             round: round + 1,
             eligibleMemberIds: leaders.map((roll) => roll.memberId),
         };

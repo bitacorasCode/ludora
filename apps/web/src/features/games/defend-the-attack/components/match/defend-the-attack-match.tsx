@@ -2,17 +2,18 @@
 
 import { MATCH_PLAYER_COLORS } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui';
-import type { ActiveRoomMatch } from '@/features/rooms/schema';
 import { cn } from '@/lib/utils';
 
+import { useArmyMovement } from '../../hooks/use-army-movement';
 import { useAttackFeedback } from '../../hooks/use-attack-feedback';
 import { useInitialPlacement } from '../../hooks/use-initial-placement';
 import { useMatchAttack } from '../../hooks/use-match-attack';
 import { useMatchState } from '../../hooks/use-match-state';
 import { useTerritorySelection } from '../../hooks/use-territory-selection';
+import type { DefendTheAttackRoom } from '../../types';
 import { BoardViewport } from '../board-viewport';
 import { BoardMap } from '../map/board-map';
 import type { BoardArtwork } from '../map/board-map-config';
@@ -20,6 +21,8 @@ import { BoardDiceRoll } from './combat/board-dice-roll';
 import { MatchAttackDialog } from './combat/match-attack-dialog';
 import { MatchAttackTray } from './combat/match-attack-tray';
 import { MatchCombatControls } from './combat/match-combat-controls';
+import { MatchEndTurnButton } from './combat/match-end-turn-button';
+import { MatchMovementControls } from './combat/match-movement-controls';
 import { InitialPlacementControls } from './initial-placement-controls';
 import { MatchColorPicker } from './match-color-picker';
 import { MatchMissionNotice } from './match-mission-notice';
@@ -27,7 +30,7 @@ import { MatchTable } from './match-table';
 
 type DefendTheAttackMatchProps = {
   roomId: string;
-  room: ActiveRoomMatch;
+  room: DefendTheAttackRoom;
   artwork: BoardArtwork;
   legend: ReactNode;
 };
@@ -39,23 +42,30 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const guests = useTranslations('Rooms.members');
   const [isExpanded, setIsExpanded] = useState(false);
+  const boardRef = useRef<SVGSVGElement>(null);
   const {
-    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isCombatTurn, isSubmitting,
-    chooseColor, confirmPlacement, roll, confirmAttack, endTurn,
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, canAttack, canMove, isMovementPhase, isSubmitting,
+    chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
   } = useMatchState(roomId, room);
   const selection = useTerritorySelection();
   const placement = useInitialPlacement(opening.territories, canPlace ? memberId : null,
-    selection.selected, isSubmitting, confirmPlacement);
-  const attack = useMatchAttack({ opening, memberId, isCombatTurn, isSubmitting, selection, onConfirm: confirmAttack });
+    isSubmitting, confirmPlacement);
+  const attack = useMatchAttack({ opening, memberId, isCombatTurn: canAttack, isSubmitting, selection, onConfirm: confirmAttack });
+  const movement = useArmyMovement({ opening, memberId, canMove, isSubmitting, selection });
   const feedback = useAttackFeedback(opening.combat?.lastAttack ?? null);
   const { width, height } = artwork.frame;
-  const players = opening.players.map((player) => ({
-    memberId: player.memberId,
-    name: player.guestNumber === null ? player.name ?? guests('guest') : guests('guestAlias', { number: player.guestNumber }),
-    color: player.color ? MATCH_PLAYER_COLORS[player.color] : null,
-    colorName: player.color ? t(`colors.${player.color}`) : null,
-    roll: opening.combat ? undefined : opening.rolls.find((entry) => entry.memberId === player.memberId)?.value,
-  }));
+  const players = opening.players.map((player) => {
+    const roll = opening.combat ? undefined : opening.rolls.find((entry) => entry.memberId === player.memberId);
+
+    return {
+      memberId: player.memberId,
+      name: player.guestNumber === null ? player.name ?? guests('guest') : guests('guestAlias', { number: player.guestNumber }),
+      color: player.color ? MATCH_PLAYER_COLORS[player.color] : null,
+      colorName: player.color ? t(`colors.${player.color}`) : null,
+      roll,
+      eliminatedFromRoll: Boolean(roll && roll.round < opening.round && !opening.eligibleMemberIds.includes(player.memberId)),
+    };
+  });
   const playerColors = Object.fromEntries(players.flatMap(({ memberId, color }) => color ? [[memberId, color]] : []));
   const claimedColors = new Set(opening.players.flatMap(({ color }) => color ? [color] : []));
   const placementPlayer = players.find((player) => player.memberId === opening.initialPlacementMemberId);
@@ -64,27 +74,56 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
 
   function getCombatStatus() {
     if (!combatPlayer) return combat('noOpponents');
-    if (!isCombatTurn) return combat('otherTurn', { name: combatPlayer.name });
+    if (isMovementPhase) return getMovementStatus(combatPlayer.name);
+    if (!canAttack) return combat('otherTurn', { name: combatPlayer.name });
     if (!attack.hasOrigin) return combat('chooseOrigin');
     return combat(attack.hasTargets ? 'chooseTarget' : 'noTargets');
+  }
+
+  function getMovementStatus(playerName: string) {
+    if (!canMove) return combat('movementOtherTurn', { name: playerName });
+    if (!movement.hasOrigin) return combat('chooseOrigin');
+    return combat(movement.hasTargets ? 'movementChooseTarget' : 'movementNoTargets');
+  }
+
+  function startMovement() {
+    beginMovement(selection.clearSelection);
+  }
+
+  function finishTurn() {
+    endTurn(movement.hasChanges ? movement.moves : []);
+  }
+
+  function undoArmyChange() {
+    const undo = canMove ? movement.undo : placement.undo;
+    undo();
+
+    if (!selection.selected) return;
+
+    const territory = boardRef.current?.getElementById(selection.selected);
+    if (territory instanceof SVGElement) territory.focus({ preventScroll: true });
   }
 
   function getStatus() {
     if (opening.combat) return getCombatStatus();
     if (isChoosingColors) return t(canChooseColor ? 'chooseColor' : 'waitingForColors');
-    if (canPlace) return reinforcement('yourTurn');
+    if (canPlace) return reinforcement('remaining', { remaining: placement.remaining, total: placement.total });
     if (placementPlayer) return reinforcement('otherTurn', { name: placementPlayer.name });
     if (!viewerMission && opening.eligibleMemberIds.includes(memberId)) return missions('dealing');
     return t(opening.round > 1 ? 'tie' : 'prompt');
   }
 
   function renderViewerControls() {
+    if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={isSubmitting} undo={undoArmyChange}
+      reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
     if (opening.combat) {
-      return <MatchCombatControls isCombatTurn={isCombatTurn} isSubmitting={isSubmitting}
-        hasAttackResult={feedback.hasResult} onEndTurn={endTurn} onViewLastAttack={feedback.review} />;
+      return <MatchCombatControls isCombatTurn={canAttack} isSubmitting={isSubmitting}
+        hasAttackResult={feedback.hasResult} onBeginMovement={startMovement}
+        onViewLastAttack={feedback.review} />;
     }
     if (canChooseColor) return <MatchColorPicker claimedColors={claimedColors} isSubmitting={isSubmitting} onChoose={chooseColor} />;
-    if (canPlace) return <InitialPlacementControls {...placement.controls} />;
+    if (canPlace) return <InitialPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
+      isSubmitting={isSubmitting} undo={undoArmyChange} confirm={placement.confirm} />;
     if (!canRoll) return null;
 
     return (
@@ -95,7 +134,13 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   }
 
   const status = getStatus();
+  const boardTerritories = canMove ? movement.territories : placement.displayedTerritories;
+  const boardSelection = canMove ? movement.boardSelection : attack.boardSelection;
   const viewerControls = renderViewerControls();
+  const endTurnControl = (canAttack || canMove) && (
+    <MatchEndTurnButton movedArmies={movement.hasChanges} conqueredTerritory={opening.combat?.conqueredThisTurn === true}
+      isSubmitting={isSubmitting} onFinish={finishTurn} />
+  );
   const diceRoll = feedback.liveAttack && (
     <BoardDiceRoll key={feedback.liveAttack.revision} attack={feedback.liveAttack}
       isRolling={feedback.isRolling} playerColors={playerColors} />
@@ -113,12 +158,12 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     <div data-board-expanded={isExpanded || undefined}
       className={cn('group/board min-w-0', isExpanded && 'fixed inset-x-0 top-0 z-40 h-dvh')}>
       <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} status={status}
-        showStatusOnBoard={Boolean(placementPlayer || opening.combat)}
         board={
           <BoardViewport aspectRatio={width / height} isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((expanded) => !expanded)}>
-            <BoardMap artwork={artwork} territories={placement.displayedTerritories} playerColors={playerColors}
-              selection={attack.boardSelection} reinforcementTargets={placement.targets} attack={feedback.highlightedAttack}
+            <BoardMap ref={boardRef} artwork={artwork} territories={boardTerritories} playerColors={playerColors}
+              selection={boardSelection} reinforcementTargets={placement.targets} attack={feedback.highlightedAttack}
+              movementRoute={canMove ? movement.route : undefined}
               onAdjustArmies={placement.adjustArmies} />
           </BoardViewport>
         }
@@ -128,6 +173,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
         legend={legend}
         missionControl={missionControl}
         viewerControls={viewerControls}
+        endTurnControl={endTurnControl}
       />
       {attack.preview && (
         <MatchAttackDialog attack={attack.preview} players={players} isSubmitting={isSubmitting}

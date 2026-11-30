@@ -3,6 +3,7 @@ import {
     getCombatDiceCounts,
     getTerritoryNeighbors,
     MATCH_COMBAT_ERROR_CODES,
+    MATCH_TURN_PHASE,
     type MatchAttackSelection,
     type MatchOpening,
     MIN_ARMIES_TO_ATTACK,
@@ -10,6 +11,7 @@ import {
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { rollDie } from './dice.js';
+import { requireCurrentTurn } from './turns.js';
 
 export function resolveAttack(
     state: MatchOpening,
@@ -18,6 +20,12 @@ export function resolveAttack(
     { fromTerritoryId, toTerritoryId }: MatchAttackSelection,
 ): MatchOpening {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
+    if (combat.phase !== MATCH_TURN_PHASE.attack) {
+        throw new ConflictException('The attack phase has ended for this turn.', {
+            errorCode: MATCH_COMBAT_ERROR_CODES.attackPhaseRequired,
+        });
+    }
+
     const origin = state.territories.find(({ territoryId }) => territoryId === fromTerritoryId);
     const target = state.territories.find(({ territoryId }) => territoryId === toTerritoryId);
 
@@ -55,6 +63,8 @@ export function resolveAttack(
         revision,
         territories,
         combat: {
+            ...combat,
+            conqueredThisTurn: combat.conqueredThisTurn || conquered,
             turnMemberId: conquered && territories.every((territory) => territory.memberId === memberId)
                 ? null : combat.turnMemberId,
             lastAttack: {
@@ -67,33 +77,6 @@ export function resolveAttack(
             },
         },
     };
-}
-
-export function advanceTurn(state: MatchOpening, memberId: string, expectedRevision: number): MatchOpening {
-    const combat = requireCurrentTurn(state, memberId, expectedRevision);
-    const seat = state.players.findIndex((player) => player.memberId === memberId);
-    const activeMembers = new Set(state.territories.map((territory) => territory.memberId));
-    const nextSeats = [...state.players.slice(seat + 1), ...state.players.slice(0, seat)];
-    const next = nextSeats.find((player) => activeMembers.has(player.memberId));
-
-    return {
-        ...state,
-        revision: state.revision + 1,
-        combat: { ...combat, turnMemberId: next?.memberId ?? null },
-    };
-}
-
-function requireCurrentTurn(state: MatchOpening, memberId: string, expectedRevision: number) {
-    if (expectedRevision !== state.revision) {
-        throw new ConflictException('The match changed. Review the board and try again.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.stateChanged,
-        });
-    }
-    if (state.combat?.turnMemberId !== memberId) {
-        throw new ConflictException('It is not your turn to attack.', { errorCode: MATCH_COMBAT_ERROR_CODES.turnRequired });
-    }
-
-    return state.combat;
 }
 
 function rollDice(count: number) {

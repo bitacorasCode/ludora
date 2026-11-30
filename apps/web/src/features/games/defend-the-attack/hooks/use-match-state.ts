@@ -1,18 +1,19 @@
 'use client';
 
-import type { MatchAttackSelection, MatchOpening, MatchPlayerColor, ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
+import { MATCH_TURN_PHASE, type MatchArmyMove, type MatchAttackSelection, type MatchOpening, type MatchPlayerColor, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 
-import { chooseMatchColor, confirmInitialPlacement, rollOpeningDie } from '@/features/rooms/actions';
 import { useRoomRoster } from '@/features/rooms/hooks/use-room-roster';
-import type { ActiveRoomMatch } from '@/features/rooms/schema';
 import { useActionErrorToast, useProtectedRequest, useRequestScope } from '@/hooks';
 import { ACTION_ERROR_CODES, type ActionResult, OPERATION_STATUS } from '@/lib/actions';
 
-import { attackTerritory, finishCombatTurn } from '../combat-actions';
+import { attackTerritory, finishCombatTurn, startArmyMovement } from '../combat-actions';
+import { chooseMatchColor, confirmInitialPlacement, rollOpeningDie } from '../opening-actions';
+import type { DefendTheAttackRoom } from '../types';
 
-export function useMatchState(roomId: string, initialRoom: ActiveRoomMatch) {
+export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) {
   const t = useTranslations('DefendTheAttack.opening');
   const combat = useTranslations('DefendTheAttack.combat');
   const combatErrors = useTranslations('DefendTheAttack.combat.errors');
@@ -23,14 +24,17 @@ export function useMatchState(roomId: string, initialRoom: ActiveRoomMatch) {
   const [isSubmitting, startTransition] = useTransition();
   const inFlight = useRef(false);
   const room = useRoomRoster(roomId, initialRoom);
-  const synced = room.matchOpening ?? initialRoom.matchOpening;
+  const { state: synced, viewerMission } = room.match?.gameId === DEFEND_THE_ATTACK_GAME_ID ? room.match : initialRoom.match;
   const opening = localOpening && localOpening.revision > synced.revision ? localOpening : synced;
-  const { viewer: { memberId }, viewerMission } = room;
+  const { viewer: { memberId } } = room;
   const canChooseColor = opening.players.some((player) => player.memberId === memberId && player.color === null);
   const canRoll = viewerMission !== null && opening.eligibleMemberIds.includes(memberId)
     && !opening.rolls.some((roll) => roll.memberId === memberId && roll.round === opening.round);
   const canPlace = opening.initialPlacementMemberId === memberId;
   const isCombatTurn = opening.combat?.turnMemberId === memberId;
+  const isMovementPhase = opening.combat?.phase === MATCH_TURN_PHASE.movement;
+  const canMove = isCombatTurn && isMovementPhase;
+  const canAttack = isCombatTurn && !isMovementPhase;
   const { showError, dismissError } = useActionErrorToast({
     title: opening.combat ? combat('actionError') : t(canChooseColor ? 'colorError' : canPlace ? 'placementError' : 'rollError'),
     featureErrors: opening.combat ? combatErrors : roomErrors,
@@ -55,15 +59,21 @@ export function useMatchState(roomId: string, initialRoom: ActiveRoomMatch) {
   }
 
   function confirmAttack(selection: MatchAttackSelection, onResolved: () => void) {
-    if (!isCombatTurn) return;
+    if (!canAttack) return;
 
     submit(() => attackTerritory(roomId, initialRoom.activeMatchId, opening.revision, selection, room.viewer), onResolved);
   }
 
-  function endTurn() {
+  function beginMovement(onResolved: () => void) {
+    if (!canAttack) return;
+
+    submit(() => startArmyMovement(roomId, initialRoom.activeMatchId, opening.revision, room.viewer), onResolved);
+  }
+
+  function endTurn(moves: readonly MatchArmyMove[] = []) {
     if (!isCombatTurn) return;
 
-    submit(() => finishCombatTurn(roomId, initialRoom.activeMatchId, opening.revision, room.viewer));
+    submit(() => finishCombatTurn(roomId, initialRoom.activeMatchId, opening.revision, moves, room.viewer));
   }
 
   function submit(operation: () => Promise<ActionResult<MatchOpening>>, onSuccess?: () => void) {
@@ -94,7 +104,7 @@ export function useMatchState(roomId: string, initialRoom: ActiveRoomMatch) {
   }
 
   return {
-    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isCombatTurn, isSubmitting,
-    chooseColor, confirmPlacement, roll, confirmAttack, endTurn,
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isSubmitting,
+    canAttack, canMove, isMovementPhase, chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
   };
 }

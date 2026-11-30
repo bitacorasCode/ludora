@@ -1,4 +1,4 @@
-import { getInitialReinforcementCount, type MatchOpening, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import { getInitialReinforcementCount, MATCH_TURN_PHASE, type MatchOpening, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
@@ -36,7 +36,9 @@ export function recordInitialPlacement(
             armies: territory.armies + (additions.get(territory.territoryId) ?? 0),
         })),
         initialPlacementMemberId: placementComplete ? null : nextMemberId,
-        combat: placementComplete ? { turnMemberId: nextMemberId, lastAttack: null } : null,
+        combat: placementComplete
+            ? { turnMemberId: nextMemberId, lastAttack: null, phase: MATCH_TURN_PHASE.attack, conqueredThisTurn: false }
+            : null,
         revision: opening.revision + 1,
     };
 }

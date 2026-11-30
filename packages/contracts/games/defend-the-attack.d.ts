@@ -41,16 +41,26 @@ export const MIN_DIE_VALUE: 1;
 export const INITIAL_TERRITORY_ARMIES: 1;
 export const LARGE_TROOP_VALUE: 5;
 export const MAX_COMBAT_DICE: 3;
+export const MIN_TERRITORY_ARMIES: 1;
 export const MIN_ARMIES_TO_ATTACK: 2;
 export const CONQUEST_TRANSFER_ARMIES: 1;
+export const MATCH_TURN_PHASE: Readonly<{ attack: 'attack'; movement: 'movement' }>;
 export const MATCH_COMBAT_ERROR_CODES: Readonly<{
     attackInvalid: 'MATCH_ATTACK_INVALID';
+    attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED';
+    movementInvalid: 'MATCH_MOVEMENT_INVALID';
+    movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED';
     stateChanged: 'MATCH_STATE_CHANGED';
     turnRequired: 'MATCH_TURN_REQUIRED';
 }>;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
 export function getInitialReinforcementCount(territoryCount: number): number;
 export function getCombatDiceCounts(attackingArmies: number, defendingArmies: number): { attacker: number; defender: number };
+export function getMovableArmyCount(territory: MatchTerritory): number;
+export function getArmyMovementRoutes(
+    territories: readonly MatchTerritory[], memberId: string, originId: DefendTheAttackTerritoryId,
+): Map<DefendTheAttackTerritoryId, readonly DefendTheAttackTerritoryId[]>;
+export function applyArmyMoves(territories: MatchTerritory[], memberId: string, moves: readonly MatchArmyMove[]): MatchTerritory[] | null;
 
 export type MatchPlayerColor = 'teal' | 'raspberry' | 'gold' | 'violet' | 'green' | 'blue';
 
@@ -95,10 +105,13 @@ export type MatchTerritory = {
 
 export type ReinforcementPlacement = Pick<MatchTerritory, 'territoryId' | 'armies'>;
 
-export type MatchAttackSelection = {
+export type MatchTerritoryPair = {
     fromTerritoryId: DefendTheAttackTerritoryId;
     toTerritoryId: DefendTheAttackTerritoryId;
 };
+
+export type MatchAttackSelection = MatchTerritoryPair;
+export type MatchArmyMove = MatchTerritoryPair & { armies: number };
 
 export type MatchAttackSide = { memberId: string; dice: number[]; losses: number };
 
@@ -112,6 +125,8 @@ export type MatchAttackResult = MatchAttackSelection & {
 export type MatchCombat = {
     turnMemberId: string | null;
     lastAttack: MatchAttackResult | null;
+    phase: (typeof MATCH_TURN_PHASE)[keyof typeof MATCH_TURN_PHASE];
+    conqueredThisTurn: boolean;
 };
 
 export type MatchOpening = {

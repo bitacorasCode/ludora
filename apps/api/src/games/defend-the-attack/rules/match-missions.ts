@@ -5,7 +5,7 @@ import {
     type MatchOpeningPlayer,
 } from '@ludora/contracts/games/defend-the-attack';
 
-import { shuffle } from './shuffle.js';
+import { shuffle } from '../../shared/shuffle.js';
 
 const REINFORCED_TERRITORY_COUNT = 18;
 const MIN_ARMIES_PER_REINFORCED_TERRITORY = 2;

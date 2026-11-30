@@ -8,7 +8,6 @@ type MatchTableProps = {
   players: MatchSeatPlayer[];
   memberId: string;
   isExpanded: boolean;
-  showStatusOnBoard: boolean;
   status: string;
   board: ReactNode;
   attackTray: ReactNode;
@@ -17,11 +16,12 @@ type MatchTableProps = {
   legend: ReactNode;
   missionControl: ReactNode;
   viewerControls: ReactNode;
+  endTurnControl: ReactNode;
 };
 
 export function MatchTable({
-  players, memberId, isExpanded, showStatusOnBoard, status, board, attackTray, hasVisibleAttack, diceRoll,
-  legend, missionControl, viewerControls,
+  players, memberId, isExpanded, status, board, attackTray, hasVisibleAttack, diceRoll,
+  legend, missionControl, viewerControls, endTurnControl,
 }: MatchTableProps) {
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
   const viewer = players[viewerIndex];
@@ -31,8 +31,9 @@ export function MatchTable({
   const right = opponents[0];
   const left = opponents.at(-1);
   const farSide = opponents.slice(1, -1).reverse();
-  const isStatusOverlaid = isExpanded || showStatusOnBoard;
   const hasDockedAttack = hasVisibleAttack && !isExpanded;
+  const hasEndTurnBelowBoard = !isExpanded && Boolean(endTurnControl);
+  const hasOpeningDieWithMission = Boolean(viewer?.roll && missionControl);
 
   return (
     <div className={cn(
@@ -41,15 +42,13 @@ export function MatchTable({
     )}>
       {attackTray}
       <div className={cn(
-        'col-span-full justify-self-center',
-        isStatusOverlaid && 'pointer-events-none z-10 row-start-3 flex w-[calc(100%-1rem)] flex-col items-center gap-2 self-end lg:col-span-1 lg:col-start-2',
-        isStatusOverlaid && !isExpanded && 'mb-2',
+        'pointer-events-none z-10 col-span-full row-start-3 flex w-[calc(100%-1rem)] flex-col items-center gap-2 self-end justify-self-center lg:col-span-1 lg:col-start-2',
+        !isExpanded && 'mb-2',
       )}>
         {diceRoll}
-        <p role='status' className={cn(
-          'text-center text-sm font-medium',
-          isStatusOverlaid ? 'rounded-lg border border-border bg-card px-3 py-1.5 text-card-foreground' : 'text-muted-foreground',
-        )}>{status}</p>
+        <p role='status' className='rounded-lg border border-border bg-card px-3 py-1.5 text-center text-sm font-medium text-card-foreground'>
+          {status}
+        </p>
       </div>
       <div className={cn(
         'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-2 lg:contents',
@@ -71,23 +70,49 @@ export function MatchTable({
       <div className={isExpanded ? 'pointer-events-auto absolute inset-0' : 'col-start-1 row-start-3 grid min-w-0 lg:contents'}>
         {board}
       </div>
-      {viewer && (
+      {(viewer || endTurnControl || (isExpanded && missionControl)) && (
         <div className={cn(
-          'z-10 row-start-4 min-w-0 max-w-full justify-self-center lg:col-start-2',
+          'z-10 col-span-full row-start-4 grid w-full min-w-0 gap-x-2',
+          isExpanded ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-center' : 'items-start gap-y-2 lg:col-span-1 lg:col-start-2',
+          hasEndTurnBelowBoard && 'lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
           hasDockedAttack && 'max-lg:row-start-5',
         )}>
-          <MatchSeat player={viewer}>{viewerControls}</MatchSeat>
+          {isExpanded && viewerControls && (
+            <div className='col-span-full row-start-1 mb-2 min-w-0 max-w-full justify-self-center [&_button]:pointer-events-auto'>
+              {viewerControls}
+            </div>
+          )}
+          {isExpanded && missionControl && (
+            <div className={cn(
+              'pointer-events-auto col-start-1 row-start-2 justify-self-start',
+              hasOpeningDieWithMission && 'max-sm:row-start-3 max-sm:mt-2',
+            )}>{missionControl}</div>
+          )}
+          {endTurnControl && (
+            <div className={cn(
+              'min-w-0 max-w-full justify-self-end',
+              isExpanded ? 'col-start-3 row-start-2' : 'lg:col-start-3 lg:row-start-1',
+            )}>{endTurnControl}</div>
+          )}
+          {viewer && (
+            <div className={cn(
+              'min-w-0 max-w-full justify-self-center',
+              isExpanded && 'col-start-2 row-start-2',
+              isExpanded && hasOpeningDieWithMission && 'max-sm:col-span-full max-sm:col-start-1',
+              hasEndTurnBelowBoard && 'lg:col-start-2 lg:row-start-1',
+            )}>
+              <MatchSeat player={viewer}>{!isExpanded && viewerControls}</MatchSeat>
+            </div>
+          )}
         </div>
       )}
       <div className={cn(
         'row-start-5 min-w-0',
         hasDockedAttack && 'max-lg:row-start-6',
-        isExpanded ? 'z-10 col-span-full flex flex-wrap items-end gap-2' : 'lg:col-start-2',
+        isExpanded ? 'z-10 col-span-full' : 'lg:col-start-2',
       )}>
-        {missionControl && (
-          <div className={isExpanded ? 'pointer-events-auto' : 'fixed bottom-3 left-3 z-30'}>{missionControl}</div>
-        )}
-        <div className={isExpanded ? 'min-w-0 flex-1 basis-80 rounded-lg border border-border bg-card px-2 py-1.5 sm:px-3' : undefined}>
+        {!isExpanded && missionControl && <div className='fixed bottom-3 left-3 z-30'>{missionControl}</div>}
+        <div className={isExpanded ? 'min-w-0 rounded-lg border border-border bg-card px-2 py-1.5 sm:px-3' : undefined}>
           {legend}
         </div>
       </div>

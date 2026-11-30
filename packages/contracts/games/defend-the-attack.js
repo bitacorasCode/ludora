@@ -140,21 +140,80 @@ export const INITIAL_TERRITORY_ARMIES = 1;
 export const LARGE_TROOP_VALUE = 5;
 
 export const MAX_COMBAT_DICE = 3;
-const ARMIES_LEFT_BEHIND = 1;
-export const MIN_ARMIES_TO_ATTACK = ARMIES_LEFT_BEHIND + 1;
+export const MIN_TERRITORY_ARMIES = 1;
+export const MIN_ARMIES_TO_ATTACK = MIN_TERRITORY_ARMIES + 1;
 export const CONQUEST_TRANSFER_ARMIES = 1;
+
+export const MATCH_TURN_PHASE = Object.freeze({
+    attack: 'attack',
+    movement: 'movement',
+});
 
 export const MATCH_COMBAT_ERROR_CODES = Object.freeze({
     attackInvalid: 'MATCH_ATTACK_INVALID',
+    attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED',
+    movementInvalid: 'MATCH_MOVEMENT_INVALID',
+    movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED',
     stateChanged: 'MATCH_STATE_CHANGED',
     turnRequired: 'MATCH_TURN_REQUIRED',
 });
 
 export function getCombatDiceCounts(attackingArmies, defendingArmies) {
     return {
-        attacker: Math.min(MAX_COMBAT_DICE, attackingArmies - ARMIES_LEFT_BEHIND),
+        attacker: Math.min(MAX_COMBAT_DICE, attackingArmies - MIN_TERRITORY_ARMIES),
         defender: Math.min(MAX_COMBAT_DICE, defendingArmies),
     };
+}
+
+export function getMovableArmyCount(territory) {
+    return Math.max(0, territory.armies - MIN_TERRITORY_ARMIES);
+}
+
+export function getArmyMovementRoutes(territories, memberId, originId) {
+    const owned = new Set(territories.filter(({ memberId: owner }) => owner === memberId).map(({ territoryId }) => territoryId));
+    if (!owned.has(originId)) return new Map();
+
+    const routes = new Map([[originId, [originId]]]);
+    const queue = [originId];
+
+    for (let index = 0; index < queue.length; index += 1) {
+        const territory = queue[index];
+        const route = routes.get(territory);
+
+        for (const neighbor of getTerritoryNeighbors(territory)) {
+            if (!owned.has(neighbor) || routes.has(neighbor)) continue;
+
+            routes.set(neighbor, [...route, neighbor]);
+            queue.push(neighbor);
+        }
+    }
+
+    routes.delete(originId);
+    return routes;
+}
+
+export function applyArmyMoves(territories, memberId, moves) {
+    if (!moves.length) return territories;
+
+    const board = new Map(territories.map((territory) => [territory.territoryId, territory]));
+    const routesByOrigin = new Map();
+
+    for (const { fromTerritoryId, toTerritoryId, armies } of moves) {
+        const origin = board.get(fromTerritoryId);
+        const target = board.get(toTerritoryId);
+        if (!origin || !target || !Number.isSafeInteger(armies) || armies < 1 || armies > getMovableArmyCount(origin)) {
+            return null;
+        }
+
+        const routes = routesByOrigin.get(fromTerritoryId) ?? getArmyMovementRoutes(territories, memberId, fromTerritoryId);
+        if (!routes.has(toTerritoryId)) return null;
+
+        routesByOrigin.set(fromTerritoryId, routes);
+        board.set(fromTerritoryId, { ...origin, armies: origin.armies - armies });
+        board.set(toTerritoryId, { ...target, armies: target.armies + armies });
+    }
+
+    return [...board.values()];
 }
 
 const MIN_INITIAL_REINFORCEMENTS = 3;

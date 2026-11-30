@@ -6,12 +6,12 @@ type MatchCombatControlsProps = {
   isCombatTurn: boolean;
   isSubmitting: boolean;
   hasAttackResult: boolean;
-  onEndTurn: () => void;
+  onBeginMovement: () => void;
   onViewLastAttack: () => void;
 };
 
 export function MatchCombatControls({
-  isCombatTurn, isSubmitting, hasAttackResult, onEndTurn, onViewLastAttack,
+  isCombatTurn, isSubmitting, hasAttackResult, onBeginMovement, onViewLastAttack,
 }: MatchCombatControlsProps) {
   const t = useTranslations('DefendTheAttack.combat');
 
@@ -25,8 +25,8 @@ export function MatchCombatControls({
         </Button>
       )}
       {isCombatTurn && (
-        <Button type='button' onClick={onEndTurn} disabled={isSubmitting}>
-          {t('endTurn')}
+        <Button type='button' variant='outline' onClick={onBeginMovement} disabled={isSubmitting}>
+          {t('movementStart')}
         </Button>
       )}
     </div>

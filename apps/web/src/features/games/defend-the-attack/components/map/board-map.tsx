@@ -2,30 +2,36 @@
 
 import type { DefendTheAttackTerritoryId, MatchAttackResult, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 
 import type { useTerritorySelection } from '../../hooks/use-territory-selection';
 import { BoardAttackHighlight } from './board-attack-highlight';
 import type { BoardArtwork } from './board-map-config';
+import { BoardMovementRoute } from './board-movement-route';
 import { BoardSeaRoutes } from './board-sea-routes';
 import { BoardTerritories } from './board-territories';
 import { BoardTerritoryLabels } from './board-territory-labels';
 import { BoardTroops } from './board-troops';
 
 type BoardMapProps = {
+  ref?: Ref<SVGSVGElement>;
   artwork: BoardArtwork;
   territories: MatchTerritory[];
   playerColors: Readonly<Record<string, string>>;
   selection: ReturnType<typeof useTerritorySelection>;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
   attack?: MatchAttackResult | null;
+  movementRoute?: readonly DefendTheAttackTerritoryId[] | null;
   onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 };
 
-export function BoardMap({ artwork, territories, playerColors, selection, reinforcementTargets, attack, onAdjustArmies }: BoardMapProps) {
+export function BoardMap({
+  ref, artwork, territories, playerColors, selection, reinforcementTargets, attack, movementRoute, onAdjustArmies,
+}: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
   const { selected, neighbors, selectTerritory, setSelected, clearSelection } = selection;
   const { x, y, width, height } = artwork.frame;
+  const isMoving = movementRoute !== undefined;
 
   function territoryName(territory: DefendTheAttackTerritoryId) {
     return t(`territories.${territory}`).replaceAll('\n', ' ');
@@ -44,9 +50,21 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
     onAdjustArmies(territory, delta);
   }
 
+  function getSelectionAnnouncement() {
+    if (!selected || reinforcementTargets) return null;
+    if (movementRoute) return t('combat.movementPath', { path: movementRoute.map(territoryName).join(' → ') });
+
+    const territory = territoryName(selected);
+    const targets = [...neighbors].map(territoryName).join(', ');
+    if (isMoving) return targets ? t('combat.movementReachable', { territory, targets }) : null;
+
+    return t('selection', { territory, neighbors: targets });
+  }
+
   return (
     <>
       <svg
+        ref={ref}
         viewBox={`${x} ${y} ${width} ${height}`}
         width={width}
         height={height}
@@ -62,6 +80,7 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
         <BoardTerritories
           artwork={artwork}
           selected={selected}
+          destination={movementRoute?.at(-1)}
           neighbors={neighbors}
           territoryName={territoryName}
           onSelect={selectTerritory}
@@ -74,18 +93,14 @@ export function BoardMap({ artwork, territories, playerColors, selection, reinfo
               <text key={id} {...position}>{t(`oceans.${id}`)}</text>
             ))}
           </g>
-          <BoardSeaRoutes artwork={artwork} selected={reinforcementTargets ? null : selected} />
+          <BoardSeaRoutes artwork={artwork} selected={reinforcementTargets || isMoving ? null : selected} />
           {attack && <BoardAttackHighlight key={attack.revision} attack={attack} artwork={artwork} playerColors={playerColors} />}
+          {movementRoute && <BoardMovementRoute route={movementRoute} artwork={artwork} />}
           <BoardTroops positions={artwork.troopPositions} territories={territories} playerColors={playerColors} />
           <BoardTerritoryLabels artwork={artwork} />
         </g>
       </svg>
-      <p role='status' className='sr-only'>
-        {selected && !reinforcementTargets && t('selection', {
-          territory: territoryName(selected),
-          neighbors: [...neighbors].map(territoryName).join(', '),
-        })}
-      </p>
+      <p role='status' className='sr-only'>{getSelectionAnnouncement()}</p>
     </>
   );
 }

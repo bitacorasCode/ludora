@@ -13,6 +13,7 @@ const SELECTION_STROKE = '#17272d';
 type BoardTerritoriesProps = {
   artwork: Pick<BoardArtwork, 'continents' | 'territories'>;
   selected: DefendTheAttackTerritoryId | null;
+  destination?: DefendTheAttackTerritoryId;
   neighbors: ReadonlySet<DefendTheAttackTerritoryId>;
   territoryName: (territory: DefendTheAttackTerritoryId) => string;
   onSelect: (territory: DefendTheAttackTerritoryId) => void;
@@ -21,15 +22,19 @@ type BoardTerritoriesProps = {
 };
 
 export function BoardTerritories({
-  artwork, selected, neighbors, territoryName, onSelect, onAdjustArmies, reinforcementTargets,
+  artwork, selected, destination, neighbors, territoryName, onSelect, onAdjustArmies, reinforcementTargets,
 }: BoardTerritoriesProps) {
-  function handleClick(event: MouseEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
-    if (reinforcementTargets?.has(territory)) {
-      if (!event.ctrlKey) onAdjustArmies(territory, 1);
+  function activateTerritory(territory: DefendTheAttackTerritoryId, delta: 1 | -1 = 1) {
+    if (reinforcementTargets) {
+      if (reinforcementTargets.has(territory)) onAdjustArmies(territory, delta);
       return;
     }
 
     onSelect(territory);
+  }
+
+  function handleClick(event: MouseEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
+    if (!event.ctrlKey) activateTerritory(territory);
   }
 
   function handleContextMenu(event: MouseEvent<SVGPathElement>, territory: DefendTheAttackTerritoryId) {
@@ -45,7 +50,7 @@ export function BoardTerritories({
     if (event.key !== 'Enter' && event.key !== ' ') return;
 
     event.preventDefault();
-    if (!event.repeat) onSelect(territory);
+    if (!event.repeat) activateTerritory(territory, event.shiftKey ? -1 : 1);
   }
 
   return continents.map((continent) => (
@@ -53,7 +58,7 @@ export function BoardTerritories({
       strokeLinejoin='round' fillRule='evenodd'>
       {DEFEND_THE_ATTACK_CONTINENTS[continent].map((territory) => {
         const { path, fill } = artwork.territories[territory];
-        const isSelected = territory === selected;
+        const isSelected = territory === selected || territory === destination;
         const isNeighbor = reinforcementTargets === null && neighbors.has(territory);
         const isMuted = reinforcementTargets
           ? !reinforcementTargets.has(territory) && !isSelected

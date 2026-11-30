@@ -30,15 +30,22 @@ export const initialPlacementSchema = matchMemberSchema.extend({
 
 export const guestInitialPlacementSchema = initialPlacementSchema.extend(guestRoomAccessSchema.shape);
 
-export const endTurnSchema = matchMemberSchema.extend({
+export const turnRequestSchema = matchMemberSchema.extend({
     expectedRevision: z.int().nonnegative(),
 });
 
-export const attackSchema = endTurnSchema.extend({
+const territoryPairSchema = z.strictObject({
     fromTerritoryId: territoryIdSchema,
     toTerritoryId: territoryIdSchema,
 });
 
+export const attackSchema = turnRequestSchema.extend(territoryPairSchema.shape);
+
+export const endTurnSchema = turnRequestSchema.extend({
+    moves: z.array(territoryPairSchema.extend({ armies: z.int().positive() })).default([]),
+});
+
+export const guestTurnRequestSchema = turnRequestSchema.extend(guestRoomAccessSchema.shape);
 export const guestEndTurnSchema = endTurnSchema.extend(guestRoomAccessSchema.shape);
 export const guestAttackSchema = attackSchema.extend(guestRoomAccessSchema.shape);
 
@@ -50,6 +57,8 @@ export type GuestOpeningRollDto = z.infer<typeof guestOpeningRollSchema>;
 export type InitialPlacementDto = z.infer<typeof initialPlacementSchema>;
 export type GuestInitialPlacementDto = z.infer<typeof guestInitialPlacementSchema>;
 export type EndTurnDto = z.infer<typeof endTurnSchema>;
+export type TurnRequestDto = z.infer<typeof turnRequestSchema>;
+export type GuestTurnRequestDto = z.infer<typeof guestTurnRequestSchema>;
 export type AttackDto = z.infer<typeof attackSchema>;
 export type GuestEndTurnDto = z.infer<typeof guestEndTurnSchema>;
 export type GuestAttackDto = z.infer<typeof guestAttackSchema>;

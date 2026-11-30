@@ -1,3 +1,4 @@
+import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
 import {
     Body,
     Controller,
@@ -15,6 +16,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../../auth/types/authenticated-request.js';
 import { RateLimitGuard } from '../../common/guards/index.js';
 import { getGuestIdentity } from '../../rooms/room-member-identity.js';
+import { getRoomMatchRoute } from '../shared/room-match-route.js';
 import { DefendTheAttackService } from './defend-the-attack.service.js';
 import {
     type AttackDto,
@@ -31,15 +33,19 @@ import {
     guestOpeningColorSchema,
     type GuestOpeningRollDto,
     guestOpeningRollSchema,
+    type GuestTurnRequestDto,
+    guestTurnRequestSchema,
     type InitialPlacementDto,
     initialPlacementSchema,
     type OpeningColorDto,
     openingColorSchema,
     type OpeningRollDto,
     openingRollSchema,
+    type TurnRequestDto,
+    turnRequestSchema,
 } from './defend-the-attack-requests.js';
 
-@Controller('rooms/:roomId/match')
+@Controller(getRoomMatchRoute(DEFEND_THE_ATTACK_GAME_ID))
 export class DefendTheAttackController {
     constructor(private readonly game: DefendTheAttackService) {}
 
@@ -156,5 +162,28 @@ export class DefendTheAttackController {
         @Body({ schema: guestEndTurnSchema }) { guestCredential, ...data }: GuestEndTurnDto,
     ) {
         return this.game.endTurn(roomId, getGuestIdentity(roomId, guestCredential), data);
+    }
+
+    @Post('turn/movement')
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    startMovement(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: turnRequestSchema }) data: TurnRequestDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.game.startMovement(roomId, { userId }, data);
+    }
+
+    @Post('turn/movement/guest')
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    guestStartMovement(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestTurnRequestSchema }) { guestCredential, ...data }: GuestTurnRequestDto,
+    ) {
+        return this.game.startMovement(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 }

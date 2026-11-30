@@ -3,7 +3,7 @@
     animation: board-die-settle var(--roll-duration) cubic-bezier(0.24, 0.76, 0.34, 1) both;
   }
 
-  [data-board-die-rolling]:nth-child(even) {
+  li:nth-child(even) > [data-board-die-rolling] {
     --roll-direction: -1;
   }
 }
