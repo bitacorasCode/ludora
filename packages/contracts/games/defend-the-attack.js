@@ -147,6 +147,7 @@ export const CONQUEST_TRANSFER_ARMIES = 1;
 export const MATCH_TURN_PHASE = Object.freeze({
     attack: 'attack',
     movement: 'movement',
+    reinforcements: 'reinforcements',
 });
 
 export const MATCH_COMBAT_ERROR_CODES = Object.freeze({
@@ -154,6 +155,9 @@ export const MATCH_COMBAT_ERROR_CODES = Object.freeze({
     attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED',
     movementInvalid: 'MATCH_MOVEMENT_INVALID',
     movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED',
+    reinforcementInvalid: 'MATCH_REINFORCEMENT_INVALID',
+    reinforcementPhaseRequired: 'MATCH_REINFORCEMENT_PHASE_REQUIRED',
+    reinforcementsRequired: 'MATCH_REINFORCEMENTS_REQUIRED',
     stateChanged: 'MATCH_STATE_CHANGED',
     turnRequired: 'MATCH_TURN_REQUIRED',
 });
@@ -216,11 +220,11 @@ export function applyArmyMoves(territories, memberId, moves) {
     return [...board.values()];
 }
 
-const MIN_INITIAL_REINFORCEMENTS = 3;
-const TERRITORIES_PER_INITIAL_REINFORCEMENT = 2;
+const MIN_REINFORCEMENTS = 3;
+const TERRITORIES_PER_REINFORCEMENT = 2;
 
-export function getInitialReinforcementCount(territoryCount) {
-    return Math.max(MIN_INITIAL_REINFORCEMENTS, Math.floor(territoryCount / TERRITORIES_PER_INITIAL_REINFORCEMENT));
+export function getReinforcementCount(territoryCount) {
+    return Math.max(MIN_REINFORCEMENTS, Math.floor(territoryCount / TERRITORIES_PER_REINFORCEMENT));
 }
 
 export const MATCH_PLAYER_COLORS = Object.freeze({

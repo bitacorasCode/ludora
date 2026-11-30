@@ -12,7 +12,7 @@ type ErrorTranslator = {
   has: (key: string) => boolean;
 };
 
-type ActionErrorToastOptions = {
+export type ActionErrorToastOptions = {
   title: string;
   featureErrors?: ErrorTranslator;
 };

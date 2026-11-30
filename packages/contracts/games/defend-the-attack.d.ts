@@ -44,17 +44,20 @@ export const MAX_COMBAT_DICE: 3;
 export const MIN_TERRITORY_ARMIES: 1;
 export const MIN_ARMIES_TO_ATTACK: 2;
 export const CONQUEST_TRANSFER_ARMIES: 1;
-export const MATCH_TURN_PHASE: Readonly<{ attack: 'attack'; movement: 'movement' }>;
+export const MATCH_TURN_PHASE: Readonly<{ attack: 'attack'; movement: 'movement'; reinforcements: 'reinforcements' }>;
 export const MATCH_COMBAT_ERROR_CODES: Readonly<{
     attackInvalid: 'MATCH_ATTACK_INVALID';
     attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED';
     movementInvalid: 'MATCH_MOVEMENT_INVALID';
     movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED';
+    reinforcementInvalid: 'MATCH_REINFORCEMENT_INVALID';
+    reinforcementPhaseRequired: 'MATCH_REINFORCEMENT_PHASE_REQUIRED';
+    reinforcementsRequired: 'MATCH_REINFORCEMENTS_REQUIRED';
     stateChanged: 'MATCH_STATE_CHANGED';
     turnRequired: 'MATCH_TURN_REQUIRED';
 }>;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
-export function getInitialReinforcementCount(territoryCount: number): number;
+export function getReinforcementCount(territoryCount: number): number;
 export function getCombatDiceCounts(attackingArmies: number, defendingArmies: number): { attacker: number; defender: number };
 export function getMovableArmyCount(territory: MatchTerritory): number;
 export function getArmyMovementRoutes(
@@ -126,6 +129,7 @@ export type MatchCombat = {
     turnMemberId: string | null;
     lastAttack: MatchAttackResult | null;
     phase: (typeof MATCH_TURN_PHASE)[keyof typeof MATCH_TURN_PHASE];
+    round: number;
     conqueredThisTurn: boolean;
 };
 

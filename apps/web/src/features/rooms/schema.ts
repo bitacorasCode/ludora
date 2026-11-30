@@ -1,9 +1,9 @@
-import { DEFEND_THE_ATTACK_GAME_ID, type GameId, MIL_GAME_ID } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID, type GameId, THOUSAND_GAME_ID } from '@ludora/contracts/games';
 import { z } from 'zod';
 
 import { matchMissionSchema, matchOpeningSchema } from '@/features/games/defend-the-attack/schema';
-import { milMatchViewSchema } from '@/features/games/mil/schema';
 import { gameIdSchema } from '@/features/games/schema';
+import { thousandMatchViewSchema } from '@/features/games/thousand/schema';
 
 export const roomIdSchema = z.uuid();
 export const roomInviteCodeSchema = z.uuidv4();
@@ -41,8 +41,8 @@ export const roomMatchViewSchema = z.discriminatedUnion('gameId', [
         viewerMission: matchMissionSchema.nullable(),
     }),
     z.object({
-        gameId: z.literal(MIL_GAME_ID),
-        state: milMatchViewSchema,
+        gameId: z.literal(THOUSAND_GAME_ID),
+        state: thousandMatchViewSchema,
     }),
 ]);
 

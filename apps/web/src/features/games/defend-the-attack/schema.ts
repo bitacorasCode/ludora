@@ -73,6 +73,7 @@ export const matchOpeningSchema = z.object({
         turnMemberId: z.uuid().nullable(),
         lastAttack: attackResultSchema.nullable(),
         phase: z.enum(MATCH_TURN_PHASE),
+        round: z.int().positive(),
         conqueredThisTurn: z.boolean(),
     }).nullable(),
 }) satisfies z.ZodType<MatchOpening>;
@@ -100,7 +101,7 @@ export const openingRollSchema = matchRequestSchema.extend({
     round: z.int().positive(),
 });
 
-export const initialPlacementSchema = matchRequestSchema.extend({
+export const reinforcementPlacementSchema = turnRequestSchema.extend({
     placements: z.array(z.object({ territoryId: territoryIdSchema, armies: z.int().positive() }))
         .min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
 });

@@ -181,20 +181,26 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/match/territorial-conquest/color/guest` | Internal. Reserves a color using the same fields and the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/roll` | Records an opening die roll for the authenticated `memberId` in the specified `matchId` and `round`. Returns the current opening state (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/roll/guest` | Internal. Records an opening die roll using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/territorial-conquest/placement` | Confirms the initial reinforcement turn for the authenticated `memberId` using `matchId` and `placements`. Returns the updated opening state (`200`). |
-| `POST` | `/rooms/:roomId/match/territorial-conquest/placement/guest` | Internal. Confirms initial reinforcements using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/placement` | Confirms initial or start-of-turn reinforcements using `memberId`, `matchId`, `expectedRevision`, and `placements`. Returns the updated match state (`200`). |
+| `POST` | `/rooms/:roomId/match/territorial-conquest/placement/guest` | Internal. Confirms reinforcements using the same fields and the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/attack` | Resolves an attack from `fromTerritoryId` to `toTerritoryId` for `memberId` at the submitted `expectedRevision`. Returns the updated match state (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/attack/guest` | Internal. Resolves the same attack using the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/turn/movement` | Starts the authenticated member's movement phase at the submitted `expectedRevision` (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/turn/movement/guest` | Internal. Starts movement using the guest's `guestCredential` (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/turn/end` | Applies the ordered `moves` and ends the authenticated member's turn at the submitted `expectedRevision`. Returns the updated match state (`200`). |
 | `POST` | `/rooms/:roomId/match/territorial-conquest/turn/end/guest` | Internal. Ends the turn using the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/first-player` | Draws a card for the authenticated `memberId` to decide who plays first, using `matchId` and `round`. Returns the viewer's table (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/first-player/guest` | Internal. Draws for the first turn using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/draw` | Takes the top card of the stock or the whole discard pile, chosen with `source`, at the submitted `expectedRevision`. Returns the viewer's table (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/draw/guest` | Internal. Draws using the same fields and the guest's `guestCredential` (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/discard` | Discards `cardId` from the authenticated member's hand and passes the turn, at the submitted `expectedRevision` (`200`). |
-| `POST` | `/rooms/:roomId/match/mil/discard/guest` | Internal. Discards using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/first-player` | Draws a card for the authenticated `memberId` to decide who plays first, using `matchId` and `round`. Returns the viewer's table (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/first-player/guest` | Internal. Draws for the first turn using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/draw` | Takes the top card of the stock or the whole discard pile, chosen with `source`, at the submitted `expectedRevision`. Returns the viewer's table (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/draw/guest` | Internal. Draws using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/discard` | Discards `cardId` from the authenticated member's hand and passes the turn, at the submitted `expectedRevision` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/discard/guest` | Internal. Discards using the same fields and the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/initial` | Lays down the first three trios, sent as `groups` of card IDs, at the submitted `expectedRevision` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/initial/guest` | Internal. Lays down the first trios using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/group` | Lays down a new group from `cardIds` after the player's first lay-down (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/group/guest` | Internal. Lays down a group using the guest's `guestCredential` (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/add` | Adds `cardIds` to the table group `meldId`, owned by any player (`200`). |
+| `POST` | `/rooms/:roomId/match/thousand/meld/add/guest` | Internal. Adds cards using the guest's `guestCredential` (`200`). |
 
 DTOs reject unexpected fields. Password confirmation belongs to the web form and
 must not be sent in registration or password-reset bodies. Shared validation,
@@ -272,10 +278,15 @@ Each move requires a continuous land or sea route through territories owned by
 the player and leaves at least one army at the origin. Movement and turn
 advancement commit together.
 Ending the turn advances in seat order and skips players without territory.
-Automated combat and movement coverage is deferred until requested.
+Starting with the second combat round, each turn requires reinforcements
+before attacking. The API applies the same formula and validates the exact
+allocation against the territories the player owns and the current match
+revision. Confirming placement opens the attack phase for the same player.
+Automated combat, start-of-turn reinforcement, and movement coverage is
+deferred until requested.
 
-Mil is played with two standard decks and four jokers, for two to five
-players. Jokers and red aces are wildcards (`isMilWildcard`); black aces are
+Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five
+players. Jokers and red aces are wildcards (`isThousandWildcard`); black aces are
 ordinary cards. The match row stores the complete state, including the stock order
 and every hand. Room reads and move responses return only the viewer's table,
 built by `toMilMatchView`. It contains the viewer's own hand, card counts for
@@ -288,9 +299,19 @@ players to another draw. The winner's previous seat deals 12 cards to everyone
 from a fresh shuffle and turns up the first discard. Turns pass in seat order.
 On each turn, the player draws either the top card of the stock or the whole
 discard pile, then discards any card from their hand. Each move checks the
-match revision and turn step under the room lock. Laying down, finishing a
-round, scoring, and rebuilding an empty stock are not implemented yet.
-Automated Mil coverage is deferred until requested.
+match revision and turn step under the room lock. Laying down and adding cards
+happen between the draw and the discard. Nobody can lay down during the first
+lap, while `turnNumber` is at most the number of players. The first lay-down is
+exactly three trios of exactly three cards, each three of a kind or a pair plus
+one wildcard, and nothing else can be played that turn. From the next turn the
+player can lay down groups of three or more cards and add cards to any group on
+the table, their own or another player's. Every group keeps one rank and at
+most one wildcard; wildcards stay on the table once played. The group rules
+live in `getThousandGroupProblem` so the web app validates drafts the same way.
+A player who runs out of cards, by discarding the last one or by laying
+everything down, wins and the match moves to `finished`. Scoring and rebuilding
+an empty stock are not implemented yet.
+Automated Thousand coverage is deferred until requested.
 
 Deferred room coverage includes creation authorization, private reads, duplicate
 joins, guest access, concurrent requests for the final seat, leaving, and host

@@ -87,4 +87,4 @@
   `<game>/server/`.
 - Reuse helpers in `apps/api/src/games/shared` (such as `shuffle`) instead of
   copying them.
-- Type a game's room with its alias (`DefendTheAttackRoom`, `MilRoom`).
+- Type a game's room with its alias (`DefendTheAttackRoom`, `ThousandRoom`).

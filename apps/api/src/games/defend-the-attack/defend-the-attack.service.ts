@@ -9,13 +9,13 @@ import type { RoomMatchSetup } from '../../rooms/room-moderation.service.js';
 import { ROOM_TRANSACTION_OPTIONS } from '../../rooms/room-transaction.js';
 import { RoomsService } from '../../rooms/rooms.service.js';
 import type {
-    AttackDto, EndTurnDto, InitialPlacementDto, MatchMemberDto, OpeningColorDto, OpeningRollDto, TurnRequestDto,
+    AttackDto, EndTurnDto, MatchMemberDto, OpeningColorDto, OpeningRollDto, ReinforcementPlacementDto, TurnRequestDto,
 } from './defend-the-attack-requests.js';
 import { DefendTheAttackRepository } from './repositories/defend-the-attack.repository.js';
 import { resolveAttack } from './rules/combat.js';
 import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
-import { recordInitialPlacement } from './rules/initial-placement.js';
 import { dealMatchMissions } from './rules/match-missions.js';
+import { recordReinforcementPlacement } from './rules/reinforcement-placement.js';
 import { advanceTurn, startArmyMovement } from './rules/turns.js';
 
 @Injectable()
@@ -51,9 +51,9 @@ export class DefendTheAttackService {
             (opening) => recordOpeningRoll(opening, data.memberId, data.round));
     }
 
-    placeInitialReinforcements(roomId: string, identity: RoomMemberIdentity, data: InitialPlacementDto) {
+    placeReinforcements(roomId: string, identity: RoomMemberIdentity, data: ReinforcementPlacementDto) {
         return this.updateOpening(roomId, identity, data,
-            (opening) => recordInitialPlacement(opening, data.memberId, data.placements));
+            (opening) => recordReinforcementPlacement(opening, data.memberId, data.expectedRevision, data.placements));
     }
 
     attack(roomId: string, identity: RoomMemberIdentity, data: AttackDto) {

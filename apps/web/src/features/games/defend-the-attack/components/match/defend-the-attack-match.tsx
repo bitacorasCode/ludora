@@ -9,9 +9,9 @@ import { cn } from '@/lib/utils';
 
 import { useArmyMovement } from '../../hooks/use-army-movement';
 import { useAttackFeedback } from '../../hooks/use-attack-feedback';
-import { useInitialPlacement } from '../../hooks/use-initial-placement';
 import { useMatchAttack } from '../../hooks/use-match-attack';
 import { useMatchState } from '../../hooks/use-match-state';
+import { useReinforcementPlacement } from '../../hooks/use-reinforcement-placement';
 import { useTerritorySelection } from '../../hooks/use-territory-selection';
 import type { DefendTheAttackRoom } from '../../types';
 import { BoardViewport } from '../board-viewport';
@@ -23,10 +23,10 @@ import { MatchAttackTray } from './combat/match-attack-tray';
 import { MatchCombatControls } from './combat/match-combat-controls';
 import { MatchEndTurnButton } from './combat/match-end-turn-button';
 import { MatchMovementControls } from './combat/match-movement-controls';
-import { InitialPlacementControls } from './initial-placement-controls';
 import { MatchColorPicker } from './match-color-picker';
 import { MatchMissionNotice } from './match-mission-notice';
 import { MatchTable } from './match-table';
+import { ReinforcementPlacementControls } from './reinforcement-placement-controls';
 
 type DefendTheAttackMatchProps = {
   roomId: string;
@@ -44,11 +44,12 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   const [isExpanded, setIsExpanded] = useState(false);
   const boardRef = useRef<SVGSVGElement>(null);
   const {
-    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, canAttack, canMove, isMovementPhase, isSubmitting,
+    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, canAttack, canMove,
+    isReinforcementPhase, isMovementPhase, isSubmitting,
     chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
   } = useMatchState(roomId, room);
   const selection = useTerritorySelection();
-  const placement = useInitialPlacement(opening.territories, canPlace ? memberId : null,
+  const placement = useReinforcementPlacement(opening, canPlace ? memberId : null,
     isSubmitting, confirmPlacement);
   const attack = useMatchAttack({ opening, memberId, isCombatTurn: canAttack, isSubmitting, selection, onConfirm: confirmAttack });
   const movement = useArmyMovement({ opening, memberId, canMove, isSubmitting, selection });
@@ -68,7 +69,8 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   });
   const playerColors = Object.fromEntries(players.flatMap(({ memberId, color }) => color ? [[memberId, color]] : []));
   const claimedColors = new Set(opening.players.flatMap(({ color }) => color ? [color] : []));
-  const placementPlayer = players.find((player) => player.memberId === opening.initialPlacementMemberId);
+  const placementMemberId = isReinforcementPhase ? opening.combat?.turnMemberId : opening.initialPlacementMemberId;
+  const placementPlayer = players.find((player) => player.memberId === placementMemberId);
   const combatPlayer = players.find((player) => player.memberId === opening.combat?.turnMemberId);
   const isChoosingColors = claimedColors.size < players.length;
 
@@ -105,15 +107,18 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   }
 
   function getStatus() {
-    if (opening.combat) return getCombatStatus();
-    if (isChoosingColors) return t(canChooseColor ? 'chooseColor' : 'waitingForColors');
     if (canPlace) return reinforcement('remaining', { remaining: placement.remaining, total: placement.total });
     if (placementPlayer) return reinforcement('otherTurn', { name: placementPlayer.name });
+    if (opening.combat) return getCombatStatus();
+    if (isChoosingColors) return t(canChooseColor ? 'chooseColor' : 'waitingForColors');
     if (!viewerMission && opening.eligibleMemberIds.includes(memberId)) return missions('dealing');
     return t(opening.round > 1 ? 'tie' : 'prompt');
   }
 
   function renderViewerControls() {
+    if (canPlace) return <ReinforcementPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
+      isSubmitting={isSubmitting} undo={undoArmyChange} confirm={placement.confirm}
+      reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
     if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={isSubmitting} undo={undoArmyChange}
       reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
     if (opening.combat) {
@@ -122,8 +127,6 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
         onViewLastAttack={feedback.review} />;
     }
     if (canChooseColor) return <MatchColorPicker claimedColors={claimedColors} isSubmitting={isSubmitting} onChoose={chooseColor} />;
-    if (canPlace) return <InitialPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
-      isSubmitting={isSubmitting} undo={undoArmyChange} confirm={placement.confirm} />;
     if (!canRoll) return null;
 
     return (

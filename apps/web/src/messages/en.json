@@ -33,13 +33,13 @@
     "Catalog": {
         "description": "Game catalog for Ludora, an online board game platform in development.",
         "games": {
-            "mil": {
-                "description": "Card game played with two standard decks. Build trios and lay down before everyone else.",
-                "title": "Mil"
-            },
             "territorial-conquest": {
                 "description": "Take turns competing for territories on a world map. Dice resolve battles.",
                 "title": "Defend The Attack"
+            },
+            "thousand": {
+                "description": "Card game played with two standard decks. Build trios and lay down before everyone else.",
+                "title": "Thousand"
             }
         },
         "inDevelopment": "In development",
@@ -102,6 +102,9 @@
                 "MATCH_ATTACK_PHASE_REQUIRED": "The attack phase has ended for this turn.",
                 "MATCH_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
                 "MATCH_MOVEMENT_PHASE_REQUIRED": "Enter the movement phase before moving armies.",
+                "MATCH_REINFORCEMENT_INVALID": "Place all assigned reinforcements in your own territories.",
+                "MATCH_REINFORCEMENT_PHASE_REQUIRED": "Place reinforcements at the start of your turn.",
+                "MATCH_REINFORCEMENTS_REQUIRED": "Confirm your reinforcements before continuing.",
                 "MATCH_STATE_CHANGED": "The board changed. Review it and try again.",
                 "MATCH_TURN_REQUIRED": "Wait until it's your turn."
             },
@@ -174,7 +177,6 @@
             },
             "colorTaken": "{color}, already taken",
             "dieResult": "Rolled {value}",
-            "placementError": "We couldn't save your reinforcements.",
             "prompt": "Roll to decide who plays first.",
             "roll": "Roll die",
             "rollError": "We couldn't roll the die.",
@@ -185,7 +187,8 @@
         "reinforcements": {
             "confirm": "Confirm",
             "confirming": "Confirming…",
-            "otherTurn": "{name} is placing their initial reinforcements.",
+            "error": "We couldn't save your reinforcements.",
+            "otherTurn": "{name} is placing their reinforcements.",
             "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}"
         },
         "seaConnection": "Sea connection",
@@ -377,88 +380,6 @@
     "Metadata": {
         "description": "Discover games, meet up with friends, and share new games in one place.",
         "title": "Ludora - The platform for your games"
-    },
-    "Mil": {
-        "actionError": "We couldn’t complete the move.",
-        "cards": {
-            "joker": "Joker",
-            "label": "{rank} of {suit}",
-            "ranks": {
-                "10": "10",
-                "2": "2",
-                "3": "3",
-                "4": "4",
-                "5": "5",
-                "6": "6",
-                "7": "7",
-                "8": "8",
-                "9": "9",
-                "A": "Ace",
-                "J": "Jack",
-                "K": "King",
-                "Q": "Queen"
-            },
-            "suits": {
-                "clubs": "clubs",
-                "diamonds": "diamonds",
-                "hearts": "hearts",
-                "spades": "spades"
-            }
-        },
-        "errors": {
-            "MIL_CARD_NOT_IN_HAND": "Choose a card from your hand.",
-            "MIL_DISCARD_PILE_EMPTY": "The discard pile is empty.",
-            "MIL_DISCARD_REQUIRED": "You already drew. Discard a card to finish your turn.",
-            "MIL_DRAW_REQUIRED": "Draw from the stock or the discard pile before discarding.",
-            "MIL_STATE_CHANGED": "The table changed. Review it and try again.",
-            "MIL_STOCK_EMPTY": "The stock is empty.",
-            "MIL_TURN_REQUIRED": "Wait for your turn."
-        },
-        "firstPlayer": {
-            "draw": "Draw a card",
-            "drawing": "Drawing…"
-        },
-        "hand": {
-            "chooseCard": "Choose a card to discard",
-            "discard": "Discard {card}",
-            "discarding": "Discarding…",
-            "groups": {
-                "jokers": "Jokers, wildcards",
-                "red-aces": "Red aces, wildcards"
-            },
-            "label": "Your hand",
-            "newBadge": "New",
-            "newCard": "{card}, just drawn"
-        },
-        "label": "Mil table",
-        "lastDraw": {
-            "discardPile": "{name} took the discard pile ({count, plural, one {# card} other {# cards}}).",
-            "stock": "{name} drew from the stock."
-        },
-        "piles": {
-            "cardCount": "{count, plural, =0 {No cards} one {# card} other {# cards}}",
-            "discardPile": "Discard pile",
-            "drawStock": "Draw from the stock",
-            "label": "Stock and discard pile",
-            "stock": "Stock",
-            "takeDiscardPile": "Take the discard pile",
-            "topDiscard": "Top card of the discard pile: {card}"
-        },
-        "seat": {
-            "cards": "{count, plural, one {# card} other {# cards}}",
-            "dealer": "Dealer",
-            "firstPlayerCard": "Drew {card}",
-            "turn": "Playing"
-        },
-        "status": {
-            "dealing": "{name} is dealing the cards…",
-            "firstPlayerPrompt": "Draw a card to decide who goes first. The highest card wins: Joker, Ace, K, Q, J, and so on down to 2.",
-            "firstPlayerTie": "There was a tie for the highest card. The tied players draw again.",
-            "firstPlayerWaiting": "Waiting for the other players to draw.",
-            "otherTurn": "{name}’s turn.",
-            "yourDiscard": "Choose a card from your hand to discard.",
-            "yourDraw": "Your turn. Draw from the stock or take the whole discard pile."
-        }
     },
     "NotFound": {
         "description": "The page you are looking for does not exist or has moved.",
@@ -661,8 +582,6 @@
             "ROOM_MATCH_COLOR_LOCKED": "Your color is already reserved.",
             "ROOM_MATCH_COLOR_TAKEN": "Another player took this color. Choose an available color.",
             "ROOM_MATCH_IN_PROGRESS": "The match has already started. The room is closed to new players.",
-            "ROOM_MATCH_PLACEMENT_INVALID": "Place all assigned reinforcements in your own territories.",
-            "ROOM_MATCH_PLACEMENT_TURN": "It is not your turn to place reinforcements.",
             "ROOM_MEMBERSHIP_CHANGED": "Your room membership has changed. Try again once the player list updates.",
             "ROOM_PLAYER_REMOVED": "The host removed you from this room."
         },
@@ -770,6 +689,127 @@
         "dark": "Dark",
         "label": "Dark mode",
         "light": "Light"
+    },
+    "Thousand": {
+        "actionError": "We couldn’t complete the move.",
+        "actions": {
+            "chooseDiscard": "Select a card to discard",
+            "discard": "Discard {card}",
+            "layDownGroup": "Lay down group",
+            "playing": "Playing…"
+        },
+        "cards": {
+            "joker": "Joker",
+            "label": "{rank} of {suit}",
+            "ranks": {
+                "10": "10",
+                "2": "2",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9",
+                "A": "Ace",
+                "J": "Jack",
+                "K": "King",
+                "Q": "Queen"
+            },
+            "suits": {
+                "clubs": "clubs",
+                "diamonds": "diamonds",
+                "hearts": "hearts",
+                "spades": "spades"
+            }
+        },
+        "draft": {
+            "description": "Build 3 trios: three cards of the same rank or a pair plus one wildcard. Select cards from your hand and place them in a trio.",
+            "firstLap": "You can lay down from the second lap.",
+            "layDown": "Lay down",
+            "layingDown": "Laying down…",
+            "placeHere": "Place here",
+            "problems": {
+                "mixed-ranks": "Must share one rank",
+                "too-few-cards": "Needs more cards",
+                "too-many-cards": "Only 3 cards",
+                "too-many-wildcards": "One wildcard at most"
+            },
+            "ready": "Ready",
+            "returnCard": "Return {card} to your hand",
+            "slot": "Trio {number}",
+            "title": "Lay down",
+            "waitForTurn": "You can lay down on your turn, after drawing."
+        },
+        "errors": {
+            "THOUSAND_ALREADY_LAID_DOWN": "You already laid down in this match.",
+            "THOUSAND_CARD_NOT_IN_HAND": "Choose a card from your hand.",
+            "THOUSAND_DISCARD_PILE_EMPTY": "The discard pile is empty.",
+            "THOUSAND_DISCARD_REQUIRED": "You already drew. Discard a card to finish your turn.",
+            "THOUSAND_DRAW_REQUIRED": "Draw from the stock or the discard pile before playing.",
+            "THOUSAND_FIRST_LAP": "Nobody can lay down during the first lap.",
+            "THOUSAND_GROUP_INVALID": "A group needs cards of one rank and at most one wildcard.",
+            "THOUSAND_INITIAL_MELD_INVALID": "To lay down you need exactly 3 trios: three of a kind or a pair plus one wildcard.",
+            "THOUSAND_LAID_DOWN_REQUIRED": "Lay down your 3 trios first.",
+            "THOUSAND_LAID_DOWN_THIS_TURN": "You can lay down more groups or add cards from your next turn.",
+            "THOUSAND_MELD_NOT_FOUND": "That group is no longer on the table.",
+            "THOUSAND_STATE_CHANGED": "The table changed. Review it and try again.",
+            "THOUSAND_STOCK_EMPTY": "The stock is empty.",
+            "THOUSAND_TURN_REQUIRED": "Wait for your turn."
+        },
+        "firstPlayer": {
+            "draw": "Draw a card",
+            "drawing": "Drawing…"
+        },
+        "hand": {
+            "groups": {
+                "jokers": "Jokers, wildcards",
+                "red-aces": "Red aces, wildcards"
+            },
+            "label": "Your hand",
+            "newBadge": "New",
+            "newCard": "{card}, just drawn"
+        },
+        "label": "Thousand table",
+        "lastDraw": {
+            "discardPile": "{name} took the discard pile ({count, plural, one {# card} other {# cards}}).",
+            "stock": "{name} drew from the stock."
+        },
+        "melds": {
+            "addHere": "Add here",
+            "addTo": "Add the selected cards to the group of {rank}",
+            "group": "Group of {rank}",
+            "label": "{name}’s groups"
+        },
+        "piles": {
+            "cardCount": "{count, plural, =0 {No cards} one {# card} other {# cards}}",
+            "discardPile": "Discard pile",
+            "drawStock": "Draw from the stock",
+            "label": "Stock and discard pile",
+            "stock": "Stock",
+            "takeDiscardPile": "Take the discard pile",
+            "topDiscard": "Top card of the discard pile: {card}"
+        },
+        "seat": {
+            "cards": "{count, plural, one {# card} other {# cards}}",
+            "dealer": "Dealer",
+            "firstPlayerCard": "Drew {card}",
+            "turn": "Playing"
+        },
+        "status": {
+            "dealing": "{name} is dealing the cards…",
+            "extendOrDiscard": "Lay down groups, add cards to the table, or discard a card to end your turn.",
+            "firstLap": "First lap: nobody can lay down yet. Discard a card to end your turn.",
+            "firstPlayerPrompt": "Draw a card to decide who goes first. The highest card wins: Joker, Ace, K, Q, J, and so on down to 2.",
+            "firstPlayerTie": "There was a tie for the highest card. The tied players draw again.",
+            "firstPlayerWaiting": "Waiting for the other players to draw.",
+            "laidDownDiscard": "You laid down. Discard a card to end your turn.",
+            "layDownOrDiscard": "Build your 3 trios to lay down, or discard a card to end your turn.",
+            "otherTurn": "{name}’s turn.",
+            "otherWon": "{name} ran out of cards and won the match.",
+            "won": "You ran out of cards and won the match!",
+            "yourDraw": "Your turn. Draw from the stock or take the whole discard pile."
+        }
     },
     "UserSettings": {
         "description": "View your private email address and manage your password.",

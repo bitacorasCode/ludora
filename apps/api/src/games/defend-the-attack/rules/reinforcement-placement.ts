@@ -1,0 +1,85 @@
+import {
+    getReinforcementCount,
+    MATCH_COMBAT_ERROR_CODES,
+    MATCH_TURN_PHASE,
+    type MatchOpening,
+    type MatchTerritory,
+    type ReinforcementPlacement,
+} from '@ludora/contracts/games/defend-the-attack';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+
+import { FIRST_COMBAT_ROUND, requireCurrentRevision, requireCurrentTurn } from './turns.js';
+
+export function recordReinforcementPlacement(
+    opening: MatchOpening,
+    memberId: string,
+    expectedRevision: number,
+    placements: readonly ReinforcementPlacement[],
+): MatchOpening {
+    if (opening.combat) {
+        const combat = requireCurrentTurn(opening, memberId, expectedRevision);
+        if (combat.phase !== MATCH_TURN_PHASE.reinforcements) {
+            throw new ConflictException('Reinforcements are placed at the start of the turn.', {
+                errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementPhaseRequired,
+            });
+        }
+
+        return {
+            ...opening,
+            territories: applyReinforcements(opening.territories, memberId, placements),
+            combat: { ...combat, phase: MATCH_TURN_PHASE.attack },
+            revision: opening.revision + 1,
+        };
+    }
+
+    requireCurrentRevision(opening, expectedRevision);
+    if (opening.initialPlacementMemberId !== memberId) {
+        throw new ConflictException('It is not your turn to place reinforcements.', {
+            errorCode: MATCH_COMBAT_ERROR_CODES.turnRequired,
+        });
+    }
+
+    const territories = applyReinforcements(opening.territories, memberId, placements);
+    const seat = opening.players.findIndex((player) => player.memberId === memberId);
+    const nextMemberId = opening.players[(seat + 1) % opening.players.length].memberId;
+    const placementComplete = nextMemberId === opening.firstPlayerId;
+
+    return {
+        ...opening,
+        territories,
+        initialPlacementMemberId: placementComplete ? null : nextMemberId,
+        combat: placementComplete ? {
+            turnMemberId: nextMemberId,
+            lastAttack: null,
+            phase: MATCH_TURN_PHASE.attack,
+            round: FIRST_COMBAT_ROUND,
+            conqueredThisTurn: false,
+        } : null,
+        revision: opening.revision + 1,
+    };
+}
+
+function applyReinforcements(
+    territories: MatchTerritory[],
+    memberId: string,
+    placements: readonly ReinforcementPlacement[],
+): MatchTerritory[] {
+    const owned = new Set(territories.filter((territory) => territory.memberId === memberId).map(({ territoryId }) => territoryId));
+    const additions = new Map(placements.map(({ territoryId, armies }) => [territoryId, armies]));
+    const total = placements.reduce((sum, { armies }) => sum + armies, 0);
+
+    if (
+        total !== getReinforcementCount(owned.size)
+        || additions.size !== placements.length
+        || placements.some(({ territoryId }) => !owned.has(territoryId))
+    ) {
+        throw new BadRequestException('Place all assigned reinforcements in your own territories.', {
+            errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementInvalid,
+        });
+    }
+
+    return territories.map((territory) => ({
+        ...territory,
+        armies: territory.armies + (additions.get(territory.territoryId) ?? 0),
+    }));
+}

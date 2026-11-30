@@ -3,16 +3,30 @@ import {
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
     type MatchArmyMove,
+    type MatchCombat,
     type MatchOpening,
+    type MatchOpeningPlayer,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-export function requireCurrentTurn(state: MatchOpening, memberId: string, expectedRevision: number) {
+export const FIRST_COMBAT_ROUND = 1;
+
+export function getTurnOrder(players: MatchOpeningPlayer[], firstPlayerId: string | null) {
+    const firstSeat = Math.max(0, players.findIndex((player) => player.memberId === firstPlayerId));
+    return [...players.slice(firstSeat), ...players.slice(0, firstSeat)];
+}
+
+export function requireCurrentRevision(state: MatchOpening, expectedRevision: number) {
     if (expectedRevision !== state.revision) {
         throw new ConflictException('The match changed. Review the board and try again.', {
             errorCode: MATCH_COMBAT_ERROR_CODES.stateChanged,
         });
     }
+}
+
+export function requireCurrentTurn(state: MatchOpening, memberId: string, expectedRevision: number) {
+    requireCurrentRevision(state, expectedRevision);
+
     if (state.combat?.turnMemberId !== memberId) {
         throw new ConflictException('It is not your turn.', { errorCode: MATCH_COMBAT_ERROR_CODES.turnRequired });
     }
@@ -20,8 +34,18 @@ export function requireCurrentTurn(state: MatchOpening, memberId: string, expect
     return state.combat;
 }
 
+export function requireReinforcementsPlaced(combat: MatchCombat) {
+    if (combat.phase === MATCH_TURN_PHASE.reinforcements) {
+        throw new ConflictException('Confirm your reinforcements before continuing.', {
+            errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementsRequired,
+        });
+    }
+}
+
 export function startArmyMovement(state: MatchOpening, memberId: string, expectedRevision: number): MatchOpening {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(combat);
+
     if (combat.phase === MATCH_TURN_PHASE.movement) return state;
 
     return { ...state, revision: state.revision + 1, combat: { ...combat, phase: MATCH_TURN_PHASE.movement } };
@@ -31,6 +55,8 @@ export function advanceTurn(
     state: MatchOpening, memberId: string, expectedRevision: number, moves: readonly MatchArmyMove[],
 ): MatchOpening {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(combat);
+
     if (moves.length && combat.phase !== MATCH_TURN_PHASE.movement) {
         throw new ConflictException('Enter the movement phase before moving armies.', {
             errorCode: MATCH_COMBAT_ERROR_CODES.movementPhaseRequired,
@@ -44,15 +70,19 @@ export function advanceTurn(
         });
     }
 
-    const seat = state.players.findIndex((player) => player.memberId === memberId);
+    const turnOrder = getTurnOrder(state.players, state.firstPlayerId);
+    const seat = turnOrder.findIndex((player) => player.memberId === memberId);
     const activeMembers = new Set(territories.map((territory) => territory.memberId));
-    const nextSeats = [...state.players.slice(seat + 1), ...state.players.slice(0, seat)];
-    const next = nextSeats.find((player) => activeMembers.has(player.memberId));
+    const isActive = (player: MatchOpeningPlayer) => activeMembers.has(player.memberId);
+    const nextInRound = turnOrder.slice(seat + 1).find(isActive);
+    const next = nextInRound ?? turnOrder.slice(0, seat).find(isActive);
+    const round = next && !nextInRound ? combat.round + 1 : combat.round;
+    const phase = next && round > FIRST_COMBAT_ROUND ? MATCH_TURN_PHASE.reinforcements : MATCH_TURN_PHASE.attack;
 
     return {
         ...state,
         revision: state.revision + 1,
         territories,
-        combat: { ...combat, turnMemberId: next?.memberId ?? null, phase: MATCH_TURN_PHASE.attack, conqueredThisTurn: false },
+        combat: { ...combat, turnMemberId: next?.memberId ?? null, phase, round, conqueredThisTurn: false },
     };
 }

@@ -10,6 +10,7 @@ import { ConflictException } from '@nestjs/common';
 
 import { shuffle } from '../../shared/shuffle.js';
 import { rollDie } from './dice.js';
+import { getTurnOrder } from './turns.js';
 
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
@@ -91,8 +92,7 @@ export function recordOpeningRoll(opening: MatchOpening, memberId: string, round
 
 function dealTerritories(players: MatchOpeningPlayer[], firstPlayerId: string) {
     const shuffled = shuffle(DEFEND_THE_ATTACK_TERRITORY_IDS);
-    const firstIndex = players.findIndex(({ memberId }) => memberId === firstPlayerId);
-    const turnOrder = [...players.slice(firstIndex), ...players.slice(0, firstIndex)];
+    const turnOrder = getTurnOrder(players, firstPlayerId);
     const perPlayer = Math.floor(shuffled.length / turnOrder.length);
     const evenlyDealtCount = turnOrder.length - shuffled.length % turnOrder.length;
     let dealtCount = 0;

@@ -11,7 +11,7 @@ import {
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { rollDie } from './dice.js';
-import { requireCurrentTurn } from './turns.js';
+import { requireCurrentTurn, requireReinforcementsPlaced } from './turns.js';
 
 export function resolveAttack(
     state: MatchOpening,
@@ -20,6 +20,8 @@ export function resolveAttack(
     { fromTerritoryId, toTerritoryId }: MatchAttackSelection,
 ): MatchOpening {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(combat);
+
     if (combat.phase !== MATCH_TURN_PHASE.attack) {
         throw new ConflictException('The attack phase has ended for this turn.', {
             errorCode: MATCH_COMBAT_ERROR_CODES.attackPhaseRequired,

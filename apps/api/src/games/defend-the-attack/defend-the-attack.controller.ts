@@ -27,20 +27,20 @@ import {
     guestAttackSchema,
     type GuestEndTurnDto,
     guestEndTurnSchema,
-    type GuestInitialPlacementDto,
-    guestInitialPlacementSchema,
     type GuestOpeningColorDto,
     guestOpeningColorSchema,
     type GuestOpeningRollDto,
     guestOpeningRollSchema,
+    type GuestReinforcementPlacementDto,
+    guestReinforcementPlacementSchema,
     type GuestTurnRequestDto,
     guestTurnRequestSchema,
-    type InitialPlacementDto,
-    initialPlacementSchema,
     type OpeningColorDto,
     openingColorSchema,
     type OpeningRollDto,
     openingRollSchema,
+    type ReinforcementPlacementDto,
+    reinforcementPlacementSchema,
     type TurnRequestDto,
     turnRequestSchema,
 } from './defend-the-attack-requests.js';
@@ -99,23 +99,23 @@ export class DefendTheAttackController {
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
-    placeInitialReinforcements(
+    placeReinforcements(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: initialPlacementSchema }) data: InitialPlacementDto,
+        @Body({ schema: reinforcementPlacementSchema }) data: ReinforcementPlacementDto,
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
-        return this.game.placeInitialReinforcements(roomId, { userId }, data);
+        return this.game.placeReinforcements(roomId, { userId }, data);
     }
 
     @Post('placement/guest')
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
-    placeGuestInitialReinforcements(
+    placeGuestReinforcements(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestInitialPlacementSchema }) { guestCredential, ...data }: GuestInitialPlacementDto,
+        @Body({ schema: guestReinforcementPlacementSchema }) { guestCredential, ...data }: GuestReinforcementPlacementDto,
     ) {
-        return this.game.placeInitialReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
+        return this.game.placeReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
     @Post('attack')

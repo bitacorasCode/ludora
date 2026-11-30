@@ -482,7 +482,13 @@ from that territory, or use **Undo** to remove the most recent one. Confirming
 commits the distribution for everyone and advances the turn after all assigned
 armies are placed.
 
-After initial placement, players attack from an owned territory with at least
+Each player's first combat turn starts in the attack phase. From the second
+round onward, players receive half the territories they currently own in
+reinforcements, rounded down with a minimum of three. They use the same
+placement controls and can reinforce any owned territory. Confirming all
+reinforcements starts the attack phase for that player.
+
+Players attack from an owned territory with at least
 two armies by selecting a neighboring enemy territory. The confirmation dialog
 shows the dice counts. After confirmation, both rows of dice roll over the board.
 The final dice, losses, and territory highlights appear when the dice settle.
@@ -497,9 +503,10 @@ displays the route. **Undo** reverses the latest move.
 player hasn't conquered territory or moved armies. It commits the draft and
 hands play to the next player who owns territory. Board
 and turn updates continue polling while the match is visible. Automated
-combat and movement coverage is deferred until requested.
+combat, start-of-turn reinforcement, and movement coverage is deferred until
+requested.
 
-The catalog also offers Mil, a card game for two to five players. Its match
+The catalog also offers Thousand (*Mil* in Spanish), a card game for two to five players. Its match
 page starts with each player drawing a card from their seat. The highest card
 plays first and tied players draw again. Players who watch the draw end see the
 deal: card backs fly from the stock to every seat while hands and counters fill
@@ -510,8 +517,15 @@ Each player sees only their own hand: single cards first, then pairs, then
 trios or more, each from lowest to highest. Red aces and jokers are wildcards
 and always sit at the right end, separated from the rest and from each other. On their turn, players draw
 from the stock or take the whole discard pile. The cards they just drew are
-marked **New** until they select one card and discard it. The table refreshes
-through the same room polling as the board game. Automated Mil coverage is deferred until requested.
+marked **New** during that turn. Players select cards in their hand to play
+them. Before their first lay-down, they place selected cards into three trio
+slots, which explain what each trio is missing; **Lay down** sends all three
+once the second lap has started. Afterwards they can lay down a selected group
+or use **Add here** on any group on the table that the selection fits. A turn
+ends by discarding one selected card. Laid-down groups appear under each
+player's name, and the match announces the winner when someone runs out of
+cards. The table refreshes
+through the same room polling as the board game. Automated Thousand coverage is deferred until requested.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat

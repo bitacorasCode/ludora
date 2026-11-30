@@ -1,6 +1,6 @@
 export const DEFEND_THE_ATTACK_GAME_ID: 'territorial-conquest';
-export const MIL_GAME_ID: 'mil';
-export type GameId = typeof DEFEND_THE_ATTACK_GAME_ID | typeof MIL_GAME_ID;
+export const THOUSAND_GAME_ID: 'thousand';
+export type GameId = typeof DEFEND_THE_ATTACK_GAME_ID | typeof THOUSAND_GAME_ID;
 
 export type GameDefinition = Readonly<{
     id: GameId;

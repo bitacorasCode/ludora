@@ -1,19 +1,19 @@
-import { DEFEND_THE_ATTACK_GAME_ID, findGameDefinition, type GameId, MIL_GAME_ID } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID, findGameDefinition, type GameId, THOUSAND_GAME_ID } from '@ludora/contracts/games';
 import type { MatchMission, MatchOpening } from '@ludora/contracts/games/defend-the-attack';
-import type { MilMatchView } from '@ludora/contracts/games/mil';
+import type { ThousandMatchView } from '@ludora/contracts/games/thousand';
 import { Injectable } from '@nestjs/common';
 
 import { type InitializeRoomMatch, RoomModerationService } from '../rooms/room-moderation.service.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { DefendTheAttackService } from './defend-the-attack/defend-the-attack.service.js';
-import { MilService } from './mil/mil.service.js';
+import { ThousandService } from './thousand/thousand.service.js';
 
 type RoomDetails = Awaited<ReturnType<RoomsService['getForUser']>>;
 
 /** The active match as one member may see it. `gameId` tells clients how to read `state`. */
 type RoomMatchView =
     | { gameId: typeof DEFEND_THE_ATTACK_GAME_ID; state: MatchOpening; viewerMission: MatchMission | null }
-    | { gameId: typeof MIL_GAME_ID; state: MilMatchView };
+    | { gameId: typeof THOUSAND_GAME_ID; state: ThousandMatchView };
 
 type RoomGame = {
     createMatch: InitializeRoomMatch;
@@ -28,7 +28,7 @@ export class RoomMatchesService {
         private readonly rooms: RoomsService,
         private readonly moderation: RoomModerationService,
         defendTheAttack: DefendTheAttackService,
-        mil: MilService,
+        thousand: ThousandService,
     ) {
         this.games = {
             [DEFEND_THE_ATTACK_GAME_ID]: {
@@ -43,12 +43,12 @@ export class RoomMatchesService {
                     };
                 },
             },
-            [MIL_GAME_ID]: {
-                createMatch: (setup, tx) => mil.createMatch(setup, tx),
+            [THOUSAND_GAME_ID]: {
+                createMatch: (setup, tx) => thousand.createMatch(setup, tx),
                 getViewerMatch: async (roomId, matchId, memberId) => {
-                    const state = await mil.getForViewer(roomId, matchId, memberId);
+                    const state = await thousand.getForViewer(roomId, matchId, memberId);
 
-                    return state && { gameId: MIL_GAME_ID, state };
+                    return state && { gameId: THOUSAND_GAME_ID, state };
                 },
             },
         };
