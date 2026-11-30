@@ -1,10 +1,10 @@
 import type { ComponentProps } from 'react';
 
-import { Button, Spinner } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
 
 type SubmitButtonProps = Omit<
-  ComponentProps<typeof Button>,
-  'asChild' | 'type' | 'children'
+  ComponentProps<typeof ActionButton>,
+  'type' | 'children' | 'isPending' | 'pendingText'
 > & {
   mainText: string;
   submittingText: string;
@@ -15,25 +15,16 @@ export function SubmitButton({
   mainText,
   submittingText,
   isSubmitting,
-  disabled = false,
   ...props
 }: SubmitButtonProps) {
   return (
-    <Button
+    <ActionButton
       {...props}
       type='submit'
-      disabled={disabled || isSubmitting}
-      aria-busy={isSubmitting}
+      isPending={isSubmitting}
+      pendingText={submittingText}
     >
-      {isSubmitting && (
-        <Spinner
-          aria-hidden='true'
-          role='presentation'
-          aria-label={undefined}
-          className='motion-reduce:animate-none'
-        />
-      )}
-      {isSubmitting ? submittingText : mainText}
-    </Button>
+      {mainText}
+    </ActionButton>
   );
 }

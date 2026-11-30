@@ -61,3 +61,10 @@ export function LeadText({ className, ...props }: ComponentProps<'p'>) {
     />
   );
 }
+
+/** Short supporting text, such as counts and hints next to a control. */
+export function Caption({ className, ...props }: ComponentProps<'p'>) {
+  return (
+    <p className={cn('text-xs text-muted-foreground', className)} {...props} />
+  );
+}

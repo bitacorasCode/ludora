@@ -1,11 +1,15 @@
 import type { ThousandCard, ThousandGroupProblem } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 
-import { Button } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
+import { Caption, SubsectionTitle } from '@/components/typography';
+import { Button, Card, CardContent, CardDescription, CardHeader } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 import { useCardLabel } from '../hooks/use-card-label';
-import { PLAYING_CARD_SIZE_CLASSES, PlayingCard } from './playing-card';
+import { EmptyCardSlot } from './empty-card-slot';
+import { PlayingCardButton } from './playing-card-button';
 
 const DRAFT_CARD_OVERLAP_CLASSES = '-ms-8 sm:-ms-9';
 
@@ -19,59 +23,63 @@ type MeldDraftProps = {
   blockedReason: string | null;
   isReady: boolean;
   isSubmitting: boolean;
+  isLayingDown: boolean;
   onLayDown: () => void;
 };
 
 /** Three slots where the viewer prepares the trios for their first lay-down. */
 export function MeldDraft({
-  draft, problems, canMoveSelectionTo, onMoveSelectionTo, onReturnToHand, blockedReason, isReady, isSubmitting, onLayDown,
+  draft, problems, canMoveSelectionTo, onMoveSelectionTo, onReturnToHand, blockedReason, isReady, isSubmitting,
+  isLayingDown, onLayDown,
 }: MeldDraftProps) {
   const t = useTranslations('Thousand.draft');
   const getCardLabel = useCardLabel();
+  const titleId = useId();
 
   return (
-    <section aria-label={t('title')} className='grid w-full max-w-3xl justify-items-center gap-3 rounded-xl border border-dashed border-border p-3'>
-      <div className='grid justify-items-center gap-1 text-center'>
-        <h3 className='text-sm font-semibold'>{t('title')}</h3>
-        <p className='text-xs text-muted-foreground'>{t('description')}</p>
-      </div>
-      <ol className='flex flex-wrap justify-center gap-4'>
-        {draft.map((group, index) => {
-          const problem = problems[index];
+    <Card variant='empty' size='sm' role='region' aria-labelledby={titleId} className='w-full max-w-3xl'>
+      <CardHeader className='justify-items-center text-center'>
+        <SubsectionTitle id={titleId} className='text-base'>{t('title')}</SubsectionTitle>
+        <CardDescription className='text-xs'>{t('description')}</CardDescription>
+      </CardHeader>
+      <CardContent className='grid justify-items-center gap-3'>
+        <ol className='flex flex-wrap justify-center gap-4'>
+          {draft.map((group, index) => {
+            const problem = problems[index];
 
-          return (
-            <li key={index} className='grid justify-items-center gap-1.5'>
-              <span className='text-xs font-medium'>{t('slot', { number: index + 1 })}</span>
-              {group.length > 0
-                ? (
-                  <ul role='list' className='flex'>
-                    {group.map((card, position) => (
-                      <li key={card.id} className={cn(position > 0 && DRAFT_CARD_OVERLAP_CLASSES)}>
-                        <button type='button' onClick={() => onReturnToHand(card.id)}
-                          aria-label={t('returnCard', { card: getCardLabel(card) })}
-                          className='block rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none'>
-                          <PlayingCard card={card} label={getCardLabel(card)} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )
-                : <span className={cn('block border-2 border-dashed border-border', PLAYING_CARD_SIZE_CLASSES.md)} />}
-              <span className={cn('text-xs', problem ? 'text-muted-foreground' : 'font-medium text-primary')}>
-                {problem ? t(`problems.${problem}`) : t('ready')}
-              </span>
-              <Button type='button' size='sm' variant='outline' disabled={!canMoveSelectionTo(index)}
-                onClick={() => onMoveSelectionTo(index)}>
-                {t('placeHere')}
-              </Button>
-            </li>
-          );
-        })}
-      </ol>
-      <Button type='button' disabled={!isReady || blockedReason !== null || isSubmitting} onClick={onLayDown}>
-        {isSubmitting ? t('layingDown') : t('layDown')}
-      </Button>
-      {blockedReason && <p className='text-xs text-muted-foreground'>{blockedReason}</p>}
-    </section>
+            return (
+              <li key={index} className='grid justify-items-center gap-1.5'>
+                <span className='text-xs font-medium'>{t('slot', { number: index + 1 })}</span>
+                {group.length > 0
+                  ? (
+                    <ul role='list' className='flex'>
+                      {group.map((card, position) => (
+                        <li key={card.id} className={cn(position > 0 && DRAFT_CARD_OVERLAP_CLASSES)}>
+                          <PlayingCardButton card={card} label={getCardLabel(card)}
+                            aria-label={t('returnCard', { card: getCardLabel(card) })}
+                            onClick={() => onReturnToHand(card.id)} />
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                  : <EmptyCardSlot />}
+                <Caption className={cn(!problem && 'font-medium text-primary')}>
+                  {problem ? t(`problems.${problem}`) : t('ready')}
+                </Caption>
+                <Button type='button' size='sm' variant='outline' disabled={!canMoveSelectionTo(index)}
+                  onClick={() => onMoveSelectionTo(index)}>
+                  {t('placeHere')}
+                </Button>
+              </li>
+            );
+          })}
+        </ol>
+        <ActionButton isPending={isLayingDown} pendingText={t('layingDown')}
+          disabled={!isReady || blockedReason !== null || isSubmitting} onClick={onLayDown}>
+          {t('layDown')}
+        </ActionButton>
+        {blockedReason && <Caption>{blockedReason}</Caption>}
+      </CardContent>
+    </Card>
   );
 }

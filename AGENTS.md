@@ -31,6 +31,11 @@
   state, validation, or navigation in feature hooks when they would make the
   component hard to read. Keep simple display state and event handlers local
   when they are easier to follow beside their JSX.
+- Build UI from the shared components in `apps/web/src/components` (`ui`,
+  `buttons`, `typography`, `feedback`, and so on) and the theme tokens in
+  `apps/web/src/app/globals.css` before composing new Tailwind elements. Use
+  `ActionButton` for buttons that start a request. When a pattern repeats and
+  no shared component covers it, add one there instead of copying classes.
 - Prefer guard clauses and early returns for distinct outcomes. Keep the
   success path and error handling easy to follow, and minimize nested
   conditionals. Extract a function or component when it has a clear
@@ -85,6 +90,9 @@
 - Keep `features/rooms` game-agnostic. Put a game's server actions and API
   calls in its feature, sending moves through `postMatchAction` from
   `<game>/server/`.
+- Build match screens with the shared match UI in
+  `apps/web/src/features/games/components/match` (`PlayerChip`,
+  `MatchStatus`).
 - Reuse helpers in `apps/api/src/games/shared` (such as `shuffle`) instead of
   copying them.
 - Type a game's room with its alias (`DefendTheAttackRoom`, `ThousandRoom`).

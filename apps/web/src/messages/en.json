@@ -695,8 +695,8 @@
         "actions": {
             "chooseDiscard": "Select a card to discard",
             "discard": "Discard {card}",
-            "layDownGroup": "Lay down group",
-            "playing": "Playing…"
+            "discarding": "Discarding…",
+            "layDownGroup": "Lay down group"
         },
         "cards": {
             "joker": "Joker",

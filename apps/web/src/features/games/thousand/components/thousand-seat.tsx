@@ -2,6 +2,9 @@ import type { ThousandCard } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { Caption } from '@/components/typography';
+import { Badge } from '@/components/ui';
+import { PlayerChip } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
 import { useCardLabel } from '../hooks/use-card-label';
@@ -33,14 +36,10 @@ export function ThousandSeat({ player, showHandBacks = true, children }: Thousan
 
   return (
     <div data-thousand-deal-target={memberId} className='grid min-w-0 max-w-full justify-items-center gap-2'>
-      <div className={cn(
-        'flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5',
-        isTurn && 'border-primary ring-2 ring-primary/30',
-      )}>
-        <span className='truncate text-sm font-medium' title={name}>{name}</span>
-        {isTurn && <span className='shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground'>{t('turn')}</span>}
-        {isDealer && <span className='shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground'>{t('dealer')}</span>}
-      </div>
+      <PlayerChip name={name} isActive={isTurn}>
+        {isTurn && <Badge>{t('turn')}</Badge>}
+        {isDealer && <Badge variant='secondary'>{t('dealer')}</Badge>}
+      </PlayerChip>
       {firstPlayerCard && (
         <PlayingCard card={firstPlayerCard} label={t('firstPlayerCard', { card: getCardLabel(firstPlayerCard) })}
           className={cn(isOutOfFirstPlayerDraw && 'opacity-40')} />
@@ -48,7 +47,7 @@ export function ThousandSeat({ player, showHandBacks = true, children }: Thousan
       {!firstPlayerCard && showHandBacks && handCount > 0 && (
         <div className='grid justify-items-center gap-1'>
           <OpponentHand count={handCount} />
-          <span className='text-xs text-muted-foreground'>{t('cards', { count: handCount })}</span>
+          <Caption>{t('cards', { count: handCount })}</Caption>
         </div>
       )}
       {children}

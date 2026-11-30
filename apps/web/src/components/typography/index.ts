@@ -1,6 +1,7 @@
 export { PageHeading, SectionHeading } from './heading';
 export {
   BodyText,
+  Caption,
   Eyebrow,
   LeadText,
   PageTitle,

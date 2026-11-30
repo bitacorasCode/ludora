@@ -1,7 +1,7 @@
 import { isThousandWildcard, type ThousandMeld } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
 import { cn } from '@/lib/utils';
 
 import { useCardLabel } from '../hooks/use-card-label';
@@ -13,11 +13,13 @@ const MELD_CARD_OVERLAP_CLASSES = '-ms-10 sm:-ms-11';
 type MeldGroupProps = {
   meld: ThousandMeld;
   isSubmitting: boolean;
+  /** True while the viewer's cards are being added to this group. */
+  isAdding: boolean;
   /** Present only when the viewer's selected cards can join this group. */
   onAdd?: () => void;
 };
 
-export function MeldGroup({ meld, isSubmitting, onAdd }: MeldGroupProps) {
+export function MeldGroup({ meld, isSubmitting, isAdding, onAdd }: MeldGroupProps) {
   const t = useTranslations('Thousand.melds');
   const cards = useTranslations('Thousand.cards');
   const getCardLabel = useCardLabel();
@@ -35,10 +37,10 @@ export function MeldGroup({ meld, isSubmitting, onAdd }: MeldGroupProps) {
         ))}
       </ul>
       {onAdd && (
-        <Button type='button' size='sm' variant='outline' disabled={isSubmitting} onClick={onAdd}
+        <ActionButton size='sm' variant='outline' isPending={isAdding} disabled={isSubmitting} onClick={onAdd}
           aria-label={rank && t('addTo', { rank })}>
           {t('addHere')}
-        </Button>
+        </ActionButton>
       )}
     </div>
   );

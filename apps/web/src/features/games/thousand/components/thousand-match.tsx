@@ -9,13 +9,17 @@ import {
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
-import { PageTitle } from '@/components/typography';
-import { Button } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
+import { Alert } from '@/components/feedback';
+import { Caption, PageTitle } from '@/components/typography';
+import { Card, CardContent } from '@/components/ui';
+import { MatchStatus } from '@/features/games/components/match';
 
 import { useDealAnimation } from '../hooks/use-deal-animation';
 import { useMeldSelection } from '../hooks/use-meld-selection';
 import { useSeatPlayers } from '../hooks/use-seat-players';
 import { useThousandMatch } from '../hooks/use-thousand-match';
+import { THOUSAND_MOVE } from '../moves';
 import type { ThousandRoom } from '../types';
 import { DealtCardFlight } from './dealt-card-flight';
 import { MeldDraft } from './meld-draft';
@@ -30,7 +34,7 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
   const catalog = useTranslations('Catalog.games.thousand');
   const tableRef = useRef<HTMLDivElement>(null);
   const {
-    match, memberId, isSubmitting, isFirstPlayerDraw, canDrawForFirstPlayer, canDraw,
+    match, memberId, isSubmitting, isMovePending, isFirstPlayerDraw, canDrawForFirstPlayer, canDraw,
     isPlayStep, isFirstLap, hasLaidDown, laidDownThisTurn, canLayDownInitial, canExtend,
     drawFirstPlayerCard, draw, discard, layDownInitial, layDownGroup, addToMeld,
   } = useThousandMatch(roomId, room);
@@ -51,11 +55,12 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
   const canPlay = isPlayStep && !isDealing;
   const selection = useMeldSelection(hand);
   const selectedIds = selection.selected.map(({ id }) => id);
+  const isFinished = match.phase === THOUSAND_MATCH_PHASE.finished;
+  const pendingDrawSource = Object.values(THOUSAND_DRAW_SOURCE)
+    .find((source) => isMovePending(THOUSAND_MOVE.draw, source)) ?? null;
+  const pendingMeldId = match.melds.find((meld) => isMovePending(THOUSAND_MOVE.addToMeld, meld.id))?.id ?? null;
 
   function getStatus() {
-    if (match.phase === THOUSAND_MATCH_PHASE.finished) {
-      return match.winnerId === memberId ? t('status.won') : t('status.otherWon', { name: findName(match.winnerId) });
-    }
     if (isFirstPlayerDraw) {
       if (match.firstPlayerDraw.round > 1) return t('status.firstPlayerTie');
       return t(canDrawForFirstPlayer ? 'status.firstPlayerPrompt' : 'status.firstPlayerWaiting');
@@ -98,7 +103,7 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
 
     return (
       <PlayerMelds label={t('melds.label', { name })} melds={melds} isSubmitting={isSubmitting}
-        getAddHandler={getAddHandler} />
+        pendingMeldId={pendingMeldId} getAddHandler={getAddHandler} />
     );
   }
 
@@ -111,6 +116,7 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
             canMoveSelectionTo={selection.canMoveSelectionTo} onMoveSelectionTo={selection.moveSelectionTo}
             onReturnToHand={selection.returnToHand} blockedReason={getDraftBlockedReason()}
             isReady={selection.isDraftReady} isSubmitting={isSubmitting}
+            isLayingDown={isMovePending(THOUSAND_MOVE.layDownInitial)}
             onLayDown={() => layDownInitial(selection.draft.map((group) => group.map(({ id }) => id)), selection.resetDraft)} />
         )}
         <ThousandHand cards={selection.looseCards} selectedIds={selection.selectedSet}
@@ -118,6 +124,7 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
         {canPlay && (
           <TurnActions selected={selection.selected} canLayDownGroups={canExtend}
             isSelectionGroup={getThousandGroupProblem(selection.selected) === null} isSubmitting={isSubmitting}
+            isLayingDownGroup={isMovePending(THOUSAND_MOVE.layDownGroup)} isDiscarding={isMovePending(THOUSAND_MOVE.discard)}
             onLayDownGroup={() => layDownGroup(selectedIds, selection.clearSelection)}
             onDiscard={() => discard(selectedIds[0], selection.clearSelection)} />
         )}
@@ -130,7 +137,12 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
   return (
     <div ref={tableRef} className='grid min-w-0 gap-6' aria-label={t('label')} role='group'>
       <PageTitle className='text-3xl sm:text-4xl'>{catalog('title')}</PageTitle>
-      <p role='status' className='text-center text-sm font-medium text-muted-foreground'>{getStatus()}</p>
+      {isFinished
+        ? (
+          <Alert status={match.winnerId === memberId ? 'success' : 'info'}
+            message={match.winnerId === memberId ? t('status.won') : t('status.otherWon', { name: findName(match.winnerId) })} />
+        )
+        : <MatchStatus className='justify-self-center'>{getStatus()}</MatchStatus>}
       {opponents.length > 0 && (
         <ul role='list' className='flex flex-wrap justify-center gap-x-8 gap-y-4'>
           {opponents.map((player) => (
@@ -141,18 +153,21 @@ export function ThousandMatch({ roomId, room }: { roomId: string; room: Thousand
         </ul>
       )}
       {!isFirstPlayerDraw && (
-        <div className='grid justify-items-center gap-2 rounded-xl border border-border bg-muted/40 px-4 py-5'>
-          <ThousandPiles stockCount={stockCount} discardPile={discardPile} canDraw={canDraw && !isDealing}
-            isSubmitting={isSubmitting} onDraw={draw} />
-          {lastDrawNote && <p className='text-center text-xs text-muted-foreground'>{lastDrawNote}</p>}
-        </div>
+        <Card size='sm'>
+          <CardContent className='grid justify-items-center gap-2'>
+            <ThousandPiles stockCount={stockCount} discardPile={discardPile} canDraw={canDraw && !isDealing}
+              isSubmitting={isSubmitting} pendingSource={pendingDrawSource} onDraw={draw} />
+            {lastDrawNote && <Caption className='text-center'>{lastDrawNote}</Caption>}
+          </CardContent>
+        </Card>
       )}
       {viewer && (
         <ThousandSeat player={viewer} showHandBacks={false}>
           {canDrawForFirstPlayer && (
-            <Button type='button' size='lg' onClick={drawFirstPlayerCard} disabled={isSubmitting}>
-              {t(isSubmitting ? 'firstPlayer.drawing' : 'firstPlayer.draw')}
-            </Button>
+            <ActionButton size='lg' isPending={isMovePending(THOUSAND_MOVE.firstPlayerDraw)}
+              pendingText={t('firstPlayer.drawing')} disabled={isSubmitting} onClick={drawFirstPlayerCard}>
+              {t('firstPlayer.draw')}
+            </ActionButton>
           )}
           {!isFirstPlayerDraw && renderViewerPlay()}
         </ThousandSeat>

@@ -13,6 +13,15 @@ const RED_SUITS: ReadonlySet<ThousandSuit> = new Set(['diamonds', 'hearts']);
 const JOKER_SYMBOL = '★';
 const JOKER_MARK = 'JK';
 
+// Cards keep the colors of printed paper in every theme, so they stay outside the app palette.
+export const PLAYING_CARD_FACE_CLASSES = 'border border-neutral-300 bg-white shadow-sm';
+
+const CARD_INK_CLASSES = {
+  black: 'text-neutral-900',
+  joker: 'text-violet-700',
+  red: 'text-red-600',
+} as const;
+
 /** `xs` is only for the backs of other players' hands. */
 export type PlayingCardSize = 'xs' | 'md';
 
@@ -37,11 +46,13 @@ export function PlayingCard({ card, label, className }: PlayingCardProps) {
   const isJoker = card.suit === null;
   const symbol = isJoker ? JOKER_SYMBOL : SUIT_SYMBOLS[card.suit];
   const corner = isJoker ? JOKER_MARK : card.rank;
+  const ink = isJoker ? CARD_INK_CLASSES.joker : RED_SUITS.has(card.suit) ? CARD_INK_CLASSES.red : CARD_INK_CLASSES.black;
 
   return (
     <span className={cn(
-      'relative inline-flex shrink-0 select-none flex-col border border-neutral-300 bg-white p-1 text-sm font-semibold leading-none shadow-sm sm:text-base',
-      isJoker ? 'text-violet-700' : RED_SUITS.has(card.suit) ? 'text-red-600' : 'text-neutral-900',
+      'relative inline-flex shrink-0 select-none flex-col p-1 text-sm font-semibold leading-none sm:text-base',
+      PLAYING_CARD_FACE_CLASSES,
+      ink,
       PLAYING_CARD_SIZE_CLASSES.md,
       className,
     )}>

@@ -1,26 +1,29 @@
 import { THOUSAND_DRAW_SOURCE, type ThousandCard, type ThousandDrawSource } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui';
-import { cn } from '@/lib/utils';
+import { ActionButton } from '@/components/buttons';
+import { Caption, SubsectionTitle } from '@/components/typography';
 
 import { useCardLabel } from '../hooks/use-card-label';
 import { CardStack } from './card-stack';
-import { PLAYING_CARD_SIZE_CLASSES, PlayingCard, PlayingCardBack } from './playing-card';
+import { EmptyCardSlot } from './empty-card-slot';
+import { PlayingCard, PlayingCardBack } from './playing-card';
 
 type ThousandPilesProps = {
   stockCount: number;
   discardPile: ThousandCard[];
   canDraw: boolean;
   isSubmitting: boolean;
+  /** The pile the viewer is drawing from while the request runs. */
+  pendingSource: ThousandDrawSource | null;
   onDraw: (source: ThousandDrawSource) => void;
 };
 
 const PILE_COLUMN_CLASSES = 'row-span-4 grid grid-rows-subgrid items-start justify-items-center';
-const EMPTY_PILE_CLASSES = cn('block border-2 border-dashed border-border', PLAYING_CARD_SIZE_CLASSES.md);
+const PILE_TITLE_CLASSES = 'text-sm font-medium';
 
 /** The face-down stock and the face-up discard pile, which is always taken whole. */
-export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, onDraw }: ThousandPilesProps) {
+export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, pendingSource, onDraw }: ThousandPilesProps) {
   const t = useTranslations('Thousand.piles');
   const getCardLabel = useCardLabel();
   const discardCount = discardPile.length;
@@ -30,34 +33,34 @@ export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, 
     // Both piles share rows, so titles, stacks, counts, and buttons line up whatever the pile height.
     <section aria-label={t('label')} className='grid grid-cols-[auto_auto] justify-center gap-x-10 gap-y-2'>
       <div className={PILE_COLUMN_CLASSES}>
-        <h3 className='text-sm font-medium'>{t('stock')}</h3>
+        <SubsectionTitle className={PILE_TITLE_CLASSES}>{t('stock')}</SubsectionTitle>
         <div data-thousand-deal-source>
           {stockCount > 0
             ? <CardStack count={stockCount} variant='back' top={<PlayingCardBack />} />
-            : <span className={EMPTY_PILE_CLASSES} />}
+            : <EmptyCardSlot />}
         </div>
-        <p className='text-xs text-muted-foreground'>{t('cardCount', { count: stockCount })}</p>
+        <Caption>{t('cardCount', { count: stockCount })}</Caption>
         {canDraw && (
-          <Button type='button' size='sm' disabled={isSubmitting || stockCount === 0}
-            onClick={() => onDraw(THOUSAND_DRAW_SOURCE.stock)}>
+          <ActionButton size='sm' isPending={pendingSource === THOUSAND_DRAW_SOURCE.stock}
+            disabled={isSubmitting || stockCount === 0} onClick={() => onDraw(THOUSAND_DRAW_SOURCE.stock)}>
             {t('drawStock')}
-          </Button>
+          </ActionButton>
         )}
       </div>
       <div className={PILE_COLUMN_CLASSES}>
-        <h3 className='text-sm font-medium'>{t('discardPile')}</h3>
+        <SubsectionTitle className={PILE_TITLE_CLASSES}>{t('discardPile')}</SubsectionTitle>
         {topDiscard
           ? (
             <CardStack count={discardCount} variant='face'
               top={<PlayingCard card={topDiscard} label={t('topDiscard', { card: getCardLabel(topDiscard) })} />} />
           )
-          : <span className={EMPTY_PILE_CLASSES} />}
-        <p className='text-xs text-muted-foreground'>{t('cardCount', { count: discardCount })}</p>
+          : <EmptyCardSlot />}
+        <Caption>{t('cardCount', { count: discardCount })}</Caption>
         {canDraw && (
-          <Button type='button' size='sm' variant='outline' disabled={isSubmitting || discardCount === 0}
-            onClick={() => onDraw(THOUSAND_DRAW_SOURCE.discardPile)}>
+          <ActionButton size='sm' variant='outline' isPending={pendingSource === THOUSAND_DRAW_SOURCE.discardPile}
+            disabled={isSubmitting || discardCount === 0} onClick={() => onDraw(THOUSAND_DRAW_SOURCE.discardPile)}>
             {t('takeDiscardPile')}
-          </Button>
+          </ActionButton>
         )}
       </div>
     </section>

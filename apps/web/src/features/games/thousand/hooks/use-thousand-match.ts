@@ -13,6 +13,7 @@ import { useState } from 'react';
 
 import { useRoomRoster } from '@/features/rooms/hooks/use-room-roster';
 import { useProtectedSubmission } from '@/hooks';
+import type { ActionResult } from '@/lib/actions';
 
 import {
   addToThousandMeld,
@@ -22,6 +23,7 @@ import {
   layDownInitialThousandMeld,
   layDownThousandGroup,
 } from '../actions';
+import { type PendingThousandMove, THOUSAND_MOVE, type ThousandMove } from '../moves';
 import type { ThousandRoom } from '../types';
 
 /** Keeps the polled match in sync with the viewer's own moves and submits one move at a time. */
@@ -53,49 +55,68 @@ export function useThousandMatch(roomId: string, initialRoom: ThousandRoom) {
     featureErrors: errors,
     lockSession: !viewer.isGuest,
   });
+  const [lastMove, setLastMove] = useState<PendingThousandMove | null>(null);
+  const pendingMove = isSubmitting ? lastMove : null;
+
+  function submitMove(
+    move: PendingThousandMove,
+    operation: () => Promise<ActionResult<ThousandMatchView>>,
+    onDone?: () => void,
+  ) {
+    if (isSubmitting) return;
+
+    setLastMove(move);
+    submit(operation, (next) => { setLocalMatch(next); onDone?.(); });
+  }
+
+  function isMovePending(move: ThousandMove, targetId?: string) {
+    return pendingMove?.move === move && pendingMove.targetId === targetId;
+  }
 
   function drawFirstPlayerCard() {
     if (!canDrawForFirstPlayer) return;
 
-    submit(() => drawForFirstPlayer(roomId, initialRoom.activeMatchId, firstPlayerDraw.round, viewer), setLocalMatch);
+    submitMove({ move: THOUSAND_MOVE.firstPlayerDraw },
+      () => drawForFirstPlayer(roomId, initialRoom.activeMatchId, firstPlayerDraw.round, viewer));
   }
 
   function draw(source: ThousandDrawSource) {
     if (!canDraw) return;
 
-    submit(() => drawThousandCards(roomId, initialRoom.activeMatchId, match.revision, source, viewer), setLocalMatch);
+    submitMove({ move: THOUSAND_MOVE.draw, targetId: source },
+      () => drawThousandCards(roomId, initialRoom.activeMatchId, match.revision, source, viewer));
   }
 
   function discard(cardId: string, onDone: () => void) {
     if (!isPlayStep) return;
 
-    submit(() => discardThousandCard(roomId, initialRoom.activeMatchId, match.revision, cardId, viewer),
-      (next) => { setLocalMatch(next); onDone(); });
+    submitMove({ move: THOUSAND_MOVE.discard },
+      () => discardThousandCard(roomId, initialRoom.activeMatchId, match.revision, cardId, viewer), onDone);
   }
 
   function layDownInitial(groups: string[][], onDone: () => void) {
     if (!canLayDownInitial) return;
 
-    submit(() => layDownInitialThousandMeld(roomId, initialRoom.activeMatchId, match.revision, groups, viewer),
-      (next) => { setLocalMatch(next); onDone(); });
+    submitMove({ move: THOUSAND_MOVE.layDownInitial },
+      () => layDownInitialThousandMeld(roomId, initialRoom.activeMatchId, match.revision, groups, viewer), onDone);
   }
 
   function layDownGroup(cardIds: string[], onDone: () => void) {
     if (!canExtend) return;
 
-    submit(() => layDownThousandGroup(roomId, initialRoom.activeMatchId, match.revision, cardIds, viewer),
-      (next) => { setLocalMatch(next); onDone(); });
+    submitMove({ move: THOUSAND_MOVE.layDownGroup },
+      () => layDownThousandGroup(roomId, initialRoom.activeMatchId, match.revision, cardIds, viewer), onDone);
   }
 
   function addToMeld(meldId: string, cardIds: string[], onDone: () => void) {
     if (!canExtend) return;
 
-    submit(() => addToThousandMeld(roomId, initialRoom.activeMatchId, match.revision, meldId, cardIds, viewer),
-      (next) => { setLocalMatch(next); onDone(); });
+    submitMove({ move: THOUSAND_MOVE.addToMeld, targetId: meldId },
+      () => addToThousandMeld(roomId, initialRoom.activeMatchId, match.revision, meldId, cardIds, viewer), onDone);
   }
 
   return {
-    match, memberId, isSubmitting, isFirstPlayerDraw, canDrawForFirstPlayer, canDraw,
+    match, memberId, isSubmitting, isMovePending, isFirstPlayerDraw, canDrawForFirstPlayer, canDraw,
     isPlayStep, isFirstLap, hasLaidDown, laidDownThisTurn, canLayDownInitial, canExtend,
     drawFirstPlayerCard, draw, discard, layDownInitial, layDownGroup, addToMeld,
   };

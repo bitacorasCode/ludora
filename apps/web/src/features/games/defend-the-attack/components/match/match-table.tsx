@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { MatchStatus } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
 import { MatchSeat, type MatchSeatPlayer } from './match-seat';
@@ -46,9 +47,7 @@ export function MatchTable({
         !isExpanded && 'mb-2',
       )}>
         {diceRoll}
-        <p role='status' className='rounded-lg border border-border bg-card px-3 py-1.5 text-center text-sm font-medium text-card-foreground'>
-          {status}
-        </p>
+        <MatchStatus>{status}</MatchStatus>
       </div>
       <div className={cn(
         'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-2 lg:contents',

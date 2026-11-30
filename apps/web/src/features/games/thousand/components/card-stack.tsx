@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { PLAYING_CARD_SIZE_CLASSES, PlayingCardBack } from './playing-card';
+import { PLAYING_CARD_FACE_CLASSES, PLAYING_CARD_SIZE_CLASSES, PlayingCardBack } from './playing-card';
 
 // One visible edge for every few cards, so a fuller pile looks taller.
 const CARDS_PER_STACK_LAYER = 6;
@@ -32,7 +32,7 @@ export function CardStack({ count, variant, top, className }: CardStackProps) {
             style={{ transform: `translate(${offsetPx}px, ${offsetPx}px)` }}>
             {variant === 'back'
               ? <PlayingCardBack />
-              : <span className={cn('block border border-neutral-300 bg-white shadow-sm', PLAYING_CARD_SIZE_CLASSES.md)} />}
+              : <span className={cn('block', PLAYING_CARD_FACE_CLASSES, PLAYING_CARD_SIZE_CLASSES.md)} />}
           </span>
         );
       })}

@@ -695,8 +695,8 @@
         "actions": {
             "chooseDiscard": "Selecciona una carta para descartar",
             "discard": "Descartar {card}",
-            "layDownGroup": "Bajar grupo",
-            "playing": "Jugando…"
+            "discarding": "Descartando…",
+            "layDownGroup": "Bajar grupo"
         },
         "cards": {
             "joker": "Joker",
