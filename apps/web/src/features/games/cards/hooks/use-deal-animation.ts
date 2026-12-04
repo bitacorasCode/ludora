@@ -13,21 +13,29 @@ type DealAnimationOptions = {
   cardsPerHand: number;
   /** True once the server has dealt the hands. */
   isDealt: boolean;
+  /** Pause before the first card leaves, such as to let players see what happened before the deal. */
+  startDelayMs?: number;
 };
 
 /**
  * Replays the deal when this page sees the hands get dealt. Pages opened after
  * the deal show the dealt hands immediately.
  */
-export function useDealAnimation({ dealingOrder, cardsPerHand, isDealt }: DealAnimationOptions) {
+export function useDealAnimation({ dealingOrder, cardsPerHand, isDealt, startDelayMs = 0 }: DealAnimationOptions) {
   const [dealtBeforeMount] = useState(isDealt);
-  const [{ launched, arrived, skipped }, dispatch] = useReducer(reduceDeal, INITIAL_DEAL);
+  const [{ started, launched, arrived, skipped }, dispatch] = useReducer(reduceDeal, INITIAL_DEAL);
   const seatCount = dealingOrder.length;
   const total = cardsPerHand * seatCount;
   const isDealing = !dealtBeforeMount && !skipped && isDealt && arrived.size < total;
 
   useEffect(() => {
     if (!isDealing) return;
+
+    // The pause is not motion, so it also applies when the flights are skipped.
+    if (!started) {
+      const start = window.setTimeout(() => dispatch({ type: 'start' }), startDelayMs);
+      return () => window.clearTimeout(start);
+    }
 
     if (prefersReducedMotion()) {
       const skip = window.setTimeout(() => dispatch({ type: 'skip' }));
@@ -36,7 +44,7 @@ export function useDealAnimation({ dealingOrder, cardsPerHand, isDealt }: DealAn
 
     const timer = window.setInterval(() => dispatch({ type: 'launch', total }), DEAL_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isDealing, total]);
+  }, [isDealing, started, startDelayMs, total]);
 
   const arrive = useCallback((index: number) => dispatch({ type: 'arrive', index }), []);
   const dealtByMember = new Map<string, number>();
@@ -59,5 +67,13 @@ export function useDealAnimation({ dealingOrder, cardsPerHand, isDealt }: DealAn
     return isDealing ? dealtByMember.get(memberId) ?? 0 : null;
   }
 
-  return { isDealing, flights, undealtCount: isDealing ? total - launched : 0, getDealtCount, arrive };
+  return {
+    isDealing,
+    /** True during `startDelayMs`, before any card leaves. */
+    isWaitingToStart: isDealing && !started,
+    flights,
+    undealtCount: isDealing ? total - launched : 0,
+    getDealtCount,
+    arrive,
+  };
 }

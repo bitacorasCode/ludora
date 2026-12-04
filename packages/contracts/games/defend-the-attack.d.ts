@@ -58,12 +58,20 @@ export const MATCH_COMBAT_ERROR_CODES: Readonly<{
 }>;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
 export function getReinforcementCount(territoryCount: number): number;
-export const REINFORCEMENT_SOURCE: Readonly<{ territories: 'territories' }>;
+export const REINFORCEMENT_SOURCE: Readonly<{ continent: 'continent'; territories: 'territories' }>;
 export type ReinforcementAllocation = {
     total: number;
-    sources: { kind: (typeof REINFORCEMENT_SOURCE)[keyof typeof REINFORCEMENT_SOURCE]; armies: number }[];
+    sources: [
+        { kind: typeof REINFORCEMENT_SOURCE.territories; armies: number },
+        ...{ kind: typeof REINFORCEMENT_SOURCE.continent; continentId: DefendTheAttackContinentId; armies: number }[],
+    ];
 };
-export function getReinforcementAllocation(territories: readonly MatchTerritory[], memberId: string): ReinforcementAllocation;
+export function getReinforcementAllocation(
+    territories: readonly MatchTerritory[], memberId: string, options?: { includeContinentBonuses?: boolean },
+): ReinforcementAllocation;
+export function getRemainingReinforcements(
+    allocation: ReinforcementAllocation, additions: ReadonlyMap<DefendTheAttackTerritoryId, number>,
+): ReinforcementAllocation;
 export function getCombatDiceCounts(attackingArmies: number, defendingArmies: number): { attacker: number; defender: number };
 export function getMovableArmyCount(territory: MatchTerritory): number;
 export function getArmyMovementRoutes(

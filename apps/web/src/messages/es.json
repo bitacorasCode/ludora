@@ -129,7 +129,7 @@
                 "MATCH_ATTACK_PHASE_REQUIRED": "La fase de ataque de este turno ya terminó.",
                 "MATCH_MOVEMENT_INVALID": "Mueve ejércitos por una ruta de territorios propios y deja al menos uno en el origen.",
                 "MATCH_MOVEMENT_PHASE_REQUIRED": "Entra en la fase de movimiento para trasladar ejércitos.",
-                "MATCH_REINFORCEMENT_INVALID": "Coloca todos los refuerzos asignados en tus propios territorios.",
+                "MATCH_REINFORCEMENT_INVALID": "Coloca todos los refuerzos en tus propios territorios. Cada bono de continente debe colocarse en ese continente.",
                 "MATCH_REINFORCEMENT_PHASE_REQUIRED": "Coloca los refuerzos al inicio de tu turno.",
                 "MATCH_REINFORCEMENTS_REQUIRED": "Confirma tus refuerzos antes de continuar.",
                 "MATCH_STATE_CHANGED": "El tablero cambió. Revísalo e inténtalo de nuevo.",
@@ -217,7 +217,9 @@
             "error": "No pudimos guardar tus refuerzos.",
             "otherTurn": "{name} está colocando {count, plural, one {# refuerzo} other {# refuerzos}}.",
             "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}",
+            "remainingRestricted": "Te quedan {remaining} de {total} refuerzos. Colócalos en los continentes indicados.",
             "sources": {
+                "continent": "{count} en {continent}",
                 "territories": "{count} por territorios"
             }
         },
@@ -758,17 +760,20 @@
             "layDownGroup": "Bajar grupo"
         },
         "draft": {
+            "cardCount": "{count}/{total}",
             "description": "Arma 3 tríos: tres cartas del mismo valor o un par con un comodín. Selecciona cartas de tu mano y ponlas en un trío.",
             "firstLap": "Podrás bajarte desde la segunda vuelta.",
+            "help": "Cómo bajarse",
             "layDown": "Bajarme",
             "layingDown": "Bajando…",
-            "placeHere": "Poner aquí",
+            "placeInSlot": "Poner las cartas seleccionadas en el trío {number}",
             "problems": {
                 "mixed-ranks": "Deben ser del mismo valor",
                 "too-few-cards": "Faltan cartas",
                 "too-many-cards": "Solo 3 cartas",
                 "too-many-wildcards": "Máximo un comodín"
             },
+            "progress": "{ready} de {total} tríos listos",
             "ready": "Listo",
             "returnCard": "Devolver {card} a la mano",
             "slot": "Trío {number}",
@@ -819,9 +824,11 @@
             "cardCount": "{count, plural, =0 {Sin cartas} one {# carta} other {# cartas}}",
             "discardPile": "Descarte",
             "drawStock": "Robar del mazo",
+            "drawStockShort": "Robar",
             "label": "Mazo y descarte",
             "stock": "Mazo",
             "takeDiscardPile": "Llevarse el descarte",
+            "takeDiscardPileShort": "Llevarse",
             "topDiscard": "Carta de arriba del descarte: {card}"
         },
         "seat": {
@@ -834,7 +841,8 @@
             "dealing": "{name} está repartiendo las cartas…",
             "extendOrDiscard": "Baja grupos, agrega cartas a la mesa o descarta una carta para terminar tu turno.",
             "firstLap": "Primera vuelta: todavía nadie puede bajarse. Descarta una carta para terminar tu turno.",
-            "firstPlayerPrompt": "Saca una carta para decidir quién empieza. Gana la más alta: Joker, As, K, Q, J y así hasta el 2.",
+            "firstPlayerChosen": "{name} sacó la carta más alta y empieza.",
+            "firstPlayerPrompt": "Saca una carta para decidir quién empieza.",
             "firstPlayerTie": "Hubo empate en la carta más alta. Vuelven a sacar quienes empataron.",
             "firstPlayerWaiting": "Esperando a que los demás saquen su carta.",
             "laidDownDiscard": "Ya te bajaste. Descarta una carta para terminar tu turno.",
@@ -842,6 +850,7 @@
             "otherTurn": "Turno de {name}.",
             "otherWon": "{name} se quedó sin cartas y ganó la partida.",
             "won": "¡Te quedaste sin cartas y ganaste la partida!",
+            "youGoFirst": "Sacaste la carta más alta: empiezas tú.",
             "yourDraw": "Tu turno. Roba del mazo o llévate todo el descarte."
         }
     },

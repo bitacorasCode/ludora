@@ -294,12 +294,14 @@ the player and leaves at least one army at the origin. Movement and turn
 advancement commit together.
 Ending the turn advances in seat order and skips players without territory.
 Starting with the second combat round, each turn requires reinforcements
-before attacking. The API applies the same formula and validates the exact
-allocation against the territories the player owns and the current match
-revision. Confirming placement opens the attack phase for the same player.
+before attacking. The API applies the same base formula and adds a bonus for
+each continent the player fully owns at the start of their turn. It validates
+the exact total, the current match revision, and that each bonus is placed
+within its continent. Confirming placement opens the attack phase for the same
+player.
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
-active-room discovery, room closure, and movement coverage is deferred until
-requested.
+continent bonuses, active-room discovery, room closure, and movement coverage
+is deferred until requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five
 players. Jokers and red aces are wildcards (`isThousandWildcard`); black aces are

@@ -26,20 +26,25 @@ type ThousandSeatProps = {
   player: ThousandSeatPlayer;
   /** Shows the hand from behind; the viewer's own seat shows the faces instead. */
   showHandBacks?: boolean;
+  /** Controls shown beside the player's name, such as the viewer's turn buttons. */
+  actions?: ReactNode;
   children?: ReactNode;
 };
 
-export function ThousandSeat({ player, showHandBacks = true, children }: ThousandSeatProps) {
+export function ThousandSeat({ player, showHandBacks = true, actions, children }: ThousandSeatProps) {
   const t = useTranslations('Thousand.seat');
   const { getCardLabel } = useEnglishCardLabel();
   const { memberId, name, handCount, isDealer, isTurn, firstPlayerCard, isOutOfFirstPlayerDraw } = player;
 
   return (
     <div data-card-deal-target={memberId} className='grid min-w-0 max-w-full justify-items-center gap-2'>
-      <PlayerChip name={name} isActive={isTurn}>
-        {isTurn && <Badge>{t('turn')}</Badge>}
-        {isDealer && <Badge variant='secondary'>{t('dealer')}</Badge>}
-      </PlayerChip>
+      <div className='flex min-w-0 max-w-full flex-wrap items-center justify-center gap-2'>
+        <PlayerChip name={name} isActive={isTurn}>
+          {isTurn && <Badge>{t('turn')}</Badge>}
+          {isDealer && <Badge variant='secondary'>{t('dealer')}</Badge>}
+        </PlayerChip>
+        {actions}
+      </div>
       {firstPlayerCard && (
         <EnglishCardFace card={firstPlayerCard} label={t('firstPlayerCard', { card: getCardLabel(firstPlayerCard) })}
           className={cn(isOutOfFirstPlayerDraw && 'opacity-40')} />

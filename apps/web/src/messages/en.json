@@ -129,7 +129,7 @@
                 "MATCH_ATTACK_PHASE_REQUIRED": "The attack phase has ended for this turn.",
                 "MATCH_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
                 "MATCH_MOVEMENT_PHASE_REQUIRED": "Enter the movement phase before moving armies.",
-                "MATCH_REINFORCEMENT_INVALID": "Place all assigned reinforcements in your own territories.",
+                "MATCH_REINFORCEMENT_INVALID": "Place all reinforcements in your own territories. Each continent bonus must stay within its continent.",
                 "MATCH_REINFORCEMENT_PHASE_REQUIRED": "Place reinforcements at the start of your turn.",
                 "MATCH_REINFORCEMENTS_REQUIRED": "Confirm your reinforcements before continuing.",
                 "MATCH_STATE_CHANGED": "The board changed. Review it and try again.",
@@ -217,7 +217,9 @@
             "error": "We couldn't save your reinforcements.",
             "otherTurn": "{name} is placing {count, plural, one {# reinforcement} other {# reinforcements}}.",
             "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}",
+            "remainingRestricted": "{remaining} of {total} reinforcements left. Place them in the listed continents.",
             "sources": {
+                "continent": "{count} in {continent}",
                 "territories": "{count} from territories"
             }
         },
@@ -758,17 +760,20 @@
             "layDownGroup": "Lay down group"
         },
         "draft": {
+            "cardCount": "{count}/{total}",
             "description": "Build 3 trios: three cards of the same rank or a pair plus one wildcard. Select cards from your hand and place them in a trio.",
             "firstLap": "You can lay down from the second lap.",
+            "help": "How to lay down",
             "layDown": "Lay down",
             "layingDown": "Laying down…",
-            "placeHere": "Place here",
+            "placeInSlot": "Place the selected cards in trio {number}",
             "problems": {
                 "mixed-ranks": "Must share one rank",
                 "too-few-cards": "Needs more cards",
                 "too-many-cards": "Only 3 cards",
                 "too-many-wildcards": "One wildcard at most"
             },
+            "progress": "{ready} of {total} trios ready",
             "ready": "Ready",
             "returnCard": "Return {card} to your hand",
             "slot": "Trio {number}",
@@ -819,9 +824,11 @@
             "cardCount": "{count, plural, =0 {No cards} one {# card} other {# cards}}",
             "discardPile": "Discard pile",
             "drawStock": "Draw from the stock",
+            "drawStockShort": "Draw",
             "label": "Stock and discard pile",
             "stock": "Stock",
             "takeDiscardPile": "Take the discard pile",
+            "takeDiscardPileShort": "Take all",
             "topDiscard": "Top card of the discard pile: {card}"
         },
         "seat": {
@@ -834,7 +841,8 @@
             "dealing": "{name} is dealing the cards…",
             "extendOrDiscard": "Lay down groups, add cards to the table, or discard a card to end your turn.",
             "firstLap": "First lap: nobody can lay down yet. Discard a card to end your turn.",
-            "firstPlayerPrompt": "Draw a card to decide who goes first. The highest card wins: Joker, Ace, K, Q, J, and so on down to 2.",
+            "firstPlayerChosen": "{name} drew the highest card and goes first.",
+            "firstPlayerPrompt": "Draw a card to decide who goes first.",
             "firstPlayerTie": "There was a tie for the highest card. The tied players draw again.",
             "firstPlayerWaiting": "Waiting for the other players to draw.",
             "laidDownDiscard": "You laid down. Discard a card to end your turn.",
@@ -842,6 +850,7 @@
             "otherTurn": "{name}’s turn.",
             "otherWon": "{name} ran out of cards and won the match.",
             "won": "You ran out of cards and won the match!",
+            "youGoFirst": "You drew the highest card, so you go first.",
             "yourDraw": "Your turn. Draw from the stock or take the whole discard pile."
         }
     },

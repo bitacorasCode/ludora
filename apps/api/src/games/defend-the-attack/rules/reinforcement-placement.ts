@@ -1,5 +1,6 @@
 import {
     getReinforcementAllocation,
+    getRemainingReinforcements,
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
     type MatchOpening,
@@ -70,14 +71,15 @@ function applyReinforcements(
 ): MatchTerritory[] {
     const owned = new Set(territories.filter((territory) => territory.memberId === memberId).map(({ territoryId }) => territoryId));
     const additions = new Map(placements.map(({ territoryId, armies }) => [territoryId, armies]));
-    const total = placements.reduce((sum, { armies }) => sum + armies, 0);
+    const remaining = allocation && getRemainingReinforcements(allocation, additions);
 
     if (
-        total !== allocation?.total
+        !remaining
+        || remaining.sources.some(({ armies }) => armies !== 0)
         || additions.size !== placements.length
         || placements.some(({ territoryId }) => !owned.has(territoryId))
     ) {
-        throw new BadRequestException('Place all assigned reinforcements in your own territories.', {
+        throw new BadRequestException('Place all reinforcements in your own territories and each continent bonus within its continent.', {
             errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementInvalid,
         });
     }

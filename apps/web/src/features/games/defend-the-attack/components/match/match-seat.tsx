@@ -27,7 +27,7 @@ type MatchSeatProps = {
 export function MatchSeat({ player, isSideSeat = false, isViewer = false, children }: MatchSeatProps) {
   const t = useTranslations('DefendTheAttack');
   const [initialRollRound] = useState(player.roll?.round);
-  const die = player.roll && (
+  const die = !isViewer && player.roll && (
     <OpeningSeatDie key={player.roll.round} value={player.roll.value}
       animate={player.roll.round !== initialRollRound} eliminatedFromRoll={player.eliminatedFromRoll} />
   );
@@ -35,7 +35,9 @@ export function MatchSeat({ player, isSideSeat = false, isViewer = false, childr
 
   return (
     <div className='grid min-w-0 justify-items-center gap-2'>
-      {children && <div className='min-w-0 max-w-full [&_button]:pointer-events-auto'>{children}</div>}
+      {children !== undefined && (
+        <div className='flex min-h-10 min-w-0 max-w-full items-center gap-2 [&_button]:pointer-events-auto'>{children}</div>
+      )}
       <div className={cn(
         'flex min-w-0 max-w-full items-center justify-center gap-1.5',
         isSideSeat && 'lg:flex-col lg:gap-2',
@@ -45,22 +47,12 @@ export function MatchSeat({ player, isSideSeat = false, isViewer = false, childr
             <span role={player.color ? 'img' : undefined} aria-label={player.colorName ?? undefined}
               className='size-3 shrink-0 rounded-full border border-foreground/20'
               style={{ backgroundColor: player.color ?? undefined }} />
-          )}>
-            {isViewer && territoryLabel && (
-              <span className='shrink-0 border-s ps-1.5 tabular-nums' title={territoryLabel}>
-                <span aria-hidden='true'>{player.territoryCount}</span>
-                <span className='sr-only'>{territoryLabel}</span>
-              </span>
-            )}
-          </PlayerChip>
-          {!isViewer && territoryLabel && (
-            <span className='whitespace-nowrap rounded-full bg-card px-2 text-xs text-muted-foreground tabular-nums'>{territoryLabel}</span>
-          )}
+          )} />
+          <span className='min-h-4 whitespace-nowrap rounded-full bg-card px-2 text-xs text-muted-foreground tabular-nums empty:invisible'>
+            {territoryLabel}
+          </span>
         </div>
-        <div className={cn(
-          'flex min-h-10 shrink-0 items-center justify-center group-data-[board-expanded]/board:empty:hidden',
-          isSideSeat ? 'max-lg:empty:hidden' : 'empty:hidden',
-        )}>{die}</div>
+        {!isViewer && <div className='grid size-10 shrink-0 place-items-center'>{die}</div>}
       </div>
     </div>
   );

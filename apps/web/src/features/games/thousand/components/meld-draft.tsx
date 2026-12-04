@@ -4,15 +4,9 @@ import { useId } from 'react';
 
 import { ActionButton } from '@/components/buttons';
 import { Caption, SubsectionTitle } from '@/components/typography';
-import { Button, Card, CardContent, CardDescription, CardHeader } from '@/components/ui';
-import { cn } from '@/lib/utils';
+import { Button, Card, CardContent, CardHeader, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
 
-import { CardButton } from '../../cards/components/card-button';
-import { EmptyCardSlot } from '../../cards/components/empty-card-slot';
-import { EnglishCardFace } from '../../cards/english/components/english-card-face';
-import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
-
-const DRAFT_CARD_OVERLAP_CLASSES = '-ms-8 sm:-ms-9';
+import { MeldDraftSlot } from './meld-draft-slot';
 
 type MeldDraftProps = {
   draft: ThousandCard[][];
@@ -34,53 +28,36 @@ export function MeldDraft({
   isLayingDown, onLayDown,
 }: MeldDraftProps) {
   const t = useTranslations('Thousand.draft');
-  const { getCardLabel } = useEnglishCardLabel();
   const titleId = useId();
+  const readyCount = problems.filter((problem) => problem === null).length;
 
   return (
-    <Card variant='empty' size='sm' role='region' aria-labelledby={titleId} className='w-full max-w-3xl'>
-      <CardHeader className='justify-items-center text-center'>
+    <Card variant='empty' size='sm' role='region' aria-labelledby={titleId} className='w-full'>
+      <CardHeader className='flex flex-wrap items-center gap-x-3 gap-y-1'>
         <SubsectionTitle id={titleId} className='text-base'>{t('title')}</SubsectionTitle>
-        <CardDescription className='text-xs'>{t('description')}</CardDescription>
+        <Caption>{t('progress', { ready: readyCount, total: draft.length })}</Caption>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button type='button' size='icon-xs' variant='ghost' aria-label={t('help')}>?</Button>
+          </PopoverTrigger>
+          <PopoverContent className='text-sm'>{t('description')}</PopoverContent>
+        </Popover>
       </CardHeader>
-      <CardContent className='grid justify-items-center gap-3'>
+      <CardContent className='flex flex-wrap items-end justify-center gap-x-6 gap-y-3'>
         <ol className='flex flex-wrap justify-center gap-4'>
-          {draft.map((group, index) => {
-            const problem = problems[index];
-
-            return (
-              <li key={index} className='grid justify-items-center gap-1.5'>
-                <span className='text-xs font-medium'>{t('slot', { number: index + 1 })}</span>
-                {group.length > 0
-                  ? (
-                    <ul role='list' className='flex'>
-                      {group.map((card, position) => (
-                        <li key={card.id} className={cn(position > 0 && DRAFT_CARD_OVERLAP_CLASSES)}>
-                          <CardButton aria-label={t('returnCard', { card: getCardLabel(card) })}
-                            onClick={() => onReturnToHand(card.id)}>
-                            <EnglishCardFace card={card} label={getCardLabel(card)} />
-                          </CardButton>
-                        </li>
-                      ))}
-                    </ul>
-                  )
-                  : <EmptyCardSlot />}
-                <Caption className={cn(!problem && 'font-medium text-primary')}>
-                  {problem ? t(`problems.${problem}`) : t('ready')}
-                </Caption>
-                <Button type='button' size='sm' variant='outline' disabled={!canMoveSelectionTo(index)}
-                  onClick={() => onMoveSelectionTo(index)}>
-                  {t('placeHere')}
-                </Button>
-              </li>
-            );
-          })}
+          {draft.map((group, index) => (
+            <MeldDraftSlot key={index} number={index + 1} cards={group} problem={problems[index]}
+              canPlace={canMoveSelectionTo(index)} onPlace={() => onMoveSelectionTo(index)}
+              onReturnToHand={onReturnToHand} />
+          ))}
         </ol>
-        <ActionButton isPending={isLayingDown} pendingText={t('layingDown')}
-          disabled={!isReady || blockedReason !== null || isSubmitting} onClick={onLayDown}>
-          {t('layDown')}
-        </ActionButton>
-        {blockedReason && <Caption>{blockedReason}</Caption>}
+        <div className='grid justify-items-center gap-1'>
+          <ActionButton isPending={isLayingDown} pendingText={t('layingDown')}
+            disabled={!isReady || blockedReason !== null || isSubmitting} onClick={onLayDown}>
+            {t('layDown')}
+          </ActionButton>
+          {blockedReason && <Caption className='max-w-52 text-center'>{blockedReason}</Caption>}
+        </div>
       </CardContent>
     </Card>
   );

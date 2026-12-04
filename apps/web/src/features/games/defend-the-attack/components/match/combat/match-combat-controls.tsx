@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui';
 
 type MatchCombatControlsProps = {
+  isExpanded: boolean;
   isCombatTurn: boolean;
   isSubmitting: boolean;
   hasAttackResult: boolean;
@@ -11,7 +12,7 @@ type MatchCombatControlsProps = {
 };
 
 export function MatchCombatControls({
-  isCombatTurn, isSubmitting, hasAttackResult, onBeginMovement, onViewLastAttack,
+  isExpanded, isCombatTurn, isSubmitting, hasAttackResult, onBeginMovement, onViewLastAttack,
 }: MatchCombatControlsProps) {
   const t = useTranslations('DefendTheAttack.combat');
 
@@ -25,7 +26,7 @@ export function MatchCombatControls({
         </Button>
       )}
       {isCombatTurn && (
-        <Button type='button' variant='outline' onClick={onBeginMovement} disabled={isSubmitting}>
+        <Button type='button' variant={isExpanded ? 'default' : 'outline'} onClick={onBeginMovement} disabled={isSubmitting}>
           {t('movementStart')}
         </Button>
       )}

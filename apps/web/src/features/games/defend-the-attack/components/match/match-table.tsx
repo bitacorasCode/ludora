@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { MatchStatus } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
 import { MatchSeat, type MatchSeatPlayer } from './match-seat';
+import { OpeningSeatDie } from './opening-seat-die';
 
 type MatchTableProps = {
   players: MatchSeatPlayer[];
@@ -27,6 +28,8 @@ export function MatchTable({
 }: MatchTableProps) {
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
   const viewer = players[viewerIndex];
+  const viewerRoll = viewer?.roll;
+  const [initialViewerRollRound] = useState(viewerRoll?.round);
   const opponents = viewer
     ? [...players.slice(viewerIndex + 1), ...players.slice(0, viewerIndex)]
     : players;
@@ -35,7 +38,15 @@ export function MatchTable({
   const farSide = opponents.slice(1, -1).reverse();
   const hasDockedAttack = hasVisibleAttack && !isExpanded;
   const hasEndTurnBelowBoard = !isExpanded && Boolean(endTurnControl);
-  const hasOpeningDieWithMission = Boolean(viewer?.roll && missionControl);
+  const viewerToolbar = (
+    <>
+      {viewerControls}
+      {viewerRoll && (
+        <OpeningSeatDie key={viewerRoll.round} value={viewerRoll.value}
+          animate={viewerRoll.round !== initialViewerRollRound} eliminatedFromRoll={viewer.eliminatedFromRoll} />
+      )}
+    </>
+  );
 
   return (
     <div className={cn(
@@ -54,7 +65,7 @@ export function MatchTable({
         </MatchStatus>
       </div>
       <div className={cn(
-        'z-10 col-span-full row-start-2 flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-2 lg:contents',
+        'z-10 col-span-full row-start-2 grid min-w-0 grid-cols-2 justify-items-center gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center lg:contents',
         isExpanded && 'max-lg:landscape:me-48 max-lg:landscape:row-start-1',
       )}>
         {left && <div className='z-10 min-w-0 self-center lg:col-start-1 lg:row-start-3'><MatchSeat player={left} isSideSeat /></div>}
@@ -80,31 +91,29 @@ export function MatchTable({
           hasEndTurnBelowBoard && 'lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
           hasDockedAttack && 'max-lg:row-start-5',
         )}>
-          {isExpanded && viewerControls && (
-            <div className='col-span-full row-start-1 mb-2 min-w-0 max-w-full justify-self-center [&_button]:pointer-events-auto'>
-              {viewerControls}
+          {isExpanded && viewer && (
+            <div className='col-span-full row-start-1 mb-2 flex min-h-10 min-w-0 max-w-full items-center justify-self-center gap-2 [&_button]:pointer-events-auto'>
+              {viewerToolbar}
             </div>
           )}
           {isExpanded && missionControl && (
-            <div className={cn(
-              'pointer-events-auto col-start-1 row-start-2 justify-self-start',
-              hasOpeningDieWithMission && 'max-sm:row-start-3 max-sm:mt-2',
-            )}>{missionControl}</div>
+            <div className='pointer-events-auto col-start-1 row-start-2 justify-self-start max-sm:row-start-3 max-sm:flex max-sm:min-h-9 max-sm:items-center'>
+              {missionControl}
+            </div>
           )}
           {endTurnControl && (
             <div className={cn(
               'min-w-0 max-w-full justify-self-end',
-              isExpanded ? 'col-start-3 row-start-2' : 'lg:col-start-3 lg:row-start-1',
+              isExpanded ? 'col-start-3 row-start-2 max-sm:row-start-3' : 'lg:col-start-3 lg:row-start-1',
             )}>{endTurnControl}</div>
           )}
           {viewer && (
             <div className={cn(
               'min-w-0 max-w-full justify-self-center',
-              isExpanded && 'col-start-2 row-start-2',
-              isExpanded && hasOpeningDieWithMission && 'max-sm:col-span-full max-sm:col-start-1',
+              isExpanded && 'col-start-2 row-start-2 max-sm:col-span-full max-sm:col-start-1',
               hasEndTurnBelowBoard && 'lg:col-start-2 lg:row-start-1',
             )}>
-              <MatchSeat player={viewer} isViewer>{!isExpanded && viewerControls}</MatchSeat>
+              <MatchSeat player={viewer} isViewer>{isExpanded ? undefined : viewerToolbar}</MatchSeat>
             </div>
           )}
         </div>

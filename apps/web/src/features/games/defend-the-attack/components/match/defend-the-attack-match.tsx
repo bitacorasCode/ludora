@@ -1,6 +1,6 @@
 'use client';
 
-import { MATCH_PLAYER_COLORS } from '@ludora/contracts/games/defend-the-attack';
+import { MATCH_PLAYER_COLORS, REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 
@@ -38,6 +38,7 @@ type DefendTheAttackMatchProps = {
 export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTheAttackMatchProps) {
   const t = useTranslations('DefendTheAttack.opening');
   const combat = useTranslations('DefendTheAttack.combat');
+  const continents = useTranslations('DefendTheAttack.continents');
   const missions = useTranslations('DefendTheAttack.missions');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const guests = useTranslations('Rooms.members');
@@ -121,7 +122,10 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
 
   function getStatus() {
     if (feedback.isRolling) return combat('rolling');
-    if (canPlace) return reinforcement('remaining', { remaining: placement.remaining, total: placement.total });
+    if (canPlace) {
+      const message = placement.onlyContinentBonusesRemain ? 'remainingRestricted' : 'remaining';
+      return reinforcement(message, { remaining: placement.remaining, total: placement.total });
+    }
     if (placementPlayer && opening.reinforcements) {
       return reinforcement('otherTurn', { name: placementPlayer.name, count: opening.reinforcements.total });
     }
@@ -138,7 +142,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
     if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={actionsDisabled} undo={undoArmyChange}
       reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
     if (opening.combat) {
-      return <MatchCombatControls isCombatTurn={canAttack} isSubmitting={actionsDisabled}
+      return <MatchCombatControls isExpanded={isExpanded} isCombatTurn={canAttack} isSubmitting={actionsDisabled}
         hasAttackResult={feedback.hasResult} onBeginMovement={startMovement}
         onViewLastAttack={feedback.review} />;
     }
@@ -153,8 +157,13 @@ export function DefendTheAttackMatch({ roomId, room, artwork, legend }: DefendTh
   }
 
   const status = getStatus();
-  const reinforcementBreakdown = opening.reinforcements?.sources
-    .map(({ kind, armies }) => reinforcement(`sources.${kind}`, { count: armies })).join(' · ');
+  const reinforcementSources = canPlace ? placement.remainingSources : opening.reinforcements?.sources;
+  const reinforcementBreakdown = reinforcementSources
+    ?.filter(({ armies }) => armies > 0)
+    .map((source) => source.kind === REINFORCEMENT_SOURCE.continent
+      ? reinforcement('sources.continent', { count: source.armies, continent: continents(source.continentId) })
+      : reinforcement('sources.territories', { count: source.armies }))
+    .join(' · ');
   const boardSelection = canMove ? movement.boardSelection : attack.boardSelection;
   const viewerControls = renderViewerControls();
   const endTurnControl = (canAttack || canMove) && (

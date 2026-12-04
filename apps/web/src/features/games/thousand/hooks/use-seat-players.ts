@@ -5,11 +5,14 @@ import { useTranslations } from 'next-intl';
 
 import type { ThousandSeatPlayer } from '../components/thousand-seat';
 
-/** Display data for each seat, in the match's turn order. */
-export function useSeatPlayers(match: ThousandMatchView): ThousandSeatPlayer[] {
+/**
+ * Display data for each seat, in the match's turn order. While `isRevealingFirstPlayer`,
+ * seats keep their first-player cards and only the winner's stays bright.
+ */
+export function useSeatPlayers(match: ThousandMatchView, isRevealingFirstPlayer: boolean): ThousandSeatPlayer[] {
   const guests = useTranslations('Rooms.members');
   const { firstPlayerDraw, dealerId, turn } = match;
-  const isDrawingFirstPlayer = match.phase === THOUSAND_MATCH_PHASE.firstPlayerDraw;
+  const isDrawingFirstPlayer = match.phase === THOUSAND_MATCH_PHASE.firstPlayerDraw || isRevealingFirstPlayer;
 
   return match.players.map((player) => {
     const draw = isDrawingFirstPlayer
@@ -25,8 +28,9 @@ export function useSeatPlayers(match: ThousandMatchView): ThousandSeatPlayer[] {
       isDealer: player.memberId === dealerId,
       isTurn: player.memberId === turn?.memberId,
       firstPlayerCard: draw?.card ?? null,
-      isOutOfFirstPlayerDraw: Boolean(draw && draw.round < firstPlayerDraw.round
-        && !firstPlayerDraw.eligibleMemberIds.includes(player.memberId)),
+      isOutOfFirstPlayerDraw: isRevealingFirstPlayer
+        ? player.memberId !== match.firstPlayerId
+        : Boolean(draw && draw.round < firstPlayerDraw.round && !firstPlayerDraw.eligibleMemberIds.includes(player.memberId)),
     };
   });
 }

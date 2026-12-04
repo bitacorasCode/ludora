@@ -19,6 +19,11 @@ import { z } from 'zod';
 const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
 const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]);
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
+const baseReinforcementSchema = z.object({ kind: z.literal(REINFORCEMENT_SOURCE.territories), armies: z.int().positive() });
+const continentReinforcementSchema = baseReinforcementSchema.extend({
+    kind: z.literal(REINFORCEMENT_SOURCE.continent),
+    continentId: continentIdSchema,
+});
 const dieValueSchema = z.int().min(MIN_DIE_VALUE).max(DIE_SIDES);
 const revisionSchema = z.int().nonnegative();
 const matchTerritorySchema = z.object({ territoryId: territoryIdSchema, memberId: z.uuid(), armies: z.int().positive() });
@@ -73,7 +78,7 @@ export const matchOpeningSchema = z.object({
     initialPlacementMemberId: z.uuid().nullable(),
     reinforcements: z.object({
         total: z.int().positive(),
-        sources: z.array(z.object({ kind: z.enum(REINFORCEMENT_SOURCE), armies: z.int().positive() })),
+        sources: z.tuple([baseReinforcementSchema]).rest(continentReinforcementSchema),
     }).nullable(),
     territories: z.array(matchTerritorySchema),
     combat: z.object({

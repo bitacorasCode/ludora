@@ -492,8 +492,10 @@ armies are placed.
 Each player's first combat turn starts in the attack phase. From the second
 round onward, players receive half the territories they currently own in
 reinforcements, rounded down with a minimum of three. They use the same
-placement controls and can reinforce any owned territory. Confirming all
-reinforcements starts the attack phase for that player.
+placement controls and can spend those armies in any owned territory. A fully
+owned continent grants extra armies at the start of the turn. Each bonus must
+be placed within its continent. The board shows the remaining armies by source.
+Confirming all reinforcements starts the attack phase for that player.
 
 Players attack from an owned territory with at least
 two armies by selecting a neighboring enemy territory. The confirmation dialog
@@ -512,29 +514,35 @@ displays the route. **Undo** reverses the latest move.
 player hasn't conquered territory or moved armies. It commits the draft and
 hands play to the next player who owns territory. Board
 and turn updates continue polling while the match is visible. Automated
-combat, start-of-turn reinforcement, and movement coverage is deferred until
-requested.
+combat, start-of-turn reinforcement, continent bonuses, and movement coverage
+is deferred until requested.
 
 The catalog also offers Thousand (*Mil* in Spanish), a card game for two to five players. Its match
 page starts with each player drawing a card from their seat. The highest card
-plays first and tied players draw again. Players who watch the draw end see the
+plays first and tied players draw again. Players who watch the draw end see
+everyone's card for two seconds, with the winner's highlighted, and then the
 deal: card backs fly from the stock to every seat while hands and counters fill
-up, unless the system asks for reduced motion. The stock and the discard pile
-grow as stacks, and the discard pile shows only its top card with the total
-below. Other players appear with their hands seen from behind and a card count.
-Each player sees only their own hand: single cards first, then pairs, then
-trios or more, each from lowest to highest. Red aces and jokers are wildcards
-and always sit at the right end, separated from the rest and from each other. On their turn, players draw
-from the stock or take the whole discard pile. The cards they just drew are
-marked **New** during that turn. Players select cards in their hand to play
-them. Before their first lay-down, they place selected cards into three trio
-slots, which explain what each trio is missing; **Lay down** sends all three
-once the second lap has started. Afterwards they can lay down a selected group
+up, unless the system asks for reduced motion. The viewer's seat, hand, turn
+buttons, and the game title stay docked at the bottom of the screen while the
+table scrolls. Other players appear above with their hands seen from behind and
+a card count. The stock and the discard pile show their counts as badges and
+become the draw buttons on the viewer's turn; the discard pile shows only its
+top card. Cards in laid-down groups and lay-down slots are smaller and show the
+rank in the corner with one large suit in the middle. Each player sees only their own hand: single cards
+first, then pairs, then trios or more, each from lowest to highest. Red aces and
+jokers are wildcards and always sit at the right end, separated from the rest
+and from each other. On their turn, players draw from the stock or take the
+whole discard pile. The cards they just drew are marked **New** during that
+turn. Players select cards in their hand to play them. Before their first
+lay-down, a **Lay down** panel beside the piles shows three trio slots:
+pressing a slot's empty place moves the selected cards there, and each slot says
+what it is missing. **Lay down** sends all three once the second lap has
+started. Afterwards
+the viewer's groups take that place, and players can lay down a selected group
 or use **Add here** on any group on the table that the selection fits. A turn
-ends by discarding one selected card. Laid-down groups appear under each
-player's name, and the match announces the winner when someone runs out of
-cards. The table refreshes
-through the same room polling as the board game. Automated Thousand coverage is deferred until requested.
+ends by discarding one selected card. The match announces the winner when
+someone runs out of cards. The table refreshes through the same room polling as
+the board game. Automated Thousand coverage is deferred until requested.
 
 Card games share their table pieces through `features/games/cards`: card backs,
 piles, hidden hands, pressable cards, card selection, and the deal animation,

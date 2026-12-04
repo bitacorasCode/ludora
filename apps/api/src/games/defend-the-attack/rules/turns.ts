@@ -85,7 +85,7 @@ export function advanceTurn(
         revision: state.revision + 1,
         territories,
         reinforcements: next && phase === MATCH_TURN_PHASE.reinforcements
-            ? getReinforcementAllocation(territories, next.memberId)
+            ? getReinforcementAllocation(territories, next.memberId, { includeContinentBonuses: true })
             : null,
         combat: { ...combat, turnMemberId: next?.memberId ?? null, phase, round, conqueredThisTurn: false },
     };

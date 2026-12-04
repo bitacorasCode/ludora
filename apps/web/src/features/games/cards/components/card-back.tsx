@@ -4,6 +4,7 @@ import { CARD_SIZE_CLASSES, type CardSize } from '../card-styles';
 
 const CARD_BACK_BORDER_CLASSES = {
   xs: 'border',
+  sm: 'border-2',
   md: 'border-4',
 } as const satisfies Record<CardSize, string>;
 
