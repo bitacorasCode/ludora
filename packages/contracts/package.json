@@ -12,6 +12,10 @@
             "types": "./cards/english.d.ts",
             "import": "./cards/english.js"
         },
+        "./cards/territory": {
+            "types": "./cards/territory.d.ts",
+            "import": "./cards/territory.js"
+        },
         "./games": {
             "types": "./games/index.d.ts",
             "import": "./games/index.js"

@@ -299,9 +299,16 @@ each continent the player fully owns at the start of their turn. It validates
 the exact total, the current match revision, and that each bonus is placed
 within its continent. Confirming placement opens the attack phase for the same
 player.
+
+Each match shuffles a fixed deck of 42 territory cards and two wild cards at
+creation. Ending a turn with at least one conquest moves the top card into that
+player's hand in the same transaction. When the pile is empty, the turn still
+ends normally. Room reads and move responses expose the stock count and the
+viewer's own hand. The stock order and other hands stay in the stored state.
+
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
-continent bonuses, active-room discovery, room closure, and movement coverage
-is deferred until requested.
+continent bonuses, card draws, active-room discovery, room closure, and
+movement coverage is deferred until requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five
 players. Jokers and red aces are wildcards (`isThousandWildcard`); black aces are

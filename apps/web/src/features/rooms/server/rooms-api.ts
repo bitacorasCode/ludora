@@ -1,6 +1,6 @@
 import 'server-only';
 
-import type { GameId } from '@ludora/contracts/games';
+import { type GameId, getGuestMovePath } from '@ludora/contracts/games';
 import type { z } from 'zod';
 
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
@@ -165,5 +165,5 @@ export async function postMatchAction<T>(
         return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
     }
 
-    return parseApiResponse(await publicApi.post(`${path}/guest`, { ...data, guestCredential }), schema);
+    return parseApiResponse(await publicApi.post(getGuestMovePath(path), { ...data, guestCredential }), schema);
 }

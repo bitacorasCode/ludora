@@ -12,6 +12,26 @@
   first public release. Skip compatibility paths for hypothetical legacy
   records. The user will handle the database reset before launch.
 
+# Code quality
+
+- Prioritize readability, maintainability, good practices, reuse, and
+  simplicity. Choose the simplest design that stays clear, and skip
+  abstractions that no current code needs.
+- Reuse existing components, hooks, contracts, and modules. Extract shared
+  code when its callers need the same behavior and should evolve together.
+- Derive state that follows from existing data with pure functions instead of
+  storing it. Replace scattered flag combinations with one derived value, such
+  as a stage that a `switch` can cover exhaustively. Use `useState` or
+  `useReducer` only for state that local events change.
+- Keep business rules in plain modules and React coordination in hooks.
+  Let screen components compose their regions, and introduce a screen hook
+  when coordination makes that composition hard to follow.
+- Pass grouped objects (stage, pending state, moves) instead of many loose
+  flags, and expose actions as intents that already know their inputs and
+  cleanup, such as `discardSelected()`.
+- Keep refactors focused and preserve existing behavior unless the task calls
+  for a change.
+
 # Code organization
 
 - Keep feature UI in `apps/web/src/features/<feature>/components`, even when
@@ -81,6 +101,9 @@
 - Expose moves under `getRoomMatchRoute(<GAME_ID>)`
   (`/rooms/:roomId/match/<gameId>/...`), each with a `/guest` variant. Do not
   add game routes directly under `/rooms/:roomId/match`.
+- Declare a game's move paths once in its contract (`<GAME>_MOVE_PATH`) and use
+  them in the controller, with `getGuestMovePath` for the guest route, and in
+  the web actions.
 - Store the complete match state in `room_matches.state`. Room reads return
   `match: { gameId, state, ... }`; check `match.gameId` before reading `state`.
 - Keep hidden information (hands, decks, secret missions) on the server and
@@ -88,8 +111,9 @@
 - Apply each move in one transaction with `RoomsService.lockMatchForMember`,
   checking `expectedRevision` and the turn.
 - Keep `features/rooms` game-agnostic. Put a game's server actions and API
-  calls in its feature, sending moves through `postMatchAction` from
-  `<game>/server/`.
+  calls in its feature. Each action sends its move through a helper in
+  `<game>/server/` that calls `sendValidatedMatchMove`, which validates the
+  request and viewer before `postMatchAction` sends it.
 - Build match screens with the shared match UI in
   `apps/web/src/features/games/components/match` (`PlayerChip`,
   `MatchStatus`).

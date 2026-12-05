@@ -1,4 +1,5 @@
-import { THOUSAND_GAME_ID } from '@ludora/contracts/games';
+import { getGuestMovePath, THOUSAND_GAME_ID } from '@ludora/contracts/games';
+import { THOUSAND_MOVE_PATH } from '@ludora/contracts/games/thousand';
 import {
     Body,
     Controller,
@@ -49,7 +50,7 @@ import {
 export class ThousandController {
     constructor(private readonly game: ThousandService) {}
 
-    @Post('first-player')
+    @Post(THOUSAND_MOVE_PATH.firstPlayerDraw)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -61,7 +62,7 @@ export class ThousandController {
         return this.game.drawForFirstPlayer(roomId, { userId }, data);
     }
 
-    @Post('first-player/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.firstPlayerDraw))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -72,7 +73,7 @@ export class ThousandController {
         return this.game.drawForFirstPlayer(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('draw')
+    @Post(THOUSAND_MOVE_PATH.draw)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -84,7 +85,7 @@ export class ThousandController {
         return this.game.drawCards(roomId, { userId }, data);
     }
 
-    @Post('draw/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.draw))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -95,7 +96,7 @@ export class ThousandController {
         return this.game.drawCards(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('discard')
+    @Post(THOUSAND_MOVE_PATH.discard)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -107,7 +108,7 @@ export class ThousandController {
         return this.game.discardCard(roomId, { userId }, data);
     }
 
-    @Post('discard/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.discard))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -118,7 +119,7 @@ export class ThousandController {
         return this.game.discardCard(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('meld/initial')
+    @Post(THOUSAND_MOVE_PATH.layDownInitial)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -130,7 +131,7 @@ export class ThousandController {
         return this.game.layDownInitialMeld(roomId, { userId }, data);
     }
 
-    @Post('meld/initial/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.layDownInitial))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -141,7 +142,7 @@ export class ThousandController {
         return this.game.layDownInitialMeld(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('meld/group')
+    @Post(THOUSAND_MOVE_PATH.layDownGroup)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -153,7 +154,7 @@ export class ThousandController {
         return this.game.layDownGroup(roomId, { userId }, data);
     }
 
-    @Post('meld/group/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.layDownGroup))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -164,7 +165,7 @@ export class ThousandController {
         return this.game.layDownGroup(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('meld/add')
+    @Post(THOUSAND_MOVE_PATH.addToMeld)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -176,7 +177,7 @@ export class ThousandController {
         return this.game.addToMeld(roomId, { userId }, data);
     }
 
-    @Post('meld/add/guest')
+    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.addToMeld))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')

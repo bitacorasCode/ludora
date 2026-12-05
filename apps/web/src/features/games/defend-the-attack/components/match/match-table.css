@@ -1,0 +1,145 @@
+.defend-the-attack-table {
+  --board-row: auto;
+  grid-template-rows: [top] auto [opponents] auto [board] var(--board-row) [footer] auto [legend] auto;
+}
+
+.defend-the-attack-table[data-expanded] {
+  --board-row: minmax(0, 1fr);
+}
+
+.defend-the-attack-table .match-table-board,
+.defend-the-attack-table .match-table-status {
+  grid-row: board;
+}
+
+.defend-the-attack-table .match-table-opponents {
+  grid-row: opponents;
+}
+
+.defend-the-attack-table .match-table-attack-review {
+  grid-row: attack-review;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-attack-review {
+  grid-row: board;
+}
+
+.defend-the-attack-table .match-table-legend {
+  grid-row: legend;
+}
+
+.defend-the-attack-table .match-table-footer {
+  grid-row: footer;
+  align-items: start;
+  row-gap: 0.5rem;
+}
+
+.defend-the-attack-table .match-table-viewer {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.defend-the-attack-table .match-table-end-turn {
+  grid-row: 1;
+}
+
+.defend-the-attack-table:not([data-expanded]) .match-table-footer[data-has-end-turn] .match-table-viewer {
+  grid-row: 2;
+}
+
+.defend-the-attack-table:not([data-expanded]) .match-table-tools {
+  position: fixed;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 30;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-footer {
+  grid-column: 1 / -1;
+  grid-template-areas: 'toolbar toolbar toolbar' 'tools seat end-turn';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  row-gap: 0;
+  z-index: 10;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-viewer {
+  display: contents;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-toolbar {
+  grid-area: toolbar;
+  margin-bottom: 0.5rem;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-viewer-seat {
+  grid-area: seat;
+  justify-self: center;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-tools {
+  grid-area: tools;
+}
+
+.defend-the-attack-table[data-expanded] .match-table-end-turn {
+  grid-area: end-turn;
+}
+
+@media (width < 40rem) {
+  .defend-the-attack-table[data-expanded] .match-table-footer {
+    grid-template-areas: 'toolbar toolbar toolbar' 'seat seat seat' 'tools tools end-turn';
+  }
+
+  .defend-the-attack-table[data-expanded] .match-table-tools {
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+  }
+}
+
+@media (width < 64rem) {
+  .defend-the-attack-table[data-attack-docked] {
+    grid-template-rows: [top] auto [opponents] auto [board] auto [attack-review] auto [footer] auto [legend] auto;
+  }
+}
+
+@media (width < 64rem) and (orientation: landscape) {
+  .defend-the-attack-table[data-expanded] .match-table-opponents {
+    grid-row: top;
+  }
+}
+
+@media (width >= 64rem) {
+  .defend-the-attack-table .match-table-attack-review,
+  .defend-the-attack-table .match-table-side-seat,
+  .defend-the-attack-table .match-table-viewport {
+    grid-row: board;
+  }
+
+  .defend-the-attack-table .match-table-far-side,
+  .defend-the-attack-table .match-table-viewport-controls {
+    grid-row: opponents;
+  }
+
+  .defend-the-attack-table[data-expanded] .match-table-far-side {
+    grid-row: top;
+  }
+
+  .defend-the-attack-table .match-table-footer {
+    grid-column: 2;
+  }
+
+  .defend-the-attack-table:not([data-expanded]) .match-table-footer[data-has-end-turn] {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .defend-the-attack-table:not([data-expanded]) .match-table-footer[data-has-end-turn] .match-table-viewer {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .defend-the-attack-table:not([data-expanded]) .match-table-end-turn {
+    grid-column: 3;
+  }
+}

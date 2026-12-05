@@ -10,6 +10,8 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
+import { type DefendTheAttackMatchState, drawMatchCard } from './match-cards.js';
+
 export const FIRST_COMBAT_ROUND = 1;
 
 export function getTurnOrder(players: MatchOpeningPlayer[], firstPlayerId: string | null) {
@@ -43,7 +45,7 @@ export function requireReinforcementsPlaced(combat: MatchCombat) {
     }
 }
 
-export function startArmyMovement(state: MatchOpening, memberId: string, expectedRevision: number): MatchOpening {
+export function startArmyMovement(state: DefendTheAttackMatchState, memberId: string, expectedRevision: number): DefendTheAttackMatchState {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
     requireReinforcementsPlaced(combat);
 
@@ -53,8 +55,8 @@ export function startArmyMovement(state: MatchOpening, memberId: string, expecte
 }
 
 export function advanceTurn(
-    state: MatchOpening, memberId: string, expectedRevision: number, moves: readonly MatchArmyMove[],
-): MatchOpening {
+    state: DefendTheAttackMatchState, memberId: string, expectedRevision: number, moves: readonly MatchArmyMove[],
+): DefendTheAttackMatchState {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
     requireReinforcementsPlaced(combat);
 
@@ -84,6 +86,7 @@ export function advanceTurn(
         ...state,
         revision: state.revision + 1,
         territories,
+        cards: combat.conqueredThisTurn ? drawMatchCard(state.cards, memberId) : state.cards,
         reinforcements: next && phase === MATCH_TURN_PHASE.reinforcements
             ? getReinforcementAllocation(territories, next.memberId, { includeContinentBonuses: true })
             : null,

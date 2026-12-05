@@ -1,3 +1,5 @@
+import type { TerritoryDeckCardId } from '../cards/territory.js';
+
 export const DEFEND_THE_ATTACK_CONTINENTS: Readonly<{
     'north-america': readonly [
         'alaska', 'california', 'greenland', 'mexico', 'new-york',
@@ -160,3 +162,17 @@ export type MatchOpening = {
     territories: MatchTerritory[];
     combat: MatchCombat | null;
 };
+
+export type DefendTheAttackMatchView = MatchOpening & {
+    cards: { stockCount: number; hand: TerritoryDeckCardId[] };
+};
+
+export const DEFEND_THE_ATTACK_MOVE_PATH: Readonly<{
+    chooseColor: 'color';
+    rollOpeningDie: 'roll';
+    placeReinforcements: 'placement';
+    attack: 'attack';
+    endTurn: 'turn/end';
+    startArmyMovement: 'turn/movement';
+}>;
+export type DefendTheAttackMovePath = (typeof DEFEND_THE_ATTACK_MOVE_PATH)[keyof typeof DEFEND_THE_ATTACK_MOVE_PATH];

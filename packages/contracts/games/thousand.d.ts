@@ -27,6 +27,16 @@ export const THOUSAND_GROUP_PROBLEM: Readonly<{
 }>;
 export type ThousandGroupProblem = (typeof THOUSAND_GROUP_PROBLEM)[keyof typeof THOUSAND_GROUP_PROBLEM];
 
+export const THOUSAND_MOVE_PATH: Readonly<{
+    firstPlayerDraw: 'first-player';
+    draw: 'draw';
+    discard: 'discard';
+    layDownInitial: 'meld/initial';
+    layDownGroup: 'meld/group';
+    addToMeld: 'meld/add';
+}>;
+export type ThousandMovePath = (typeof THOUSAND_MOVE_PATH)[keyof typeof THOUSAND_MOVE_PATH];
+
 export const THOUSAND_ERROR_CODES: Readonly<{
     alreadyLaidDown: 'THOUSAND_ALREADY_LAID_DOWN';
     cardNotInHand: 'THOUSAND_CARD_NOT_IN_HAND';

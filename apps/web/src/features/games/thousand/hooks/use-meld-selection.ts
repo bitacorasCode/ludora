@@ -55,3 +55,5 @@ export function useMeldSelection(hand: readonly ThousandCard[]) {
     toggle, clearSelection, canMoveSelectionTo, moveSelectionTo, returnToHand, resetDraft,
   };
 }
+
+export type MeldSelection = ReturnType<typeof useMeldSelection>;

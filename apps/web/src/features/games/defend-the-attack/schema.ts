@@ -1,7 +1,9 @@
+import { TERRITORY_DECK_CARD_IDS } from '@ludora/contracts/cards/territory';
 import {
     DEFEND_THE_ATTACK_CONTINENTS,
     DEFEND_THE_ATTACK_TERRITORY_IDS,
     type DefendTheAttackContinentId,
+    type DefendTheAttackMatchView,
     DIE_SIDES,
     MATCH_MISSION_KIND,
     MATCH_PLAYER_COLORS,
@@ -89,6 +91,13 @@ export const matchOpeningSchema = z.object({
         conqueredThisTurn: z.boolean(),
     }).nullable(),
 }) satisfies z.ZodType<MatchOpening>;
+
+export const defendTheAttackMatchViewSchema = matchOpeningSchema.extend({
+    cards: z.object({
+        stockCount: z.int().nonnegative().max(TERRITORY_DECK_CARD_IDS.length),
+        hand: z.array(z.enum(TERRITORY_DECK_CARD_IDS)).max(TERRITORY_DECK_CARD_IDS.length),
+    }),
+}) satisfies z.ZodType<DefendTheAttackMatchView>;
 
 const matchRequestSchema = z.object({
     roomId: z.uuid(),

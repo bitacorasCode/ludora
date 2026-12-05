@@ -1,5 +1,4 @@
 import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
-import type { MatchOpening } from '@ludora/contracts/games/defend-the-attack';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -14,6 +13,7 @@ import type {
 import { DefendTheAttackRepository } from './repositories/defend-the-attack.repository.js';
 import { resolveAttack } from './rules/combat.js';
 import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
+import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-cards.js';
 import { dealMatchMissions } from './rules/match-missions.js';
 import { recordReinforcementPlacement } from './rules/reinforcement-placement.js';
 import { advanceTurn, startArmyMovement } from './rules/turns.js';
@@ -30,8 +30,10 @@ export class DefendTheAttackService {
         await this.matches.create(roomId, matchId, createOpening(players), tx);
     }
 
-    getForViewer(roomId: string, matchId: string, memberId: string) {
-        return this.matches.findForViewer(roomId, matchId, memberId);
+    async getForViewer(roomId: string, matchId: string, memberId: string) {
+        const match = await this.matches.findForViewer(roomId, matchId, memberId);
+
+        return match && { state: toDefendTheAttackMatchView(match.opening, memberId), mission: match.mission };
     }
 
     chooseColor(roomId: string, identity: RoomMemberIdentity, data: OpeningColorDto) {
@@ -75,7 +77,7 @@ export class DefendTheAttackService {
         roomId: string,
         identity: RoomMemberIdentity,
         data: MatchMemberDto,
-        update: (opening: MatchOpening, tx: Prisma.TransactionClient) => MatchOpening | Promise<MatchOpening>,
+        update: (opening: DefendTheAttackMatchState, tx: Prisma.TransactionClient) => DefendTheAttackMatchState | Promise<DefendTheAttackMatchState>,
     ) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.rooms.lockMatchForMember(roomId, identity, data, tx);
@@ -93,7 +95,7 @@ export class DefendTheAttackService {
                 }
             }
 
-            return next;
+            return toDefendTheAttackMatchView(next, data.memberId);
         }, ROOM_TRANSACTION_OPTIONS);
     }
 }

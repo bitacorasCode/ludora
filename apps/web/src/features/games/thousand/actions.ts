@@ -1,10 +1,8 @@
 'use server';
 
-import type { ThousandDrawSource } from '@ludora/contracts/games/thousand';
+import { THOUSAND_MOVE_PATH, type ThousandDrawSource } from '@ludora/contracts/games/thousand';
 
-import { type RoomViewer, roomViewerSchema } from '@/features/rooms/schema';
-import { OPERATION_STATUS } from '@/lib/actions';
-import { API_ERROR_CODES } from '@/lib/api/constants';
+import type { RoomViewer } from '@/features/rooms/schema';
 
 import {
     addToMeldRequestSchema,
@@ -14,73 +12,44 @@ import {
     initialMeldRequestSchema,
     layDownGroupRequestSchema,
 } from './schema';
-import { postThousandMove } from './server/thousand-moves';
-
-const invalidThousandRequest = {
-    status: OPERATION_STATUS.error,
-    error: { errorCode: API_ERROR_CODES.invalidRequest },
-};
+import { sendThousandMove } from './server/thousand-moves';
 
 export async function drawForFirstPlayer(roomId: string, matchId: string, round: number, viewer: RoomViewer) {
-    const request = firstPlayerDrawRequestSchema.safeParse({ roomId, matchId, round });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'first-player', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.firstPlayerDraw, firstPlayerDrawRequestSchema,
+        { roomId, matchId, round }, viewer);
 }
 
 export async function drawThousandCards(
     roomId: string, matchId: string, expectedRevision: number, source: ThousandDrawSource, viewer: RoomViewer,
 ) {
-    const request = drawCardsRequestSchema.safeParse({ roomId, matchId, expectedRevision, source });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'draw', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.draw, drawCardsRequestSchema,
+        { roomId, matchId, expectedRevision, source }, viewer);
 }
 
 export async function discardThousandCard(
     roomId: string, matchId: string, expectedRevision: number, cardId: string, viewer: RoomViewer,
 ) {
-    const request = discardCardRequestSchema.safeParse({ roomId, matchId, expectedRevision, cardId });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'discard', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.discard, discardCardRequestSchema,
+        { roomId, matchId, expectedRevision, cardId }, viewer);
 }
 
 export async function layDownInitialThousandMeld(
     roomId: string, matchId: string, expectedRevision: number, groups: string[][], viewer: RoomViewer,
 ) {
-    const request = initialMeldRequestSchema.safeParse({ roomId, matchId, expectedRevision, groups });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'meld/initial', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.layDownInitial, initialMeldRequestSchema,
+        { roomId, matchId, expectedRevision, groups }, viewer);
 }
 
 export async function layDownThousandGroup(
     roomId: string, matchId: string, expectedRevision: number, cardIds: string[], viewer: RoomViewer,
 ) {
-    const request = layDownGroupRequestSchema.safeParse({ roomId, matchId, expectedRevision, cardIds });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'meld/group', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.layDownGroup, layDownGroupRequestSchema,
+        { roomId, matchId, expectedRevision, cardIds }, viewer);
 }
 
 export async function addToThousandMeld(
     roomId: string, matchId: string, expectedRevision: number, meldId: string, cardIds: string[], viewer: RoomViewer,
 ) {
-    const request = addToMeldRequestSchema.safeParse({ roomId, matchId, expectedRevision, meldId, cardIds });
-    const member = roomViewerSchema.safeParse(viewer);
-    if (!request.success || !member.success) return invalidThousandRequest;
-
-    const { roomId: room, ...data } = request.data;
-    return postThousandMove(room, 'meld/add', data, member.data);
+    return sendThousandMove(THOUSAND_MOVE_PATH.addToMeld, addToMeldRequestSchema,
+        { roomId, matchId, expectedRevision, meldId, cardIds }, viewer);
 }

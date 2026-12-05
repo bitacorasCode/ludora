@@ -105,6 +105,20 @@
         }
     },
     "DefendTheAttack": {
+        "cards": {
+            "drawn": "Robaste una carta.",
+            "empty": "Conquista al menos un territorio en tu turno para robar una carta al finalizarlo.",
+            "faceLabel": "{name}, {symbols}",
+            "handCount": "Mis cartas ({count})",
+            "stockCount": "{count, plural, =0 {El mazo de robo está vacío.} one {Queda # carta en el mazo.} other {Quedan # cartas en el mazo.}}",
+            "symbols": {
+                "circle": "círculo",
+                "square": "cuadrado",
+                "triangle": "triángulo"
+            },
+            "title": "Mis cartas",
+            "wild": "Comodín"
+        },
         "combat": {
             "actionError": "No pudimos completar la jugada.",
             "armyCount": "{count, plural, one {# ejército} other {# ejércitos}}",

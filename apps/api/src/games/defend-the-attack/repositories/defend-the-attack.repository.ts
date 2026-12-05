@@ -1,21 +1,22 @@
-import type { MatchMission, MatchOpening } from '@ludora/contracts/games/defend-the-attack';
+import type { MatchMission } from '@ludora/contracts/games/defend-the-attack';
 import { Injectable } from '@nestjs/common';
 
 import type { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
+import type { DefendTheAttackMatchState } from '../rules/match-cards.js';
 
 @Injectable()
 export class DefendTheAttackRepository {
     constructor(private readonly prisma: PrismaService) {}
 
-    create(roomId: string, id: string, opening: MatchOpening, tx: Prisma.TransactionClient) {
+    create(roomId: string, id: string, opening: DefendTheAttackMatchState, tx: Prisma.TransactionClient) {
         return tx.roomMatch.create({ data: { id, roomId, state: opening }, select: { id: true } });
     }
 
     async findOpening(roomId: string, id: string, tx: Prisma.TransactionClient) {
         const match = await tx.roomMatch.findUnique({ where: { id, roomId }, select: { state: true } });
 
-        return match ? match.state as MatchOpening : null;
+        return match ? match.state as DefendTheAttackMatchState : null;
     }
 
     async findForViewer(roomId: string, id: string, memberId: string) {
@@ -30,7 +31,7 @@ export class DefendTheAttackRepository {
         if (!match) return null;
 
         return {
-            opening: match.state as MatchOpening,
+            opening: match.state as DefendTheAttackMatchState,
             mission: (match.missions[0]?.objective as MatchMission | undefined) ?? null,
         };
     }
@@ -45,7 +46,7 @@ export class DefendTheAttackRepository {
         });
     }
 
-    updateOpening(roomId: string, id: string, opening: MatchOpening, tx: Prisma.TransactionClient) {
+    updateOpening(roomId: string, id: string, opening: DefendTheAttackMatchState, tx: Prisma.TransactionClient) {
         return tx.roomMatch.update({ where: { id, roomId }, data: { state: opening }, select: { id: true } });
     }
 }

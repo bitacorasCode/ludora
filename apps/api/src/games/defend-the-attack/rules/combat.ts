@@ -5,20 +5,20 @@ import {
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
     type MatchAttackSelection,
-    type MatchOpening,
     MIN_ARMIES_TO_ATTACK,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { rollDie } from './dice.js';
+import type { DefendTheAttackMatchState } from './match-cards.js';
 import { requireCurrentTurn, requireReinforcementsPlaced } from './turns.js';
 
 export function resolveAttack(
-    state: MatchOpening,
+    state: DefendTheAttackMatchState,
     memberId: string,
     expectedRevision: number,
     { fromTerritoryId, toTerritoryId }: MatchAttackSelection,
-): MatchOpening {
+): DefendTheAttackMatchState {
     const combat = requireCurrentTurn(state, memberId, expectedRevision);
     requireReinforcementsPlaced(combat);
 

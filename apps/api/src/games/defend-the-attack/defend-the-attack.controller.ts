@@ -1,4 +1,5 @@
-import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID,getGuestMovePath } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_MOVE_PATH } from '@ludora/contracts/games/defend-the-attack';
 import {
     Body,
     Controller,
@@ -49,7 +50,7 @@ import {
 export class DefendTheAttackController {
     constructor(private readonly game: DefendTheAttackService) {}
 
-    @Post('color')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -61,7 +62,7 @@ export class DefendTheAttackController {
         return this.game.chooseColor(roomId, { userId }, data);
     }
 
-    @Post('color/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -72,7 +73,7 @@ export class DefendTheAttackController {
         return this.game.chooseColor(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('roll')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -84,7 +85,7 @@ export class DefendTheAttackController {
         return this.game.rollOpening(roomId, { userId }, data);
     }
 
-    @Post('roll/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -95,7 +96,7 @@ export class DefendTheAttackController {
         return this.game.rollOpening(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('placement')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -107,7 +108,7 @@ export class DefendTheAttackController {
         return this.game.placeReinforcements(roomId, { userId }, data);
     }
 
-    @Post('placement/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -118,7 +119,7 @@ export class DefendTheAttackController {
         return this.game.placeReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('attack')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.attack)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -130,7 +131,7 @@ export class DefendTheAttackController {
         return this.game.attack(roomId, { userId }, data);
     }
 
-    @Post('attack/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.attack))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -141,7 +142,7 @@ export class DefendTheAttackController {
         return this.game.attack(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('turn/end')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.endTurn)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -153,7 +154,7 @@ export class DefendTheAttackController {
         return this.game.endTurn(roomId, { userId }, data);
     }
 
-    @Post('turn/end/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.endTurn))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -164,7 +165,7 @@ export class DefendTheAttackController {
         return this.game.endTurn(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post('turn/movement')
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement)
     @UseGuards(JwtAuthGuard, RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
@@ -176,7 +177,7 @@ export class DefendTheAttackController {
         return this.game.startMovement(roomId, { userId }, data);
     }
 
-    @Post('turn/movement/guest')
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement))
     @UseGuards(RateLimitGuard)
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')

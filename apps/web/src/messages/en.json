@@ -105,6 +105,20 @@
         }
     },
     "DefendTheAttack": {
+        "cards": {
+            "drawn": "You drew a card.",
+            "empty": "Conquer at least one territory this turn to draw a card when you end it.",
+            "faceLabel": "{name}, {symbols}",
+            "handCount": "My cards ({count})",
+            "stockCount": "{count, plural, =0 {The draw pile is empty.} one {# card left in the draw pile.} other {# cards left in the draw pile.}}",
+            "symbols": {
+                "circle": "circle",
+                "square": "square",
+                "triangle": "triangle"
+            },
+            "title": "My cards",
+            "wild": "Wild card"
+        },
         "combat": {
             "actionError": "We couldn't complete that move.",
             "armyCount": "{count, plural, one {# army} other {# armies}}",

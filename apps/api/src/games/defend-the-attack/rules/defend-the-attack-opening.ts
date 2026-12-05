@@ -2,7 +2,6 @@ import {
     DEFEND_THE_ATTACK_TERRITORY_IDS,
     getReinforcementAllocation,
     INITIAL_TERRITORY_ARMIES,
-    type MatchOpening,
     type MatchOpeningPlayer,
     type MatchPlayerColor,
 } from '@ludora/contracts/games/defend-the-attack';
@@ -11,12 +10,13 @@ import { ConflictException } from '@nestjs/common';
 
 import { shuffle } from '../../shared/shuffle.js';
 import { rollDie } from './dice.js';
+import { createMatchCards, type DefendTheAttackMatchState } from './match-cards.js';
 import { getTurnOrder } from './turns.js';
 
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
 
-export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): MatchOpening {
+export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): DefendTheAttackMatchState {
     return {
         players: players.map((player) => ({ ...player, color: null })),
         eligibleMemberIds: [],
@@ -28,10 +28,11 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Mat
         reinforcements: null,
         territories: [],
         combat: null,
+        cards: createMatchCards(),
     };
 }
 
-export function chooseOpeningColor(opening: MatchOpening, memberId: string, color: MatchPlayerColor): MatchOpening {
+export function chooseOpeningColor(opening: DefendTheAttackMatchState, memberId: string, color: MatchPlayerColor): DefendTheAttackMatchState {
     const player = opening.players.find((entry) => entry.memberId === memberId);
 
     if (!player || player.color === color) return opening;
@@ -53,7 +54,7 @@ export function chooseOpeningColor(opening: MatchOpening, memberId: string, colo
     };
 }
 
-export function recordOpeningRoll(opening: MatchOpening, memberId: string, round: number): MatchOpening {
+export function recordOpeningRoll(opening: DefendTheAttackMatchState, memberId: string, round: number): DefendTheAttackMatchState {
     if (
         opening.firstPlayerId
         || round !== opening.round

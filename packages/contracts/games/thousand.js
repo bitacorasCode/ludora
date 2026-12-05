@@ -36,6 +36,16 @@ export const THOUSAND_DRAW_SOURCE = Object.freeze({
     discardPile: 'discard-pile',
 });
 
+/** Move paths under the game's match route, `rooms/:roomId/match/thousand`. */
+export const THOUSAND_MOVE_PATH = Object.freeze({
+    firstPlayerDraw: 'first-player',
+    draw: 'draw',
+    discard: 'discard',
+    layDownInitial: 'meld/initial',
+    layDownGroup: 'meld/group',
+    addToMeld: 'meld/add',
+});
+
 export const THOUSAND_ERROR_CODES = Object.freeze({
     alreadyLaidDown: 'THOUSAND_ALREADY_LAID_DOWN',
     cardNotInHand: 'THOUSAND_CARD_NOT_IN_HAND',

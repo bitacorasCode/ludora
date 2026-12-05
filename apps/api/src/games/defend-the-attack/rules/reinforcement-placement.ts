@@ -3,21 +3,21 @@ import {
     getRemainingReinforcements,
     MATCH_COMBAT_ERROR_CODES,
     MATCH_TURN_PHASE,
-    type MatchOpening,
     type MatchTerritory,
     type ReinforcementAllocation,
     type ReinforcementPlacement,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
+import type { DefendTheAttackMatchState } from './match-cards.js';
 import { FIRST_COMBAT_ROUND, requireCurrentRevision, requireCurrentTurn } from './turns.js';
 
 export function recordReinforcementPlacement(
-    opening: MatchOpening,
+    opening: DefendTheAttackMatchState,
     memberId: string,
     expectedRevision: number,
     placements: readonly ReinforcementPlacement[],
-): MatchOpening {
+): DefendTheAttackMatchState {
     if (opening.combat) {
         const combat = requireCurrentTurn(opening, memberId, expectedRevision);
         if (combat.phase !== MATCH_TURN_PHASE.reinforcements) {

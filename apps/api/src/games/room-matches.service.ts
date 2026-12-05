@@ -1,5 +1,5 @@
 import { DEFEND_THE_ATTACK_GAME_ID, findGameDefinition, type GameId, THOUSAND_GAME_ID } from '@ludora/contracts/games';
-import type { MatchMission, MatchOpening } from '@ludora/contracts/games/defend-the-attack';
+import type { DefendTheAttackMatchView, MatchMission } from '@ludora/contracts/games/defend-the-attack';
 import type { ThousandMatchView } from '@ludora/contracts/games/thousand';
 import { Injectable } from '@nestjs/common';
 
@@ -12,7 +12,7 @@ type RoomDetails = Awaited<ReturnType<RoomsService['getForUser']>>;
 
 /** The active match as one member may see it. `gameId` tells clients how to read `state`. */
 type RoomMatchView =
-    | { gameId: typeof DEFEND_THE_ATTACK_GAME_ID; state: MatchOpening; viewerMission: MatchMission | null }
+    | { gameId: typeof DEFEND_THE_ATTACK_GAME_ID; state: DefendTheAttackMatchView; viewerMission: MatchMission | null }
     | { gameId: typeof THOUSAND_GAME_ID; state: ThousandMatchView };
 
 type RoomGame = {
@@ -38,7 +38,7 @@ export class RoomMatchesService {
 
                     return match && {
                         gameId: DEFEND_THE_ATTACK_GAME_ID,
-                        state: match.opening,
+                        state: match.state,
                         viewerMission: match.mission,
                     };
                 },

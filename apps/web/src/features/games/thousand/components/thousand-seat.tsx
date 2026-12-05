@@ -1,4 +1,3 @@
-import type { ThousandCard } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
@@ -10,17 +9,7 @@ import { cn } from '@/lib/utils';
 import { HiddenHand } from '../../cards/components/hidden-hand';
 import { EnglishCardFace } from '../../cards/english/components/english-card-face';
 import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
-
-export type ThousandSeatPlayer = {
-  memberId: string;
-  name: string;
-  handCount: number;
-  isDealer: boolean;
-  isTurn: boolean;
-  firstPlayerCard: ThousandCard | null;
-  /** Lost an earlier tie-break round and no longer draws for the first turn. */
-  isOutOfFirstPlayerDraw: boolean;
-};
+import type { ThousandSeatPlayer } from '../types';
 
 type ThousandSeatProps = {
   player: ThousandSeatPlayer;

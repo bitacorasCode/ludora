@@ -13,3 +13,11 @@ export function findGameDefinition(gameId) {
 export function isGameCompatible({ minPlayers, maxPlayers }, connectedPlayers) {
     return connectedPlayers >= minPlayers && connectedPlayers <= maxPlayers;
 }
+
+// Signed-in players send moves to a game's move path; guests send them to the
+// same path with this suffix and their guest credential.
+const GUEST_MOVE_PATH_SUFFIX = 'guest';
+
+export function getGuestMovePath(path) {
+    return `${path}/${GUEST_MOVE_PATH_SUFFIX}`;
+}

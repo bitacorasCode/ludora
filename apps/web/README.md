@@ -506,6 +506,11 @@ total and its breakdown.
 Players can review the latest result from **Last attack**. Opening dice use
 the same animation at each player's seat.
 
+**My cards** opens the player's private hand and shows how many cards remain
+in the draw pile. Territory cards use the same outlines as the board, with
+fixed circles, squares, or triangles. A turn with at least one conquest earns
+one card when the player ends it and the pile has cards left.
+
 **Move armies** starts the movement phase for the rest of the turn.
 Selecting an origin highlights all destinations reachable through territory
 the player owns. Selecting a destination moves one army in the draft and
@@ -514,8 +519,8 @@ displays the route. **Undo** reverses the latest move.
 player hasn't conquered territory or moved armies. It commits the draft and
 hands play to the next player who owns territory. Board
 and turn updates continue polling while the match is visible. Automated
-combat, start-of-turn reinforcement, continent bonuses, and movement coverage
-is deferred until requested.
+combat, start-of-turn reinforcement, continent bonuses, card draws, and
+movement coverage is deferred until requested.
 
 The catalog also offers Thousand (*Mil* in Spanish), a card game for two to five players. Its match
 page starts with each player drawing a card from their seat. The highest card

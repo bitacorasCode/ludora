@@ -3,7 +3,7 @@
 import { THOUSAND_MATCH_PHASE, type ThousandMatchView } from '@ludora/contracts/games/thousand';
 import { useTranslations } from 'next-intl';
 
-import type { ThousandSeatPlayer } from '../components/thousand-seat';
+import type { ThousandSeatPlayer } from '../types';
 
 /**
  * Display data for each seat, in the match's turn order. While `isRevealingFirstPlayer`,

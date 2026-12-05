@@ -276,3 +276,13 @@ export const MATCH_PLAYER_COLORS = Object.freeze({
     green: '#319546',
     blue: '#61a7f4',
 });
+
+/** Move paths under the game's match route, `rooms/:roomId/match/territorial-conquest`. */
+export const DEFEND_THE_ATTACK_MOVE_PATH = Object.freeze({
+    chooseColor: 'color',
+    rollOpeningDie: 'roll',
+    placeReinforcements: 'placement',
+    attack: 'attack',
+    endTurn: 'turn/end',
+    startArmyMovement: 'turn/movement',
+});
