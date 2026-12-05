@@ -31,6 +31,20 @@ export const MATCH_MISSION_KIND = Object.freeze({
     territories: 'territories',
 });
 
+export function getActiveMatchMission(mission, memberId, territories) {
+    if (mission.kind !== MATCH_MISSION_KIND.elimination) return mission;
+
+    const isOwnColor = mission.targetMemberId === memberId;
+    const targetEliminated = territories.length > 0 && territories.every((territory) => territory.memberId !== mission.targetMemberId);
+    if (!isOwnColor && !targetEliminated) return mission;
+
+    return {
+        kind: MATCH_MISSION_KIND.territories,
+        count: mission.fallbackTerritoryCount,
+        minimumArmies: INITIAL_TERRITORY_ARMIES,
+    };
+}
+
 // Each pair represents a bidirectional connection between two territories.
 export const DEFEND_THE_ATTACK_LAND_CONNECTIONS = Object.freeze([
     ['alaska', 'northwest'],
@@ -229,7 +243,7 @@ export function getReinforcementCount(territoryCount) {
 
 export const REINFORCEMENT_SOURCE = Object.freeze({ continent: 'continent', territories: 'territories' });
 
-const CONTINENT_REINFORCEMENTS = Object.freeze({
+export const CONTINENT_REINFORCEMENTS = Object.freeze({
     africa: 3,
     asia: 7,
     europe: 5,

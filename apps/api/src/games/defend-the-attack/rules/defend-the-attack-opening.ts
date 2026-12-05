@@ -28,6 +28,7 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Def
         reinforcements: null,
         territories: [],
         combat: null,
+        winner: null,
         cards: createMatchCards(),
     };
 }

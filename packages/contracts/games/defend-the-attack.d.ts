@@ -60,6 +60,7 @@ export const MATCH_COMBAT_ERROR_CODES: Readonly<{
 }>;
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
 export function getReinforcementCount(territoryCount: number): number;
+export const CONTINENT_REINFORCEMENTS: Readonly<Record<DefendTheAttackContinentId, number>>;
 export const REINFORCEMENT_SOURCE: Readonly<{ continent: 'continent'; territories: 'territories' }>;
 export type ReinforcementAllocation = {
     total: number;
@@ -107,6 +108,8 @@ export type MatchMission =
         minimumArmies: number;
     };
 
+export function getActiveMatchMission(mission: MatchMission, memberId: string, territories: readonly MatchTerritory[]): MatchMission;
+
 export type MatchOpeningPlayer = {
     memberId: string;
     name: string | null;
@@ -150,6 +153,12 @@ export type MatchCombat = {
     conqueredThisTurn: boolean;
 };
 
+export type MatchVictory = {
+    memberId: string;
+    mission: MatchMission;
+    attackRevision: number | null;
+};
+
 export type MatchOpening = {
     players: MatchOpeningPlayer[];
     eligibleMemberIds: string[];
@@ -161,6 +170,7 @@ export type MatchOpening = {
     reinforcements: ReinforcementAllocation | null;
     territories: MatchTerritory[];
     combat: MatchCombat | null;
+    winner: MatchVictory | null;
 };
 
 export type DefendTheAttackMatchView = MatchOpening & {

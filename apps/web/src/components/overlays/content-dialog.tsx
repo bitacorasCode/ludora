@@ -16,8 +16,9 @@ import {
 type ContentDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   title: string;
-  description: string;
+  description: ReactNode;
   trigger?: ReactElement;
   className?: string;
   children: ReactNode;
@@ -26,6 +27,7 @@ type ContentDialogProps = {
 export function ContentDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   title,
   description,
   trigger,
@@ -37,7 +39,7 @@ export function ContentDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className={className} closeLabel={actions('close')}>
+      <DialogContent className={className} closeLabel={actions('close')} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

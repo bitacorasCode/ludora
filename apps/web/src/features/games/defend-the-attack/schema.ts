@@ -90,6 +90,11 @@ export const matchOpeningSchema = z.object({
         round: z.int().positive(),
         conqueredThisTurn: z.boolean(),
     }).nullable(),
+    winner: z.object({
+        memberId: z.uuid(),
+        mission: matchMissionSchema,
+        attackRevision: revisionSchema.nullable(),
+    }).nullable(),
 }) satisfies z.ZodType<MatchOpening>;
 
 export const defendTheAttackMatchViewSchema = matchOpeningSchema.extend({

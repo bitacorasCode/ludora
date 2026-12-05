@@ -60,11 +60,13 @@ export class RoomMatchesService {
     }
 
     async getForUser(roomId: string, userId: string, matchId?: string) {
-        return this.withMatch(roomId, await this.rooms.getForUser(roomId, userId, matchId));
+        const room = await this.rooms.getForUser(roomId, userId, { matchId, finishedMatchGameId: DEFEND_THE_ATTACK_GAME_ID });
+        return this.withMatch(roomId, room);
     }
 
     async getForGuest(roomId: string, guestCredential: string, matchId?: string) {
-        return this.withMatch(roomId, await this.rooms.getForGuest(roomId, guestCredential, matchId));
+        const room = await this.rooms.getForGuest(roomId, guestCredential, { matchId, finishedMatchGameId: DEFEND_THE_ATTACK_GAME_ID });
+        return this.withMatch(roomId, room);
     }
 
     private async withMatch(roomId: string, room: RoomDetails) {

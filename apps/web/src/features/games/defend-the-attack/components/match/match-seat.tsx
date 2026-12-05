@@ -47,7 +47,7 @@ export function MatchSeat({ player, position = 'far', className }: MatchSeatProp
         </div>
         {!isViewer && (
           <div className='grid size-10 shrink-0 place-items-center'>
-            <OpeningSeatDie roll={player.roll} eliminatedFromRoll={player.eliminatedFromRoll} />
+            <OpeningSeatDie roll={player.roll} playerName={player.name} eliminatedFromRoll={player.eliminatedFromRoll} />
           </div>
         )}
       </div>

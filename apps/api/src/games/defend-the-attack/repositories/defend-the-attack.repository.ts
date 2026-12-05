@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../../generated/prisma/client.js';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import type { DefendTheAttackMatchState } from '../rules/match-cards.js';
+import type { AssignedMission } from '../rules/match-missions.js';
 
 @Injectable()
 export class DefendTheAttackRepository {
@@ -38,12 +39,17 @@ export class DefendTheAttackRepository {
 
     createMissions(
         matchId: string,
-        missions: { memberId: string; objective: MatchMission }[],
+        missions: AssignedMission[],
         tx: Prisma.TransactionClient,
     ) {
         return tx.roomMatchMission.createMany({
             data: missions.map((mission) => ({ matchId, ...mission })),
         });
+    }
+
+    async findMissions(matchId: string, tx: Prisma.TransactionClient): Promise<AssignedMission[]> {
+        const missions = await tx.roomMatchMission.findMany({ where: { matchId }, select: { memberId: true, objective: true } });
+        return missions.map(({ memberId, objective }) => ({ memberId, objective: objective as MatchMission }));
     }
 
     updateOpening(roomId: string, id: string, opening: DefendTheAttackMatchState, tx: Prisma.TransactionClient) {

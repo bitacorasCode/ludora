@@ -137,7 +137,7 @@
             "endTurn": "Finalizar turno",
             "endTurnConfirmTitle": "¿Seguro que quieres finalizar el turno?",
             "endTurnWithoutConquest": "No has conquistado ningún territorio en este turno.",
-            "endTurnWithoutMovement": "No has repartido ejércitos en este turno.",
+            "endTurnWithoutMovement": "No has movido ejércitos en este turno.",
             "errors": {
                 "MATCH_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
                 "MATCH_ATTACK_PHASE_REQUIRED": "La fase de ataque de este turno ya terminó.",
@@ -151,7 +151,8 @@
             },
             "lastAttack": "Último ataque",
             "losses": "{count, plural, =0 {Sin bajas} one {# ejército perdido} other {# ejércitos perdidos}}",
-            "movementChooseTarget": "Haz clic en un territorio conectado para mover un ejército.",
+            "movementChooseTarget": "Selecciona un territorio conectado para mover un ejército.",
+            "movementConfirmTitle": "¿Pasar a mover ejércitos?",
             "movementNoTargets": "No hay otros territorios propios conectados. Elige otro origen o finaliza tu turno.",
             "movementOtherTurn": "{name} está moviendo sus ejércitos.",
             "movementPath": "Ruta seleccionada desde {path}.",
@@ -159,7 +160,7 @@
             "movementSaving": "Guardando…",
             "movementStart": "Mover ejércitos",
             "noOpponents": "No quedan rivales en el tablero.",
-            "noTargets": "Este territorio no tiene vecinos enemigos. Elige otro o finaliza tu turno.",
+            "noTargets": "Este territorio no tiene vecinos enemigos",
             "otherTurn": "Es el turno de {name} de atacar.",
             "resultTitle": "Resultado del ataque",
             "rolling": "Tirando…",
@@ -193,9 +194,12 @@
         "missions": {
             "continents": "Conquista por completo {first} y {second}.",
             "continentsWithThird": "Conquista por completo {first}, {second} y un tercer continente a tu elección.",
+            "currentObjective": "Objetivo actual",
             "dealing": "Repartiendo tu misión…",
             "elimination": "Elimina al jugador que usa las fichas de color {color}.",
-            "fallback": "Si otro jugador lo elimina, tu misión pasa a ser conquistar {count} territorios.",
+            "eliminationPlayer": "Elimina a {name} ({color}).",
+            "fallback": "Si ese jugador eres tú o alguien más lo elimina, tu objetivo pasa a ser conquistar {count} territorios.",
+            "originalObjective": "Objetivo original",
             "reinforcedTerritories": "Conquista {count} territorios y mantén al menos {armies} ejércitos en cada uno.",
             "territories": "Conquista {count} territorios.",
             "title": "Mi misión"
@@ -219,6 +223,7 @@
             "colorTaken": "{color}, ya reservado",
             "dieResult": "Sacó {value}",
             "prompt": "Tira el dado para decidir quién empieza.",
+            "resultAnnouncement": "{name} sacó {value} en la ronda {round}.",
             "roll": "Tirar dado",
             "rollError": "No pudimos tirar el dado.",
             "rolling": "Tirando…",
@@ -226,8 +231,10 @@
             "waitingForColors": "Esperando a que los demás jugadores elijan su color."
         },
         "reinforcements": {
+            "bonus": "{count, plural, one {+# ejército} other {+# ejércitos}}",
             "confirm": "Confirmar",
             "confirming": "Confirmando…",
+            "continentBonuses": "Bonos por continente",
             "error": "No pudimos guardar tus refuerzos.",
             "otherTurn": "{name} está colocando {count, plural, one {# refuerzo} other {# refuerzos}}.",
             "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}",
@@ -237,7 +244,6 @@
                 "territories": "{count} por territorios"
             }
         },
-        "seaConnection": "Conexión marítima",
         "selection": "Seleccionaste {territory}. Territorios vecinos: {neighbors}.",
         "territories": {
             "alaska": "Alaska",
@@ -284,10 +290,32 @@
             "vietnam": "Vietnam"
         },
         "territoryCount": "{count, plural, one {# territorio} other {# territorios}}",
+        "territoryView": {
+            "addArmy": "Añadir un ejército",
+            "allContinents": "Todos los continentes",
+            "chooseDestination": "Elige un destino",
+            "destination": "Destino",
+            "filterContinent": "Continente",
+            "moveArmy": "Mover un ejército",
+            "neighbors": "Vecinos: {names}.",
+            "noResults": "No hay territorios que coincidan con tu búsqueda.",
+            "origin": "Origen: {name}.",
+            "removeArmy": "Quitar un ejército",
+            "reviewAttack": "Revisar ataque",
+            "search": "Buscar territorios",
+            "showList": "Vista de territorios",
+            "showMap": "Volver al mapa",
+            "territoryDetails": "{name}, pertenece a {owner}, {armies}",
+            "title": "Territorios",
+            "unknownOwner": "un jugador desconocido",
+            "useOrigin": "Usar {name} como origen",
+            "waiting": "Los territorios se asignan después de la tirada inicial."
+        },
         "undo": "Deshacer",
-        "wrapRoutes": {
-            "alaskaChukotka": "Alaska ↔ Chukotka",
-            "chileNewZealand": "Chile y Bolivia ↔ Nueva Zelanda"
+        "victory": {
+            "mission": "Misión cumplida: {mission}",
+            "otherWon": "{name} ganó la partida.",
+            "youWon": "Ganaste la partida."
         }
     },
     "EmailVerification": {

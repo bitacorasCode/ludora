@@ -1,6 +1,6 @@
 .defend-the-attack-table {
   --board-row: auto;
-  grid-template-rows: [top] auto [opponents] auto [board] var(--board-row) [footer] auto [legend] auto;
+  grid-template-rows: [top] auto [opponents] auto [board] var(--board-row) [footer] auto;
 }
 
 .defend-the-attack-table[data-expanded] {
@@ -24,8 +24,31 @@
   grid-row: board;
 }
 
-.defend-the-attack-table .match-table-legend {
-  grid-row: legend;
+.defend-the-attack-table[data-expanded] .match-table-title,
+.defend-the-attack-table :is(.match-table-bonuses, .match-table-viewport-bonuses) {
+  color: #0f5961;
+}
+
+.defend-the-attack-table :is(.match-table-bonuses, .match-table-viewport-bonuses) {
+  text-shadow: 0 1px 2px #f7f5f0, 0 0 4px #f7f5f0;
+}
+
+.defend-the-attack-table .match-table-bonuses {
+  grid-row: board;
+  grid-column: 1 / -1;
+  margin-block-end: 3.75rem;
+}
+
+.defend-the-attack-table[data-territory-view] {
+  grid-template-rows: [top] auto [opponents] auto [status] auto [board] auto [attack-review] auto [footer] auto;
+}
+
+.defend-the-attack-table[data-territory-view] .match-table-status {
+  grid-row: status;
+}
+
+.defend-the-attack-table[data-territory-view] .match-table-attack-review {
+  grid-row: attack-review;
 }
 
 .defend-the-attack-table .match-table-footer {
@@ -99,14 +122,8 @@
 }
 
 @media (width < 64rem) {
-  .defend-the-attack-table[data-attack-docked] {
-    grid-template-rows: [top] auto [opponents] auto [board] auto [attack-review] auto [footer] auto [legend] auto;
-  }
-}
-
-@media (width < 64rem) and (orientation: landscape) {
-  .defend-the-attack-table[data-expanded] .match-table-opponents {
-    grid-row: top;
+  .defend-the-attack-table[data-attack-docked]:not([data-territory-view]) {
+    grid-template-rows: [top] auto [opponents] auto [board] auto [attack-review] auto [footer] auto;
   }
 }
 
@@ -124,6 +141,14 @@
 
   .defend-the-attack-table[data-expanded] .match-table-far-side {
     grid-row: top;
+  }
+
+  .defend-the-attack-table .match-table-bonuses {
+    margin-block-end: 0.5rem;
+  }
+
+  .defend-the-attack-table[data-territory-view] .match-table-attack-review {
+    margin-block-end: 0;
   }
 
   .defend-the-attack-table .match-table-footer {

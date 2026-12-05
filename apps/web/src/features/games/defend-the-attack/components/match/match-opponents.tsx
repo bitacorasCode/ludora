@@ -9,7 +9,6 @@ export function MatchOpponents({ left, farSide, right, isExpanded }: MatchOppone
   const opponentClasses = cn(
     'match-table-opponents',
     'z-10 col-span-full grid min-w-0 grid-cols-2 justify-items-center gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:justify-center lg:contents',
-    isExpanded && 'max-lg:landscape:me-48',
   );
   const farSideClasses = cn(
     'match-table-far-side',

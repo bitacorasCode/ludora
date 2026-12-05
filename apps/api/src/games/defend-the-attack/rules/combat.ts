@@ -67,8 +67,6 @@ export function resolveAttack(
         combat: {
             ...combat,
             conqueredThisTurn: combat.conqueredThisTurn || conquered,
-            turnMemberId: conquered && territories.every((territory) => territory.memberId === memberId)
-                ? null : combat.turnMemberId,
             lastAttack: {
                 previousTerritories: [origin, target],
                 fromTerritoryId,

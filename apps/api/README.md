@@ -266,11 +266,9 @@ Defend The Attack stores the opening state with the match. It seats connected
 members in join order and includes the host who starts it. Each player reserves
 one available color under the room lock. When the final color is chosen, the
 same transaction deals one secret mission per seat from a shuffled deck and
-opens rolling. Elimination cards target colors in play. Drawing your own color
-immediately converts the objective to conquering 24 territories. Other
-elimination cards record the same fallback for when a different player defeats
-the target. Combat will resolve that fallback and check for victory after play
-starts. Room reads return only the authorized seat's mission in
+opens rolling. Elimination cards keep the assigned target. The active objective
+is to conquer 24 territories when the holder draws their own color or another
+player defeats the target. Room reads return only the authorized seat's mission in
 `match.viewerMission`. Each eligible member can roll once per round. Ties for the highest
 roll advance only the tied players to the next round. Once a winner is known,
 the API shuffles all 42 territories,
@@ -306,9 +304,17 @@ player's hand in the same transaction. When the pile is empty, the turn still
 ends normally. Room reads and move responses expose the stock count and the
 viewer's own hand. The stock order and other hands stay in the stored state.
 
+Confirmed attacks, reinforcements, and movement can complete a mission.
+Completing a mission records the winner, the winning objective, and the finish
+time in the same transaction. When another player eliminates a mission's
+target, the objective changes to 24 territories. If the holder already has
+24, they win when their next turn starts and before receiving reinforcements.
+Authorized players can reopen the finished Defend The Attack board to see the
+result.
+
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
-continent bonuses, card draws, active-room discovery, room closure, and
-movement coverage is deferred until requested.
+continent bonuses, card draws, mission victory, active-room discovery, room
+closure, and movement coverage is deferred until requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five
 players. Jokers and red aces are wildcards (`isThousandWildcard`); black aces are

@@ -509,18 +509,27 @@ the same animation at each player's seat.
 **My cards** opens the player's private hand and shows how many cards remain
 in the draw pile. Territory cards use the same outlines as the board, with
 fixed circles, squares, or triangles. A turn with at least one conquest earns
-one card when the player ends it and the pile has cards left.
+one card when the player ends it and the pile has cards left. The card opens
+in a dialog and remains available in **My cards**.
 
 **Move armies** starts the movement phase for the rest of the turn.
+The action asks for confirmation when the player has conquered no territory.
 Selecting an origin highlights all destinations reachable through territory
 the player owns. Selecting a destination moves one army in the draft and
 displays the route. **Undo** reverses the latest move.
-**End turn**, at the bottom right of the board, asks for confirmation if the
-player hasn't conquered territory or moved armies. It commits the draft and
-hands play to the next player who owns territory. Board
-and turn updates continue polling while the match is visible. Automated
-combat, start-of-turn reinforcement, continent bonuses, card draws, and
-movement coverage is deferred until requested.
+**End turn**, at the bottom right of the board, asks for confirmation in the
+movement phase if the draft contains no effective movement. It commits the
+draft and hands play to the next player who owns territory. The board announces
+a mission victory after any winning attack dice settle. The left side of the
+board lists the continent bonuses in descending order.
+
+**Territory view** provides searchable territory details, a continent filter,
+and keyboard-operable controls for reinforcements, attacks, and movement.
+It shares the same turn controls and rules as the map. Board and turn updates
+continue polling while the match is visible. Automated coverage of combat,
+start-of-turn reinforcement, continent bonuses, card draws, movement, and
+mission victory is deferred until requested, along with full screen-reader
+coverage of the territory view.
 
 The catalog also offers Thousand (*Mil* in Spanish), a card game for two to five players. Its match
 page starts with each player drawing a card from their seat. The highest card

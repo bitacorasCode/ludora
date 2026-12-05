@@ -15,9 +15,10 @@ type MatchAttackDialogProps = {
   isSubmitting: boolean;
   onConfirm: () => void;
   onDismiss: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
-export function MatchAttackDialog({ attack, players, isSubmitting, onConfirm, onDismiss }: MatchAttackDialogProps) {
+export function MatchAttackDialog({ attack, players, isSubmitting, onConfirm, onDismiss, onCloseAutoFocus }: MatchAttackDialogProps) {
   const t = useTranslations('DefendTheAttack.combat');
   const territories = useTranslations('DefendTheAttack.territories');
   const actions = useTranslations('Common.actions');
@@ -37,6 +38,7 @@ export function MatchAttackDialog({ attack, players, isSubmitting, onConfirm, on
     <ContentDialog
       open
       onOpenChange={onDismiss}
+      onCloseAutoFocus={onCloseAutoFocus}
       title={t('confirmTitle')}
       description={t('confirmDescription')}
       className='gap-4 p-4 sm:p-6'

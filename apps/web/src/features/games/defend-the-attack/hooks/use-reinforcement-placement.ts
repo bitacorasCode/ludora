@@ -65,16 +65,23 @@ export function useReinforcementPlacement(
     if (!targets?.has(target) || !reinforcements) return;
 
     editDraft((current) => {
-      if (delta > 0) {
-        if (current.length >= total) return current;
-        const next = [...current, target];
-        const { sources: [base] } = getRemainingReinforcements(reinforcements, countPlacements(next));
-        return base.armies >= 0 ? next : current;
-      }
+      if (delta > 0) return canAddTo(current, target) ? [...current, target] : current;
 
       const lastPlacement = current.lastIndexOf(target);
       return lastPlacement < 0 ? current : current.toSpliced(lastPlacement, 1);
     });
+  }
+
+  function canAddTo(current: readonly DefendTheAttackTerritoryId[], target: DefendTheAttackTerritoryId) {
+    if (!reinforcements || current.length >= total) return false;
+
+    const { sources: [base] } = getRemainingReinforcements(reinforcements, countPlacements([...current, target]));
+    return base.armies >= 0;
+  }
+
+  function canAdjust(target: DefendTheAttackTerritoryId, delta: 1 | -1) {
+    if (isSubmitting || !targets?.has(target)) return false;
+    return delta > 0 ? canAddTo(territoryIds, target) : placedArmies.has(target);
   }
 
   function undo() {
@@ -91,6 +98,7 @@ export function useReinforcementPlacement(
     displayedTerritories,
     targets,
     adjustArmies,
+    canAdjust,
     total,
     remaining,
     remainingSources: pending?.sources,

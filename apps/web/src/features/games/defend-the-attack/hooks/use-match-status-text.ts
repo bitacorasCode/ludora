@@ -2,6 +2,7 @@ import { REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack'
 import { useTranslations } from 'next-intl';
 
 import type { MatchSeatPlayer } from '../components/match/match-seat';
+import { useMatchMissionText } from './use-match-mission-text';
 import type { useMatchState } from './use-match-state';
 import type { useReinforcementPlacement } from './use-reinforcement-placement';
 
@@ -27,11 +28,22 @@ export function useMatchStatusText({
   const missions = useTranslations('DefendTheAttack.missions');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const continents = useTranslations('DefendTheAttack.continents');
+  const victory = useTranslations('DefendTheAttack.victory');
+  const describeMission = useMatchMissionText(players);
   const {
     opening, memberId, viewerMission, canPlace, canAttack, canMove, canChooseColor, isReinforcementPhase, isMovementPhase,
   } = match;
   const placementId = isReinforcementPhase ? opening.combat?.turnMemberId : opening.initialPlacementMemberId;
   const placementPlayer = players.find((player) => player.memberId === placementId);
+
+  const winningAttackIsRolling = isRolling && opening.winner?.attackRevision === opening.combat?.lastAttack?.revision;
+  if (opening.winner && !winningAttackIsRolling) {
+    const winner = players.find((player) => player.memberId === opening.winner?.memberId);
+    const status = opening.winner.memberId === memberId
+      ? victory('youWon')
+      : victory('otherWon', { name: winner?.name ?? '' });
+    return { status, statusDetail: victory('mission', { mission: describeMission(opening.winner.mission) }) };
+  }
 
   function getMovementStatus(playerName: string) {
     if (!canMove) return combatText('movementOtherTurn', { name: playerName });

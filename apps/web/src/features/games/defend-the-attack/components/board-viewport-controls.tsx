@@ -3,7 +3,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui';
-import { cn } from '@/lib/utils';
 
 
 type BoardViewportControlsProps = {
@@ -32,9 +31,9 @@ export function BoardViewportControls({
       onClick: onToggleExpand,
     },
   ];
-  const toolbarClasses = cn('flex justify-end gap-1.5', isExpanded
-    ? 'absolute end-2 top-2 z-20 rounded-xl border border-border bg-card p-1 sm:end-4'
-    : 'match-table-viewport-controls lg:col-start-2 lg:self-end lg:justify-self-end');
+  const toolbarClasses = isExpanded
+    ? 'pointer-events-auto flex shrink-0 justify-end gap-1.5 rounded-xl border border-border bg-card p-1'
+    : 'flex shrink-0 justify-end gap-1.5';
 
   return (
     <div role='group' aria-label={t('label')} className={toolbarClasses}>

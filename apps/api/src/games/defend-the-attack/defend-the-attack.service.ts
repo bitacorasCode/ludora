@@ -1,5 +1,6 @@
 import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
+import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -14,7 +15,7 @@ import { DefendTheAttackRepository } from './repositories/defend-the-attack.repo
 import { resolveAttack } from './rules/combat.js';
 import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
 import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-cards.js';
-import { dealMatchMissions } from './rules/match-missions.js';
+import { dealMatchMissions, findMissionWinner, getMissionCandidates } from './rules/match-missions.js';
 import { recordReinforcementPlacement } from './rules/reinforcement-placement.js';
 import { advanceTurn, startArmyMovement } from './rules/turns.js';
 
@@ -86,16 +87,36 @@ export class DefendTheAttackService {
             const opening = await this.matches.findOpening(room.id, data.matchId, tx);
             if (!opening) throw new NotFoundException();
 
-            const next = await update(opening, tx);
+            if (opening.winner) {
+                throw new GoneException('This match has finished.', { errorCode: ROOM_ERROR_CODES.matchFinished });
+            }
+
+            const updated = await update(opening, tx);
+            const next = await this.checkMissionProgress(opening, updated, data, tx);
             if (next !== opening) {
                 await this.matches.updateOpening(room.id, data.matchId, next, tx);
 
-                if (opening.combat?.turnMemberId && next.combat?.turnMemberId === null) {
+                if (next.winner || (opening.combat?.turnMemberId && next.combat?.turnMemberId === null)) {
                     await this.rooms.finishMatch(room.id, data.matchId, tx);
                 }
             }
 
             return toDefendTheAttackMatchView(next, data.memberId);
         }, ROOM_TRANSACTION_OPTIONS);
+    }
+
+    private async checkMissionProgress(
+        previous: DefendTheAttackMatchState, next: DefendTheAttackMatchState,
+        { matchId, memberId }: MatchMemberDto, tx: Prisma.TransactionClient,
+    ): Promise<DefendTheAttackMatchState> {
+        const candidates = getMissionCandidates(previous, next, memberId);
+        if (!candidates.length) return next;
+
+        const missions = await this.matches.findMissions(matchId, tx);
+        const winner = findMissionWinner(previous, next, candidates, missions);
+
+        if (!winner || !next.combat) return next;
+
+        return { ...next, winner, reinforcements: null, combat: { ...next.combat, turnMemberId: null } };
     }
 }

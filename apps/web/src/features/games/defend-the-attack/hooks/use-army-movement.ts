@@ -48,6 +48,12 @@ export function useArmyMovement({ opening, memberId, canMove, selection, isSubmi
       return;
     }
 
+    selectOrigin(territoryId);
+  }
+
+  function selectOrigin(territoryId: DefendTheAttackTerritoryId) {
+    if (isSubmitting) return;
+
     dispatch({ type: 'clearRoute', revision: opening.revision });
     selection.selectTerritory(territoryId);
   }
@@ -69,6 +75,6 @@ export function useArmyMovement({ opening, memberId, canMove, selection, isSubmi
     territories, boardSelection, route, moves, hasChanges,
     hasOrigin: Boolean(origin), hasTargets: routes.size > 0,
     canUndo: moves.length > 0,
-    undo,
+    selectOrigin, undo,
   };
 }

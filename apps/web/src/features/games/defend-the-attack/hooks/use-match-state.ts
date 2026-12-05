@@ -1,10 +1,10 @@
 'use client';
 
+import type { TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
 import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
 import { type DefendTheAttackMatchView, MATCH_TURN_PHASE, type MatchArmyMove, type MatchAttackSelection, type MatchPlayerColor, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 import { useRoomRoster } from '@/features/rooms/hooks/use-room-roster';
 import { useProtectedSubmission } from '@/hooks';
@@ -17,12 +17,12 @@ import type { DefendTheAttackRoom } from '../types';
 
 export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) {
   const t = useTranslations('DefendTheAttack.opening');
-  const cards = useTranslations('DefendTheAttack.cards');
   const combat = useTranslations('DefendTheAttack.combat');
   const combatErrors = useTranslations('DefendTheAttack.combat.errors');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const roomErrors = useTranslations('Rooms.errors');
   const [localOpening, setLocalOpening] = useState<DefendTheAttackMatchView | null>(null);
+  const [drawnCard, setDrawnCard] = useState<TerritoryDeckCardId | null>(null);
   const room = useRoomRoster(roomId, initialRoom);
   const { state: synced, viewerMission } = room.match?.gameId === DEFEND_THE_ATTACK_GAME_ID ? room.match : initialRoom.match;
   const opening = localOpening && localOpening.revision > synced.revision ? localOpening : synced;
@@ -86,12 +86,16 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
     if (!canAttack && !canMove) return;
 
     submitMove(() => finishCombatTurn(roomId, initialRoom.activeMatchId, opening.revision, moves, room.viewer), (nextOpening) => {
-      if (nextOpening.cards.hand.length > opening.cards.hand.length) toast.success(cards('drawn'));
+      if (nextOpening.cards.hand.length > opening.cards.hand.length) setDrawnCard(nextOpening.cards.hand.at(-1) ?? null);
     });
   }
 
+  function dismissDraw() {
+    setDrawnCard(null);
+  }
+
   return {
-    opening, memberId, viewerMission, canChooseColor, canPlace, canRoll, isSubmitting,
+    opening, memberId, viewerMission, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, isSubmitting,
     canAttack, canMove, isReinforcementPhase, isMovementPhase, chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
   };
 }

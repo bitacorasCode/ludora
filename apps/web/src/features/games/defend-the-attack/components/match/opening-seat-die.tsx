@@ -1,4 +1,5 @@
 import type { MatchOpeningRoll } from '@ludora/contracts/games/defend-the-attack';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { getDiceRollDurationMs } from '../../dice-motion';
@@ -8,10 +9,12 @@ const ELIMINATED_DIE_REVEAL_MS = 450;
 
 type OpeningSeatDieProps = {
   roll?: MatchOpeningRoll;
+  playerName: string;
   eliminatedFromRoll: boolean;
 };
 
-export function OpeningSeatDie({ roll, eliminatedFromRoll }: OpeningSeatDieProps) {
+export function OpeningSeatDie({ roll, playerName, eliminatedFromRoll }: OpeningSeatDieProps) {
+  const t = useTranslations('DefendTheAttack.opening');
   const round = roll?.round;
   const [initialRound] = useState(round);
   const [settledRound, setSettledRound] = useState(round);
@@ -29,7 +32,16 @@ export function OpeningSeatDie({ roll, eliminatedFromRoll }: OpeningSeatDieProps
     };
   }, [initialRound, round]);
 
-  if (!roll || (eliminatedFromRoll && round === revealedRound)) return null;
+  const isRolling = round !== settledRound;
+  const showDie = roll && (!eliminatedFromRoll || round !== revealedRound);
+  const announcement = roll && !isRolling
+    ? t('resultAnnouncement', { name: playerName, value: roll.value, round: roll.round })
+    : '';
 
-  return <AnimatedMatchDie key={roll.round} value={roll.value} isRolling={round !== settledRound} />;
+  return (
+    <>
+      <span role='status' className='sr-only'>{announcement}</span>
+      {showDie && <AnimatedMatchDie key={roll.round} value={roll.value} isRolling={isRolling} />}
+    </>
+  );
 }

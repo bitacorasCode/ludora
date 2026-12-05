@@ -151,7 +151,8 @@
             },
             "lastAttack": "Last attack",
             "losses": "{count, plural, =0 {No armies lost} one {# army lost} other {# armies lost}}",
-            "movementChooseTarget": "Click a reachable territory to move one army.",
+            "movementChooseTarget": "Select a reachable territory to move one army.",
+            "movementConfirmTitle": "Move armies this turn?",
             "movementNoTargets": "No friendly territories are within reach. Choose another origin or end your turn.",
             "movementOtherTurn": "{name} is moving their armies.",
             "movementPath": "Selected route from {path}.",
@@ -159,7 +160,7 @@
             "movementSaving": "Saving…",
             "movementStart": "Move armies",
             "noOpponents": "No opponents remain on the board.",
-            "noTargets": "This territory has no enemy neighbors. Choose another territory or end your turn.",
+            "noTargets": "This territory has no enemy neighbors.",
             "otherTurn": "It's {name}'s turn to attack.",
             "resultTitle": "Attack result",
             "rolling": "Rolling…",
@@ -193,9 +194,12 @@
         "missions": {
             "continents": "Conquer all of {first} and {second}.",
             "continentsWithThird": "Conquer all of {first} and {second}, plus one other continent of your choice.",
+            "currentObjective": "Current objective",
             "dealing": "Dealing your mission…",
             "elimination": "Eliminate the player using the {color} pieces.",
-            "fallback": "If another player eliminates them, your mission becomes conquering {count} territories.",
+            "eliminationPlayer": "Eliminate {name} ({color}).",
+            "fallback": "If that player is you or someone else eliminates them, your objective becomes conquering {count} territories.",
+            "originalObjective": "Original objective",
             "reinforcedTerritories": "Conquer {count} territories and keep at least {armies} armies in each.",
             "territories": "Conquer {count} territories.",
             "title": "My mission"
@@ -219,6 +223,7 @@
             "colorTaken": "{color}, already taken",
             "dieResult": "Rolled {value}",
             "prompt": "Roll to decide who plays first.",
+            "resultAnnouncement": "{name} rolled {value} in round {round}.",
             "roll": "Roll die",
             "rollError": "We couldn't roll the die.",
             "rolling": "Rolling…",
@@ -226,8 +231,10 @@
             "waitingForColors": "Waiting for the other players to choose their colors."
         },
         "reinforcements": {
+            "bonus": "{count, plural, one {+# army} other {+# armies}}",
             "confirm": "Confirm",
             "confirming": "Confirming…",
+            "continentBonuses": "Continent bonuses",
             "error": "We couldn't save your reinforcements.",
             "otherTurn": "{name} is placing {count, plural, one {# reinforcement} other {# reinforcements}}.",
             "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}",
@@ -237,7 +244,6 @@
                 "territories": "{count} from territories"
             }
         },
-        "seaConnection": "Sea connection",
         "selection": "{territory} selected. Neighbors: {neighbors}.",
         "territories": {
             "alaska": "Alaska",
@@ -284,10 +290,32 @@
             "vietnam": "Vietnam"
         },
         "territoryCount": "{count, plural, one {# territory} other {# territories}}",
+        "territoryView": {
+            "addArmy": "Add one army",
+            "allContinents": "All continents",
+            "chooseDestination": "Choose a destination",
+            "destination": "Destination",
+            "filterContinent": "Continent",
+            "moveArmy": "Move one army",
+            "neighbors": "Neighbors: {names}.",
+            "noResults": "No territories match your search.",
+            "origin": "Origin: {name}.",
+            "removeArmy": "Remove one army",
+            "reviewAttack": "Review attack",
+            "search": "Search territories",
+            "showList": "Territory view",
+            "showMap": "Back to map",
+            "territoryDetails": "{name}, owned by {owner}, {armies}",
+            "title": "Territories",
+            "unknownOwner": "an unknown player",
+            "useOrigin": "Use {name} as origin",
+            "waiting": "Territories are assigned after the opening dice roll."
+        },
         "undo": "Undo",
-        "wrapRoutes": {
-            "alaskaChukotka": "Alaska ↔ Chukotka",
-            "chileNewZealand": "Chile and Bolivia ↔ New Zealand"
+        "victory": {
+            "mission": "Mission completed: {mission}",
+            "otherWon": "{name} won the match.",
+            "youWon": "You won the match."
         }
     },
     "EmailVerification": {

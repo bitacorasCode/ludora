@@ -11,21 +11,26 @@ type BoardDiceRollProps = {
 
 export function BoardDiceRoll({ attack, isRolling, playerColors }: BoardDiceRollProps) {
   const t = useTranslations('DefendTheAttack.combat');
+  const territories = useTranslations('DefendTheAttack.territories');
   const diceColumns = Math.max(attack.attacker.dice.length, attack.defender.dice.length);
   const diceGridStyle = { gridTemplateColumns: `repeat(${diceColumns}, var(--die-width))` };
   const sides = [
     { role: t('attacker'), side: attack.attacker },
     { role: t('defender'), side: attack.defender },
   ];
+  const conquest = attack.conquered
+    ? t('conquered', { territory: territories(attack.toTerritoryId).replaceAll('\n', ' ') })
+    : '';
+  const announcement = isRolling ? '' : [
+    ...sides.map(({ role, side }) =>
+      `${t('diceLabel', { role })}: ${side.dice.join(', ')}. ${t('losses', { count: side.losses })}.`),
+    conquest,
+  ].join(' ');
 
   return (
     <div role='group' aria-label={t('resultTitle')} aria-busy={isRolling}
       className='w-full max-w-md space-y-1.5 text-[#17272d] [text-shadow:0_1px_2px_#f7f5f0,0_0_4px_#f7f5f0]'>
-      <span role='status' className='sr-only'>
-        {!isRolling && sides.map(({ role, side }) =>
-          `${t('diceLabel', { role })}: ${side.dice.join(', ')}. ${t('losses', { count: side.losses })}.`,
-        ).join(' ')}
-      </span>
+      <span role='status' className='sr-only'>{announcement}</span>
       {sides.map(({ role, side }) => (
         <div key={side.memberId} className='grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2'>
           <span className='justify-self-end text-xs font-semibold'>{role}</span>
