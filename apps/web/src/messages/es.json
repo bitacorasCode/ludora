@@ -678,10 +678,6 @@
                 "description": "La sala caducó después de que se desconectaran todos los jugadores.",
                 "title": "Sala cerrada por inactividad"
             },
-            "matchFinished": {
-                "description": "El juego llegó a su fin.",
-                "title": "Partida terminada"
-            },
             "roomClosed": {
                 "description": "La sala se quedó sin un anfitrión disponible.",
                 "title": "Sala cerrada"

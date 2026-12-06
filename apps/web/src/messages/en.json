@@ -678,10 +678,6 @@
                 "description": "The room expired after all players disconnected.",
                 "title": "Room closed due to inactivity"
             },
-            "matchFinished": {
-                "description": "The game has ended.",
-                "title": "Match finished"
-            },
             "roomClosed": {
                 "description": "The room no longer has an available host.",
                 "title": "Room closed"

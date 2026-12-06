@@ -1,22 +1,11 @@
-import { DEFEND_THE_ATTACK_GAME_ID, getGuestMovePath } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
 import { DEFEND_THE_ATTACK_MOVE_PATH } from '@ludora/contracts/games/defend-the-attack';
-import {
-    Body,
-    Controller,
-    Header,
-    HttpCode,
-    HttpStatus,
-    Param,
-    ParseUUIDPipe,
-    Post,
-    Req,
-    UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../../auth/types/authenticated-request.js';
-import { RateLimitGuard } from '../../common/guards/index.js';
 import { getGuestIdentity } from '../../rooms/room-member-identity.js';
+import { GuestMove, MemberMove } from '../shared/match-move.decorators.js';
+import { type GuestMoveDto, type MatchTurnDto, matchTurnSchema, withGuestAccess } from '../shared/match-requests.js';
 import { getRoomMatchRoute } from '../shared/room-match-route.js';
 import { DefendTheAttackService } from './defend-the-attack.service.js';
 import {
@@ -26,38 +15,19 @@ import {
     cardExchangeSchema,
     type EndTurnDto,
     endTurnSchema,
-    type GuestAttackDto,
-    guestAttackSchema,
-    type GuestCardExchangeDto,
-    guestCardExchangeSchema,
-    type GuestEndTurnDto,
-    guestEndTurnSchema,
-    type GuestOpeningColorDto,
-    guestOpeningColorSchema,
-    type GuestOpeningRollDto,
-    guestOpeningRollSchema,
-    type GuestReinforcementPlacementDto,
-    guestReinforcementPlacementSchema,
-    type GuestTurnRequestDto,
-    guestTurnRequestSchema,
     type OpeningColorDto,
     openingColorSchema,
     type OpeningRollDto,
     openingRollSchema,
     type ReinforcementPlacementDto,
     reinforcementPlacementSchema,
-    type TurnRequestDto,
-    turnRequestSchema,
 } from './defend-the-attack-requests.js';
 
 @Controller(getRoomMatchRoute(DEFEND_THE_ATTACK_GAME_ID))
 export class DefendTheAttackController {
     constructor(private readonly game: DefendTheAttackService) {}
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor)
     chooseColor(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: openingColorSchema }) data: OpeningColorDto,
@@ -66,21 +36,15 @@ export class DefendTheAttackController {
         return this.game.chooseColor(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.chooseColor)
     chooseGuestColor(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestOpeningColorSchema }) { guestCredential, ...data }: GuestOpeningColorDto,
+        @Body({ schema: withGuestAccess(openingColorSchema) }) { guestCredential, ...data }: GuestMoveDto<OpeningColorDto>,
     ) {
         return this.game.chooseColor(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie)
     rollOpening(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: openingRollSchema }) data: OpeningRollDto,
@@ -89,21 +53,15 @@ export class DefendTheAttackController {
         return this.game.rollOpening(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.rollOpeningDie)
     rollGuestOpening(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestOpeningRollSchema }) { guestCredential, ...data }: GuestOpeningRollDto,
+        @Body({ schema: withGuestAccess(openingRollSchema) }) { guestCredential, ...data }: GuestMoveDto<OpeningRollDto>,
     ) {
         return this.game.rollOpening(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements)
     placeReinforcements(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: reinforcementPlacementSchema }) data: ReinforcementPlacementDto,
@@ -112,21 +70,16 @@ export class DefendTheAttackController {
         return this.game.placeReinforcements(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.placeReinforcements)
     placeGuestReinforcements(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestReinforcementPlacementSchema }) { guestCredential, ...data }: GuestReinforcementPlacementDto,
+        @Body({ schema: withGuestAccess(reinforcementPlacementSchema) })
+        { guestCredential, ...data }: GuestMoveDto<ReinforcementPlacementDto>,
     ) {
         return this.game.placeReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards)
     exchangeCards(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: cardExchangeSchema }) data: CardExchangeDto,
@@ -135,21 +88,15 @@ export class DefendTheAttackController {
         return this.game.exchangeCards(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards)
     exchangeGuestCards(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestCardExchangeSchema }) { guestCredential, ...data }: GuestCardExchangeDto,
+        @Body({ schema: withGuestAccess(cardExchangeSchema) }) { guestCredential, ...data }: GuestMoveDto<CardExchangeDto>,
     ) {
         return this.game.exchangeCards(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.attack)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.attack)
     attack(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: attackSchema }) data: AttackDto,
@@ -158,21 +105,15 @@ export class DefendTheAttackController {
         return this.game.attack(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.attack))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.attack)
     guestAttack(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestAttackSchema }) { guestCredential, ...data }: GuestAttackDto,
+        @Body({ schema: withGuestAccess(attackSchema) }) { guestCredential, ...data }: GuestMoveDto<AttackDto>,
     ) {
         return this.game.attack(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.endTurn)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.endTurn)
     endTurn(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: endTurnSchema }) data: EndTurnDto,
@@ -181,36 +122,27 @@ export class DefendTheAttackController {
         return this.game.endTurn(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.endTurn))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.endTurn)
     guestEndTurn(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestEndTurnSchema }) { guestCredential, ...data }: GuestEndTurnDto,
+        @Body({ schema: withGuestAccess(endTurnSchema) }) { guestCredential, ...data }: GuestMoveDto<EndTurnDto>,
     ) {
         return this.game.endTurn(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement)
     startMovement(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: turnRequestSchema }) data: TurnRequestDto,
+        @Body({ schema: matchTurnSchema }) data: MatchTurnDto,
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
         return this.game.startMovement(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(DEFEND_THE_ATTACK_MOVE_PATH.startArmyMovement)
     guestStartMovement(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestTurnRequestSchema }) { guestCredential, ...data }: GuestTurnRequestDto,
+        @Body({ schema: withGuestAccess(matchTurnSchema) }) { guestCredential, ...data }: GuestMoveDto<MatchTurnDto>,
     ) {
         return this.game.startMovement(roomId, getGuestIdentity(roomId, guestCredential), data);
     }

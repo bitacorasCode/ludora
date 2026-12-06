@@ -56,12 +56,12 @@ export class RoomMatchesService {
     }
 
     async getForUser(roomId: string, userId: string, matchId?: string) {
-        const room = await this.rooms.getForUser(roomId, userId, { matchId, finishedMatchGameId: DEFEND_THE_ATTACK_GAME_ID });
+        const room = await this.rooms.getForUser(roomId, userId, { matchId });
         return this.withMatch(roomId, room);
     }
 
     async getForGuest(roomId: string, guestCredential: string, matchId?: string) {
-        const room = await this.rooms.getForGuest(roomId, guestCredential, { matchId, finishedMatchGameId: DEFEND_THE_ATTACK_GAME_ID });
+        const room = await this.rooms.getForGuest(roomId, guestCredential, { matchId });
         return this.withMatch(roomId, room);
     }
 

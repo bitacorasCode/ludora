@@ -5,8 +5,8 @@ import {
 } from '@ludora/contracts/games/thousand';
 import { z } from 'zod';
 
-import { guestRoomAccessSchema, roomMemberSchema } from '../../rooms/room-requests.js';
 import { getEnglishDecksSize } from '../shared/cards/english-deck.js';
+import { matchMemberSchema, matchTurnSchema } from '../shared/match-requests.js';
 import { THOUSAND_DECKS } from './rules/deck.js';
 
 // Card IDs look like `1-hearts-10` or `0-joker-1`.
@@ -17,56 +17,34 @@ const TOTAL_CARD_COUNT = getEnglishDecksSize(THOUSAND_DECKS);
 const cardIdSchema = z.string().min(1).max(MAX_CARD_ID_LENGTH);
 const cardIdsSchema = z.array(cardIdSchema).min(1).max(TOTAL_CARD_COUNT);
 
-const matchMemberSchema = roomMemberSchema.extend({
-    matchId: z.uuid().toLowerCase(),
-});
-
 export const firstPlayerDrawSchema = matchMemberSchema.extend({
     round: z.int().positive(),
 });
 
-const turnRequestSchema = matchMemberSchema.extend({
-    expectedRevision: z.int().nonnegative(),
-});
-
-export const drawCardsSchema = turnRequestSchema.extend({
+export const drawCardsSchema = matchTurnSchema.extend({
     source: z.enum(THOUSAND_DRAW_SOURCE),
 });
 
-export const discardCardSchema = turnRequestSchema.extend({
+export const discardCardSchema = matchTurnSchema.extend({
     cardId: cardIdSchema,
 });
 
-export const initialMeldSchema = turnRequestSchema.extend({
+export const initialMeldSchema = matchTurnSchema.extend({
     groups: z.array(z.array(cardIdSchema).length(THOUSAND_MIN_GROUP_SIZE)).length(THOUSAND_INITIAL_MELD_GROUP_COUNT),
 });
 
-export const layDownGroupSchema = turnRequestSchema.extend({
+export const layDownGroupSchema = matchTurnSchema.extend({
     cardIds: cardIdsSchema.min(THOUSAND_MIN_GROUP_SIZE),
 });
 
-export const addToMeldSchema = turnRequestSchema.extend({
+export const addToMeldSchema = matchTurnSchema.extend({
     meldId: z.string().min(1).max(MAX_CARD_ID_LENGTH),
     cardIds: cardIdsSchema,
 });
 
-export const guestFirstPlayerDrawSchema = firstPlayerDrawSchema.extend(guestRoomAccessSchema.shape);
-export const guestDrawCardsSchema = drawCardsSchema.extend(guestRoomAccessSchema.shape);
-export const guestInitialMeldSchema = initialMeldSchema.extend(guestRoomAccessSchema.shape);
-export const guestLayDownGroupSchema = layDownGroupSchema.extend(guestRoomAccessSchema.shape);
-export const guestAddToMeldSchema = addToMeldSchema.extend(guestRoomAccessSchema.shape);
-export const guestDiscardCardSchema = discardCardSchema.extend(guestRoomAccessSchema.shape);
-
-export type ThousandMatchMemberDto = z.infer<typeof matchMemberSchema>;
 export type FirstPlayerDrawDto = z.infer<typeof firstPlayerDrawSchema>;
-export type GuestFirstPlayerDrawDto = z.infer<typeof guestFirstPlayerDrawSchema>;
 export type DrawCardsDto = z.infer<typeof drawCardsSchema>;
-export type GuestDrawCardsDto = z.infer<typeof guestDrawCardsSchema>;
 export type DiscardCardDto = z.infer<typeof discardCardSchema>;
-export type GuestDiscardCardDto = z.infer<typeof guestDiscardCardSchema>;
 export type InitialMeldDto = z.infer<typeof initialMeldSchema>;
-export type GuestInitialMeldDto = z.infer<typeof guestInitialMeldSchema>;
 export type LayDownGroupDto = z.infer<typeof layDownGroupSchema>;
-export type GuestLayDownGroupDto = z.infer<typeof guestLayDownGroupSchema>;
 export type AddToMeldDto = z.infer<typeof addToMeldSchema>;
-export type GuestAddToMeldDto = z.infer<typeof guestAddToMeldSchema>;

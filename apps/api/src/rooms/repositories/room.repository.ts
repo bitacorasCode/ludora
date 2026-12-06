@@ -193,10 +193,6 @@ export class RoomRepository {
         });
     }
 
-    findMatchStatus(roomId: string, matchId: string) {
-        return this.prisma.roomMatch.findUnique({ where: { id: matchId, roomId }, select: { finishedAt: true } });
-    }
-
     listActiveRooms(member: Prisma.RoomMemberWhereInput, idleSince: Date | null) {
         return this.prisma.room.findMany({
             where: {

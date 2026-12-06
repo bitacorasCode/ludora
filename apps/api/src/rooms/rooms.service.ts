@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import type { GameId } from '@ludora/contracts/games';
 import { ROOM_CLOSE_REASON, ROOM_ERROR_CODES, type RoomCloseReason } from '@ludora/contracts/rooms';
 import { ConflictException, ForbiddenException, GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -15,7 +14,7 @@ import { assertLobbyOpen, getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
 type JoiningMember = { userId: string } | { guestCredential: string };
-type RoomReadOptions = { matchId?: string; finishedMatchGameId?: GameId };
+type RoomReadOptions = { matchId?: string };
 
 const FIRST_GUEST_NUMBER = 1;
 
@@ -197,7 +196,7 @@ export class RoomsService {
         }));
     }
 
-    private async getForMember(roomId: string, identity: RoomMemberIdentity, { matchId, finishedMatchGameId }: RoomReadOptions) {
+    private async getForMember(roomId: string, identity: RoomMemberIdentity, { matchId }: RoomReadOptions) {
         const membership = await this.roomRepository.findForMember(roomId, identity);
         const { connectedSince, idleSince } = getRoomPresenceCutoffs();
 
@@ -208,15 +207,8 @@ export class RoomsService {
 
         const { room, id: memberId, userId } = membership;
 
-        if (matchId) {
-            const match = await this.roomRepository.findMatchStatus(roomId, matchId);
-
-            if (!match) throw new NotFoundException();
-            if (match.finishedAt && room.selectedGameId !== finishedMatchGameId) {
-                throw new GoneException('This match has finished.', { errorCode: ROOM_ERROR_CODES.matchFinished });
-            }
-            if (matchId !== room.activeMatchId) throw new NotFoundException();
-        }
+        // Finished matches stay readable so players can review the result.
+        if (matchId && matchId !== room.activeMatchId) throw new NotFoundException();
 
         assertRoomAvailable(getRoomClosure(room, idleSince));
 

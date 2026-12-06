@@ -66,13 +66,16 @@ compose the existing room response with state visible to the requesting
 member. Match creation and room activation commit in the same transaction
 while holding the room lock. The selection stays locked during a match.
 
-`DefendTheAttackModule` owns its action endpoints, validation, rules, and
-repository. The stored state keeps every hand and secret mission; the service
-returns only the requesting player's own. Each game's repository records and
-reads matches with its own `gameId`.
+Each game module owns its action endpoints, validation, and rules. It imports
+`MatchStateModule` from `games/shared`, whose `MatchStateService` creates
+matches, reads one member's view, and applies moves: it locks the room,
+rejects finished matches, stores the new state, and records the finish in the
+same transaction. `RoomMatchRepository` reads and writes `room_matches` rows
+filtered by `gameId`. The stored state keeps every hand and secret mission;
+each game's `toView` returns only the requesting player's own.
 To add a game, register its catalog entry and module and wire its service in
-`RoomMatchesService`. Keep its action endpoints, rules, and persistence in the
-new game module.
+`RoomMatchesService`. Describe its state with a `MatchGame` and keep its action
+endpoints and rules in the new game module.
 
 Automated coverage of module wiring and the composed room and match responses
 is deferred until requested.

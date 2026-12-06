@@ -1,22 +1,11 @@
-import { getGuestMovePath, THOUSAND_GAME_ID } from '@ludora/contracts/games';
+import { THOUSAND_GAME_ID } from '@ludora/contracts/games';
 import { THOUSAND_MOVE_PATH } from '@ludora/contracts/games/thousand';
-import {
-    Body,
-    Controller,
-    Header,
-    HttpCode,
-    HttpStatus,
-    Param,
-    ParseUUIDPipe,
-    Post,
-    Req,
-    UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 
-import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedRequest } from '../../auth/types/authenticated-request.js';
-import { RateLimitGuard } from '../../common/guards/index.js';
 import { getGuestIdentity } from '../../rooms/room-member-identity.js';
+import { GuestMove, MemberMove } from '../shared/match-move.decorators.js';
+import { type GuestMoveDto, withGuestAccess } from '../shared/match-requests.js';
 import { getRoomMatchRoute } from '../shared/room-match-route.js';
 import { ThousandService } from './thousand.service.js';
 import {
@@ -28,18 +17,6 @@ import {
     drawCardsSchema,
     type FirstPlayerDrawDto,
     firstPlayerDrawSchema,
-    type GuestAddToMeldDto,
-    guestAddToMeldSchema,
-    type GuestDiscardCardDto,
-    guestDiscardCardSchema,
-    type GuestDrawCardsDto,
-    guestDrawCardsSchema,
-    type GuestFirstPlayerDrawDto,
-    guestFirstPlayerDrawSchema,
-    type GuestInitialMeldDto,
-    guestInitialMeldSchema,
-    type GuestLayDownGroupDto,
-    guestLayDownGroupSchema,
     type InitialMeldDto,
     initialMeldSchema,
     type LayDownGroupDto,
@@ -50,10 +27,7 @@ import {
 export class ThousandController {
     constructor(private readonly game: ThousandService) {}
 
-    @Post(THOUSAND_MOVE_PATH.firstPlayerDraw)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.firstPlayerDraw)
     drawForFirstPlayer(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: firstPlayerDrawSchema }) data: FirstPlayerDrawDto,
@@ -62,21 +36,15 @@ export class ThousandController {
         return this.game.drawForFirstPlayer(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.firstPlayerDraw))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.firstPlayerDraw)
     guestDrawForFirstPlayer(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestFirstPlayerDrawSchema }) { guestCredential, ...data }: GuestFirstPlayerDrawDto,
+        @Body({ schema: withGuestAccess(firstPlayerDrawSchema) }) { guestCredential, ...data }: GuestMoveDto<FirstPlayerDrawDto>,
     ) {
         return this.game.drawForFirstPlayer(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(THOUSAND_MOVE_PATH.draw)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.draw)
     drawCards(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: drawCardsSchema }) data: DrawCardsDto,
@@ -85,21 +53,15 @@ export class ThousandController {
         return this.game.drawCards(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.draw))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.draw)
     guestDrawCards(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestDrawCardsSchema }) { guestCredential, ...data }: GuestDrawCardsDto,
+        @Body({ schema: withGuestAccess(drawCardsSchema) }) { guestCredential, ...data }: GuestMoveDto<DrawCardsDto>,
     ) {
         return this.game.drawCards(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(THOUSAND_MOVE_PATH.discard)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.discard)
     discardCard(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: discardCardSchema }) data: DiscardCardDto,
@@ -108,21 +70,15 @@ export class ThousandController {
         return this.game.discardCard(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.discard))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.discard)
     guestDiscardCard(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestDiscardCardSchema }) { guestCredential, ...data }: GuestDiscardCardDto,
+        @Body({ schema: withGuestAccess(discardCardSchema) }) { guestCredential, ...data }: GuestMoveDto<DiscardCardDto>,
     ) {
         return this.game.discardCard(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(THOUSAND_MOVE_PATH.layDownInitial)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.layDownInitial)
     layDownInitialMeld(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: initialMeldSchema }) data: InitialMeldDto,
@@ -131,21 +87,15 @@ export class ThousandController {
         return this.game.layDownInitialMeld(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.layDownInitial))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.layDownInitial)
     guestLayDownInitialMeld(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestInitialMeldSchema }) { guestCredential, ...data }: GuestInitialMeldDto,
+        @Body({ schema: withGuestAccess(initialMeldSchema) }) { guestCredential, ...data }: GuestMoveDto<InitialMeldDto>,
     ) {
         return this.game.layDownInitialMeld(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(THOUSAND_MOVE_PATH.layDownGroup)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.layDownGroup)
     layDownGroup(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: layDownGroupSchema }) data: LayDownGroupDto,
@@ -154,21 +104,15 @@ export class ThousandController {
         return this.game.layDownGroup(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.layDownGroup))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.layDownGroup)
     guestLayDownGroup(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestLayDownGroupSchema }) { guestCredential, ...data }: GuestLayDownGroupDto,
+        @Body({ schema: withGuestAccess(layDownGroupSchema) }) { guestCredential, ...data }: GuestMoveDto<LayDownGroupDto>,
     ) {
         return this.game.layDownGroup(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
-    @Post(THOUSAND_MOVE_PATH.addToMeld)
-    @UseGuards(JwtAuthGuard, RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @MemberMove(THOUSAND_MOVE_PATH.addToMeld)
     addToMeld(
         @Param('roomId', ParseUUIDPipe) roomId: string,
         @Body({ schema: addToMeldSchema }) data: AddToMeldDto,
@@ -177,13 +121,10 @@ export class ThousandController {
         return this.game.addToMeld(roomId, { userId }, data);
     }
 
-    @Post(getGuestMovePath(THOUSAND_MOVE_PATH.addToMeld))
-    @UseGuards(RateLimitGuard)
-    @HttpCode(HttpStatus.OK)
-    @Header('Cache-Control', 'no-store')
+    @GuestMove(THOUSAND_MOVE_PATH.addToMeld)
     guestAddToMeld(
         @Param('roomId', ParseUUIDPipe) roomId: string,
-        @Body({ schema: guestAddToMeldSchema }) { guestCredential, ...data }: GuestAddToMeldDto,
+        @Body({ schema: withGuestAccess(addToMeldSchema) }) { guestCredential, ...data }: GuestMoveDto<AddToMeldDto>,
     ) {
         return this.game.addToMeld(roomId, getGuestIdentity(roomId, guestCredential), data);
     }

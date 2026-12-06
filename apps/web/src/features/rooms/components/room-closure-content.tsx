@@ -7,7 +7,7 @@ import { APP_ROUTES } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
 
 type RoomClosureContentProps = {
-  kind: 'inactiveMatch' | 'inactiveRoom' | 'matchFinished' | 'roomClosed';
+  kind: 'inactiveMatch' | 'inactiveRoom' | 'roomClosed';
 };
 
 export function RoomClosureContent({ kind }: RoomClosureContentProps) {

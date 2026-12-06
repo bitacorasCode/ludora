@@ -46,7 +46,6 @@ export async function RoomScreen({ roomId, locale, matchId }: RoomScreenProps) {
 }
 
 async function handleRoomAccessError(error: ActionError, locale: string, matchId?: string) {
-  if (error.errorCode === ROOM_ERROR_CODES.matchFinished) return <RoomClosureContent kind='matchFinished' />;
   if (error.errorCode === ROOM_ERROR_CODES.inactive) {
     return <RoomClosureContent kind={matchId ? 'inactiveMatch' : 'inactiveRoom'} />;
   }

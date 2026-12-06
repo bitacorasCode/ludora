@@ -441,8 +441,8 @@ idle expiration by default.
 The Games page shows active memberships under **In progress**. Account
 memberships are loaded from the API. The browser stores recent guest room
 references in an HTTP-only cookie, and the API validates each reference
-before showing it. Known closed rooms and finished matches show the closure
-reason to authorized viewers.
+before showing it. Known closed rooms show the closure reason to authorized
+viewers, and finished matches reopen on their final board.
 
 Registered members and guests can leave from the lobby. The host can hand
 over control to another connected member with an account and remain in the

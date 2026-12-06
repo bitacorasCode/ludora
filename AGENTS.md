@@ -96,20 +96,24 @@
 
 - Keep each game in `apps/api/src/games/<game>` and
   `apps/web/src/features/games/<game>`, with its shared rules and types in
-  `packages/contracts/games/<game>.js`. Register it in `GAME_DEFINITIONS` and
-  in `RoomMatchesService`.
+  `packages/contracts/games/<game>.js` (or a `<game>/` folder with an
+  `index.js` when it grows). Register it in `GAME_DEFINITIONS` and in
+  `RoomMatchesService`.
 - Expose moves under `getRoomMatchRoute(<GAME_ID>)`
   (`/rooms/:roomId/match/<gameId>/...`), each with a `/guest` variant. Do not
   add game routes directly under `/rooms/:roomId/match`.
 - Declare a game's move paths once in its contract (`<GAME>_MOVE_PATH`) and use
-  them in the controller, with `getGuestMovePath` for the guest route, and in
-  the web actions.
+  them in the controller with `@MemberMove(path)` and `@GuestMove(path)`, and
+  in the web actions. Build request schemas on `matchMemberSchema` or
+  `matchTurnSchema`, and accept the guest body with `withGuestAccess(schema)`.
 - Store the complete match state in `room_matches.state`. Room reads return
   `match: { gameId, state, ... }`; check `match.gameId` before reading `state`.
 - Keep hidden information (hands, decks, secret missions) on the server and
   return a per-viewer view.
-- Apply each move in one transaction with `RoomsService.lockMatchForMember`,
-  checking `expectedRevision` and the turn.
+- Apply each move through `MatchStateService.applyMove` with the game's
+  `MatchGame` (`gameId`, `isFinished`, `toView`). It locks the room, rejects
+  finished matches, stores the result, and records the finish. Game rules
+  check `expectedRevision` and the turn.
 - Keep `features/rooms` game-agnostic. Put a game's server actions and API
   calls in its feature. Each action sends its move through a helper in
   `<game>/server/` that calls `sendValidatedMatchMove`, which validates the

@@ -248,14 +248,15 @@ Starting a match assigns one active match ID while holding the same room lock.
 New members and lobby changes are blocked while that ID is set. Current
 members can reconnect, and heartbeats preserve their seats while the match is
 active. The idle expiration policy also applies to rooms with an active match.
-The finish time is recorded under the same lock as the winning move so that
-an old match link can explain that the game has finished.
+The finish time is recorded under the same lock as the winning move, and
+moves sent after it receive `410 Gone`.
 
 `GET /rooms/active/memberships` lists an authenticated member's active rooms
 and matches. `POST /rooms/active/memberships/guest` checks up to twelve room
 references against the guest credential. Room reads accept an optional
 `matchId` query parameter. Authorized viewers receive `410 Gone` with a
-specific error code for a closed room or a finished match.
+specific error code for a closed room. Finished matches stay readable so
+players can review the result.
 
 Each game's moves live under `/rooms/:roomId/match/<gameId>`, so games never
 share a route. Each `room_matches` row records its `game_id`, and its `state`
@@ -322,8 +323,7 @@ Completing a mission records the winner, the winning objective, and the finish
 time in the same transaction. When another player eliminates a mission's
 target, the objective changes to 24 territories. If the holder already has
 24, they win when their next turn starts and before receiving reinforcements.
-Authorized players can reopen the finished Defend The Attack board to see the
-result.
+Authorized players can reopen the finished board to see the result.
 
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
 continent bonuses, card draws and exchanges, mission victory, active-room discovery, room
