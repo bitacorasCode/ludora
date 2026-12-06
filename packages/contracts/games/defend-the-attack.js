@@ -167,6 +167,8 @@ export const MATCH_TURN_PHASE = Object.freeze({
 export const MATCH_COMBAT_ERROR_CODES = Object.freeze({
     attackInvalid: 'MATCH_ATTACK_INVALID',
     attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED',
+    cardExchangeInvalid: 'MATCH_CARD_EXCHANGE_INVALID',
+    cardExchangeUsed: 'MATCH_CARD_EXCHANGE_USED',
     movementInvalid: 'MATCH_MOVEMENT_INVALID',
     movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED',
     reinforcementInvalid: 'MATCH_REINFORCEMENT_INVALID',
@@ -241,7 +243,21 @@ export function getReinforcementCount(territoryCount) {
     return Math.max(MIN_REINFORCEMENTS, Math.floor(territoryCount / TERRITORIES_PER_REINFORCEMENT));
 }
 
-export const REINFORCEMENT_SOURCE = Object.freeze({ continent: 'continent', territories: 'territories' });
+export const REINFORCEMENT_SOURCE = Object.freeze({ cardExchange: 'cardExchange', continent: 'continent', territories: 'territories' });
+
+export const CARD_EXCHANGE_REWARDS = Object.freeze([4, 6, 8, 10, 12, 15, 20]);
+export const CARD_EXCHANGE_REWARD_INCREASE = 5;
+const CARD_EXCHANGE_TERRITORY_ARMIES = 2;
+
+export function getCardExchangeArmies(completedExchanges) {
+    const extraExchanges = completedExchanges - CARD_EXCHANGE_REWARDS.length + 1;
+    return CARD_EXCHANGE_REWARDS[completedExchanges] ?? CARD_EXCHANGE_REWARDS.at(-1) + extraExchanges * CARD_EXCHANGE_REWARD_INCREASE;
+}
+
+export function getCardExchangeTerritoryBonuses(cards, territories, memberId) {
+    return territories.filter((territory) => territory.memberId === memberId && cards.includes(territory.territoryId))
+        .map(({ territoryId }) => ({ territoryId, armies: CARD_EXCHANGE_TERRITORY_ARMIES }));
+}
 
 export const CONTINENT_REINFORCEMENTS = Object.freeze({
     africa: 3,
@@ -269,7 +285,9 @@ export function getReinforcementAllocation(territories, memberId, { includeConti
 
 export function getRemainingReinforcements(allocation, additions) {
     const [base, ...bonuses] = allocation.sources;
-    const remainingBonuses = bonuses.map((bonus) => {
+    const exchange = bonuses.find(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
+    const continentBonuses = bonuses.filter(({ kind }) => kind === REINFORCEMENT_SOURCE.continent);
+    const remainingBonuses = continentBonuses.map((bonus) => {
         const placed = DEFEND_THE_ATTACK_CONTINENTS[bonus.continentId]
             .reduce((sum, territoryId) => sum + (additions.get(territoryId) ?? 0), 0);
 
@@ -278,8 +296,14 @@ export function getRemainingReinforcements(allocation, additions) {
     const placedTotal = [...additions.values()].reduce((sum, armies) => sum + armies, 0);
     const total = allocation.total - placedTotal;
     const reserved = remainingBonuses.reduce((sum, { armies }) => sum + armies, 0);
+    const unrestricted = total - reserved;
+    const remainingExchange = Math.min(exchange?.armies ?? 0, Math.max(0, unrestricted));
+    const remainingBase = { ...base, armies: unrestricted - remainingExchange };
+    const sources = [remainingBase];
 
-    return { total, sources: [{ ...base, armies: total - reserved }, ...remainingBonuses] };
+    if (exchange) sources.push({ ...exchange, armies: remainingExchange });
+
+    return { total, sources: [...sources, ...remainingBonuses] };
 }
 
 export const MATCH_PLAYER_COLORS = Object.freeze({
@@ -296,6 +320,7 @@ export const DEFEND_THE_ATTACK_MOVE_PATH = Object.freeze({
     chooseColor: 'color',
     rollOpeningDie: 'roll',
     placeReinforcements: 'placement',
+    exchangeCards: 'cards/exchange',
     attack: 'attack',
     endTurn: 'turn/end',
     startArmyMovement: 'turn/movement',

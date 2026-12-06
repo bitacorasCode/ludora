@@ -57,3 +57,13 @@ export const TERRITORY_DECK_CARD_IDS = Object.freeze([...DEFEND_THE_ATTACK_TERRI
 export function isTerritoryCard(cardId) {
     return Object.hasOwn(TERRITORY_CARD_SYMBOLS, cardId);
 }
+
+export const TERRITORY_CARD_SET_SIZE = 3;
+
+export function isValidTerritoryCardSet(cards) {
+    if (cards.length !== TERRITORY_CARD_SET_SIZE || new Set(cards).size !== TERRITORY_CARD_SET_SIZE) return false;
+
+    const symbols = cards.filter(isTerritoryCard).map((card) => TERRITORY_CARD_SYMBOLS[card]);
+    const distinctSymbols = new Set(symbols).size;
+    return distinctSymbols === 1 || distinctSymbols === symbols.length;
+}

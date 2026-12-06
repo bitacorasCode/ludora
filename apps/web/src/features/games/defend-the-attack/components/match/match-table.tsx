@@ -1,7 +1,7 @@
 import './match-table.css';
 
 import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { MatchStatus } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ type MatchTableProps = {
   showTerritories: boolean;
   status: string;
   statusDetail?: string;
+  statusRef: Ref<HTMLParagraphElement>;
   board: ReactNode;
   reviewedAttack: MatchAttackResult | null;
   onDismissAttackReview: () => void;
@@ -30,11 +31,10 @@ type MatchTableProps = {
 };
 
 export function MatchTable({
-  players, memberId, isExpanded, showTerritories, status, statusDetail, board, reviewedAttack, onDismissAttackReview,
+  players, memberId, isExpanded, showTerritories, status, statusDetail, statusRef, board, reviewedAttack, onDismissAttackReview,
   diceRoll, expandedBonuses, viewerTools, viewerControls, endTurnControl,
 }: MatchTableProps) {
   const { viewer, opponents } = getMatchSeats(players, memberId);
-  const isAttackDocked = !isExpanded && reviewedAttack !== null;
   const tableClasses = cn(
     'defend-the-attack-table',
     'grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(6rem,1fr)_minmax(0,10fr)_minmax(6rem,1fr)]',
@@ -49,13 +49,12 @@ export function MatchTable({
 
   return (
     <div className={tableClasses} data-expanded={isExpanded || undefined}
-      data-territory-view={showTerritories || undefined} data-attack-docked={isAttackDocked || undefined}>
-      <MatchAttackTray attack={reviewedAttack} memberId={memberId} players={players} isExpanded={isExpanded}
-        className='match-table-attack-review' onDismiss={onDismissAttackReview} />
+      data-territory-view={showTerritories || undefined} data-attack-review={Boolean(reviewedAttack) || undefined}>
       <MatchOpponents {...opponents} isExpanded={isExpanded} />
       <div className={statusClasses}>
         {diceRoll}
-        <MatchStatus>
+        <MatchAttackTray attack={reviewedAttack} memberId={memberId} players={players} onDismiss={onDismissAttackReview} />
+        <MatchStatus ref={statusRef} tabIndex={-1} className='match-table-status-text'>
           <span className='block'>{status}</span>
           {statusDetail && <span className='block text-xs text-muted-foreground'>{statusDetail}</span>}
         </MatchStatus>

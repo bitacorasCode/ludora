@@ -3,6 +3,7 @@ import {
   type DefendTheAttackTerritoryId,
   getRemainingReinforcements,
   type MatchOpening,
+  REINFORCEMENT_SOURCE,
   type ReinforcementPlacement,
 } from '@ludora/contracts/games/defend-the-attack';
 import { useState } from 'react';
@@ -21,13 +22,15 @@ function countPlacements(territoryIds: readonly DefendTheAttackTerritoryId[]) {
 }
 
 export function useReinforcementPlacement(
-  { territories, revision, reinforcements }: Pick<MatchOpening, 'territories' | 'revision' | 'reinforcements'>,
+  { territories, revision, reinforcements, lastExchange }: Pick<MatchOpening, 'territories' | 'revision' | 'reinforcements' | 'lastExchange'>,
   activeMemberId: string | null,
   isSubmitting: boolean,
   submit: (placements: ReinforcementPlacement[]) => void,
 ) {
   const [draft, setDraft] = useState<PlacementDraft | null>(null);
-  const territoryIds = draft?.revision === revision ? draft.territoryIds : EMPTY_PLACEMENTS;
+  // Exchanging cards adds to the allocation without starting a new placement.
+  const placementRevision = lastExchange?.revision === revision ? revision - 1 : revision;
+  const territoryIds = draft?.revision === placementRevision ? draft.territoryIds : EMPTY_PLACEMENTS;
   const owned = activeMemberId === null || !reinforcements ? null : territories
     .filter(({ memberId }) => memberId === activeMemberId)
     .map(({ territoryId }) => territoryId);
@@ -35,7 +38,8 @@ export function useReinforcementPlacement(
   const pending = owned && reinforcements ? getRemainingReinforcements(reinforcements, placedArmies) : null;
   const total = reinforcements?.total ?? 0;
   const remaining = pending?.total ?? 0;
-  const onlyContinentBonusesRemain = pending !== null && remaining > 0 && pending.sources[0].armies === 0;
+  const hasUnrestrictedArmies = pending?.sources.some(({ kind, armies }) => kind !== REINFORCEMENT_SOURCE.continent && armies > 0);
+  const onlyContinentBonusesRemain = remaining > 0 && !hasUnrestrictedArmies;
   const targets = getPlacementTargets();
 
   const displayedTerritories = targets && territoryIds.length ? territories.map((territory) => ({
@@ -47,17 +51,17 @@ export function useReinforcementPlacement(
     if (!owned || !pending) return null;
     if (!onlyContinentBonusesRemain) return new Set(owned);
 
-    const [, ...bonuses] = pending.sources;
-    const eligible = new Set(bonuses.flatMap(({ continentId, armies }) => armies > 0 ? DEFEND_THE_ATTACK_CONTINENTS[continentId] : []));
+    const eligible = new Set(pending.sources.flatMap((source) =>
+      source.kind === REINFORCEMENT_SOURCE.continent && source.armies > 0 ? DEFEND_THE_ATTACK_CONTINENTS[source.continentId] : []));
     return new Set(owned.filter((territoryId) => eligible.has(territoryId) || placedArmies.has(territoryId)));
   }
 
   function editDraft(update: (current: readonly DefendTheAttackTerritoryId[]) => readonly DefendTheAttackTerritoryId[]) {
     if (!targets || isSubmitting) return;
     setDraft((previous) => {
-      const current = previous?.revision === revision ? previous.territoryIds : EMPTY_PLACEMENTS;
+      const current = previous?.revision === placementRevision ? previous.territoryIds : EMPTY_PLACEMENTS;
       const next = update(current);
-      return next === current ? previous : { revision, territoryIds: next };
+      return next === current ? previous : { revision: placementRevision, territoryIds: next };
     });
   }
 
@@ -75,8 +79,8 @@ export function useReinforcementPlacement(
   function canAddTo(current: readonly DefendTheAttackTerritoryId[], target: DefendTheAttackTerritoryId) {
     if (!reinforcements || current.length >= total) return false;
 
-    const { sources: [base] } = getRemainingReinforcements(reinforcements, countPlacements([...current, target]));
-    return base.armies >= 0;
+    const { sources } = getRemainingReinforcements(reinforcements, countPlacements([...current, target]));
+    return sources.every(({ armies }) => armies >= 0);
   }
 
   function canAdjust(target: DefendTheAttackTerritoryId, delta: 1 | -1) {

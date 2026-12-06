@@ -105,6 +105,21 @@
         }
     },
     "DefendTheAttack": {
+        "cardExchange": {
+            "applied": "{name} recibió refuerzos automáticos en {territories}.",
+            "automatic": "Colocación automática",
+            "completed": "{count, plural, one {Has hecho <strong>#</strong> canje.} other {Has hecho <strong>#</strong> canjes.}}",
+            "confirm": "Canjear cartas",
+            "confirming": "Canjeando…",
+            "count": "{count, plural, one {# canje} other {# canjes}}",
+            "futureRewards": "Después del {order}º, cada canje da {armies} ejércitos más que el anterior.",
+            "invalidSelection": "Elige tres figuras iguales o tres distintas.",
+            "reward": "+{armies} ejércitos para repartir",
+            "rewardEntry": "{order}º · {reward}",
+            "selectCards": "Selecciona tres cartas para canjear.",
+            "territoryBonus": "{territory} +{armies}",
+            "title": "Canjes"
+        },
         "cards": {
             "drawn": "Robaste una carta.",
             "empty": "Conquista al menos un territorio en tu turno para robar una carta al finalizarlo.",
@@ -141,6 +156,8 @@
             "errors": {
                 "MATCH_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
                 "MATCH_ATTACK_PHASE_REQUIRED": "La fase de ataque de este turno ya terminó.",
+                "MATCH_CARD_EXCHANGE_INVALID": "Elige tres cartas de tu mano con figuras todas iguales o todas distintas.",
+                "MATCH_CARD_EXCHANGE_USED": "Ya canjeaste cartas en este turno.",
                 "MATCH_MOVEMENT_INVALID": "Mueve ejércitos por una ruta de territorios propios y deja al menos uno en el origen.",
                 "MATCH_MOVEMENT_PHASE_REQUIRED": "Entra en la fase de movimiento para trasladar ejércitos.",
                 "MATCH_REINFORCEMENT_INVALID": "Coloca todos los refuerzos en tus propios territorios. Cada bono de continente debe colocarse en ese continente.",
@@ -189,6 +206,14 @@
             "paraguay": "Paraguay",
             "uruguay": "Uruguay",
             "venezuela": "Venezuela"
+        },
+        "elimination": {
+            "announcement": "{name} quedó eliminado.",
+            "continueWatching": "Seguir viendo",
+            "description": "Perdiste tu último territorio. Puedes seguir viendo hasta que termine la partida.",
+            "exit": "Salir a Juegos",
+            "label": "Eliminado",
+            "title": "Quedaste eliminado"
         },
         "label": "Tablero de Defiende El Ataque",
         "missions": {
@@ -240,6 +265,7 @@
             "remaining": "{remaining, plural, =0 {Confirma tus refuerzos.} other {Te quedan # de {total} refuerzos. Selecciona un territorio propio para colocar uno.}}",
             "remainingRestricted": "Te quedan {remaining} de {total} refuerzos. Colócalos en los continentes indicados.",
             "sources": {
+                "cardExchange": "{count} por canje",
                 "continent": "{count} en {continent}",
                 "territories": "{count} por territorios"
             }
@@ -313,6 +339,8 @@
         },
         "undo": "Deshacer",
         "victory": {
+            "backToMap": "Volver al mapa",
+            "exit": "Salir",
             "mission": "Misión cumplida: {mission}",
             "otherWon": "{name} ganó la partida.",
             "youWon": "Ganaste la partida."

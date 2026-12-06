@@ -1,16 +1,18 @@
 'use client';
 
-import { getActiveMatchMission, MATCH_TURN_PHASE } from '@ludora/contracts/games/defend-the-attack';
+import { getActiveMatchMission, getCardExchangeArmies, MATCH_TURN_PHASE } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 import { useArmyMovement } from '../../hooks/use-army-movement';
 import { useAttackFeedback } from '../../hooks/use-attack-feedback';
+import { useCardExchangeFeedback } from '../../hooks/use-card-exchange-feedback';
 import { useMatchAttack } from '../../hooks/use-match-attack';
 import { useMatchBoardView } from '../../hooks/use-match-board-view';
+import { useMatchElimination } from '../../hooks/use-match-elimination';
 import { useMatchSeatPlayers } from '../../hooks/use-match-seat-players';
 import { useMatchState } from '../../hooks/use-match-state';
 import { useMatchStatusText } from '../../hooks/use-match-status-text';
@@ -23,14 +25,16 @@ import { BoardMap } from '../map/board-map';
 import type { BoardArtwork } from '../map/board-map-config';
 import type { TerritoryTurn } from '../territories/territory-turn-actions';
 import { TerritoryView } from '../territories/territory-view';
+import { CardExchangeInfo } from './cards/card-exchange-info';
+import { MatchCards } from './cards/match-cards';
 import { BoardDiceRoll } from './combat/board-dice-roll';
 import { MatchAttackDialog } from './combat/match-attack-dialog';
 import { MatchCombatControls } from './combat/match-combat-controls';
 import { MatchEndTurnButton } from './combat/match-end-turn-button';
 import { MatchMovementControls } from './combat/match-movement-controls';
-import { MatchCards } from './match-cards';
 import { MatchColorPicker } from './match-color-picker';
 import { MatchMissionNotice } from './match-mission-notice';
+import { MatchOutcomeDialog } from './match-outcome-dialog';
 import { MatchTable } from './match-table';
 import { ReinforcementPlacementControls } from './reinforcement-placement-controls';
 
@@ -42,12 +46,17 @@ type DefendTheAttackMatchProps = {
 
 export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackMatchProps) {
   const t = useTranslations('DefendTheAttack.opening');
+  const victoryText = useTranslations('DefendTheAttack.victory');
+  const eliminationText = useTranslations('DefendTheAttack.elimination');
   const { isExpanded, showTerritories, territorySelect, mapViewTrigger, toggleBoard, viewTerritories, viewMap, restoreTerritoryFocus } = useMatchBoardView();
   const boardRef = useRef<SVGSVGElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const [victoryDismissed, setVictoryDismissed] = useState(false);
   const match = useMatchState(roomId, room);
   const {
     opening, memberId, viewerMission, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, canAttack, canMove, isSubmitting,
     chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
+    canExchangeCards, exchangeCards,
   } = match;
   const selection = useTerritorySelection();
   const feedback = useAttackFeedback(opening.combat?.lastAttack ?? null);
@@ -65,10 +74,29 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
     ? currentTerritories.map((territory) => previousTerritories.find(({ territoryId }) => territoryId === territory.territoryId) ?? territory)
     : currentTerritories;
   const { players, playerColors, claimedColors, isChoosingColors } = useMatchSeatPlayers(opening, boardTerritories);
-  const { status, statusDetail } = useMatchStatusText({
+  const elimination = useMatchElimination({ opening, memberId, players, feedback });
+  const exchangeFeedback = useCardExchangeFeedback(opening.lastExchange, players);
+  const { status, statusDetail, isVictory } = useMatchStatusText({
     match, players, placement, attack, movement, isChoosingColors, isRolling: feedback.isRolling,
   });
+  const winningDiceAreVisible = feedback.liveAttack !== null && feedback.liveAttack.revision === opening.winner?.attackRevision;
+  const showVictoryDialog = isVictory && !winningDiceAreVisible && !victoryDismissed;
+  const boardStatus = !isVictory && elimination.announcement ? elimination.announcement : status;
+  const boardStatusDetail = isVictory && elimination.announcement
+    ? [statusDetail, elimination.announcement].join(' · ')
+    : statusDetail;
   const conqueredTerritory = opening.combat?.conqueredThisTurn === true;
+
+  function dismissVictory() {
+    setVictoryDismissed(true);
+  }
+
+  function focusMatchStatus(event: Event) {
+    if (!statusRef.current) return;
+
+    event.preventDefault();
+    statusRef.current.focus({ preventScroll: true });
+  }
 
   function startMovement() {
     beginMovement(selection.clearSelection);
@@ -141,7 +169,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
       onViewTerritories={viewTerritories} viewTrigger={mapViewTrigger} bonuses={isExpanded ? undefined : bonuses}>
       <BoardMap ref={boardRef} artwork={artwork} territories={boardTerritories} playerColors={playerColors}
         selection={boardSelection} reinforcementTargets={placement.targets} attack={feedback.highlightedAttack}
-        movementRoute={movementRoute} onAdjustArmies={placement.adjustArmies} />
+        exchange={exchangeFeedback} movementRoute={movementRoute} onAdjustArmies={placement.adjustArmies} />
     </BoardViewport>
   );
   const viewerControls = renderViewerControls();
@@ -160,19 +188,37 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
     <MatchMissionNotice key={memberId} assignedMission={viewerMission} currentMission={currentMission}
       players={players} showInitially={showMissionInitially} />
   );
-  const viewerTools = (
+  const exchangeCount = players.find((player) => player.memberId === memberId)?.exchangeCount ?? 0;
+  const cardExchange = canExchangeCards ? {
+    armies: getCardExchangeArmies(exchangeCount), isPending: isSubmitting, memberId,
+    territories: opening.territories, submit: exchangeCards,
+  } : null;
+  const viewerTools = !showVictoryDialog && !elimination.showDialog && (
     <div className='flex flex-wrap items-center gap-2'>
       {missionControl}
-      <MatchCards hand={opening.cards.hand} stockCount={opening.cards.stockCount} artwork={artwork.territories}
-        drawnCard={drawnCard} onDismissDraw={dismissDraw} />
+      <div className='flex items-center gap-2'>
+        <MatchCards hand={opening.cards.hand} stockCount={opening.cards.stockCount} artwork={artwork.territories}
+          drawnCard={opening.winner ? null : drawnCard} onDismissDraw={dismissDraw} exchange={cardExchange} />
+        <CardExchangeInfo exchangeCount={exchangeCount} />
+      </div>
     </div>
+  );
+  const outcomeDialog = isVictory ? (
+    <MatchOutcomeDialog key='victory' open={showVictoryDialog} title={status} description={statusDetail}
+      returnLabel={victoryText('backToMap')} exitLabel={victoryText('exit')} onDismiss={dismissVictory}
+      onReturnToMap={showTerritories ? viewMap : undefined} onCloseAutoFocus={focusMatchStatus} />
+  ) : !opening.winner && elimination.isViewerEliminated && (
+    <MatchOutcomeDialog key='elimination' open={elimination.showDialog} title={eliminationText('title')}
+      description={eliminationText('description')} returnLabel={eliminationText('continueWatching')}
+      exitLabel={eliminationText('exit')} onDismiss={elimination.dismiss} onCloseAutoFocus={focusMatchStatus} />
   );
 
   return (
     <div data-board-expanded={isExpanded || undefined}
       className={cn('group/board min-w-0', isExpanded && 'fixed inset-x-0 top-0 z-40 h-dvh')}>
-      <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} showTerritories={showTerritories} status={status}
-        statusDetail={statusDetail}
+      <MatchTable players={players} memberId={memberId} isExpanded={isExpanded} showTerritories={showTerritories} status={boardStatus}
+        statusDetail={boardStatusDetail}
+        statusRef={statusRef}
         board={board}
         reviewedAttack={feedback.reviewedAttack}
         onDismissAttackReview={feedback.dismiss}
@@ -182,11 +228,13 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
         viewerControls={viewerControls}
         endTurnControl={endTurnControl}
       />
+      <p role='status' className='sr-only'>{exchangeFeedback?.announcement}</p>
       {attack.preview && (
         <MatchAttackDialog attack={attack.preview} players={players} isSubmitting={isSubmitting}
           onConfirm={attack.confirmAttack} onDismiss={attack.dismissDialog}
           onCloseAutoFocus={showTerritories ? restoreTerritoryFocus : undefined} />
       )}
+      {outcomeDialog}
     </div>
   );
 }

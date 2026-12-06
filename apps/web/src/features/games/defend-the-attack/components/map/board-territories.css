@@ -1,0 +1,10 @@
+@layer components {
+  @media (hover: hover) {
+    [data-board-territories] path[role='button']:hover,
+    [data-board-territories]:has([data-island-hit-target='new-zealand']:hover) [id='new-zealand'],
+    [data-board-territories]:has([data-island-hit-target='solomon-islands']:hover) [id='solomon-islands'] {
+      stroke: #0f5961;
+      stroke-width: 3;
+    }
+  }
+}

@@ -1,11 +1,12 @@
 'use client';
 
-import type { DefendTheAttackTerritoryId, MatchAttackResult, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import type { DefendTheAttackTerritoryId, MatchAttackResult, MatchCardExchange, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 
 import type { useTerritorySelection } from '../../hooks/use-territory-selection';
 import { BoardAttackHighlight } from './board-attack-highlight';
+import { BoardExchangeBonuses } from './board-exchange-bonuses';
 import type { BoardArtwork } from './board-map-config';
 import { BoardMovementRoute } from './board-movement-route';
 import { BoardSeaRoutes } from './board-sea-routes';
@@ -21,12 +22,13 @@ type BoardMapProps = {
   selection: ReturnType<typeof useTerritorySelection>;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
   attack?: MatchAttackResult | null;
+  exchange?: MatchCardExchange | null;
   movementRoute?: readonly DefendTheAttackTerritoryId[] | null;
   onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 };
 
 export function BoardMap({
-  ref, artwork, territories, playerColors, selection, reinforcementTargets, attack, movementRoute, onAdjustArmies,
+  ref, artwork, territories, playerColors, selection, reinforcementTargets, attack, exchange, movementRoute, onAdjustArmies,
 }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
   const { selected, neighbors, selectTerritory, setSelected, clearSelection } = selection;
@@ -98,6 +100,7 @@ export function BoardMap({
           {movementRoute && <BoardMovementRoute route={movementRoute} artwork={artwork} />}
           <BoardTroops positions={artwork.troopPositions} territories={territories} playerColors={playerColors} />
           <BoardTerritoryLabels artwork={artwork} />
+          {exchange && <BoardExchangeBonuses key={exchange.revision} bonuses={exchange.territoryBonuses} positions={artwork.troopPositions} />}
         </g>
       </svg>
       <p role='status' className='sr-only'>{getSelectionAnnouncement()}</p>

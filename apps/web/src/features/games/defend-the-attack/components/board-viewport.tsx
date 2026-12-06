@@ -33,7 +33,7 @@ export function BoardViewport({
     : `${zoom * 100}%`;
   const frameClasses = isExpanded ? 'relative h-full' : 'grid min-w-0 gap-2 lg:contents';
   const viewportClasses = cn(
-    'relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-[#edf0eb] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+    'match-table-map relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-[#edf0eb] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
     isExpanded
       ? 'h-full min-h-0 rounded-none border-0 [container-type:size] [--board-overlay-space:0px] landscape:[--board-overlay-space:8rem] lg:landscape:[--board-overlay-space:6rem]'
       : bonuses && 'max-sm:min-h-96',

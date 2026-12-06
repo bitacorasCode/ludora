@@ -6,7 +6,8 @@ import { ContentDialog, ContentDialogClose } from '@/components/overlays';
 import { Button } from '@/components/ui';
 import { CardBack } from '@/features/games/cards/components/card-back';
 
-import type { BoardArtwork } from '../map/board-map-config';
+import type { BoardArtwork } from '../../map/board-map-config';
+import { type CardExchangeOptions, MatchCardHand } from './match-card-hand';
 import { MatchTerritoryCard } from './match-territory-card';
 
 type MatchCardsProps = {
@@ -15,9 +16,10 @@ type MatchCardsProps = {
   artwork: BoardArtwork['territories'];
   drawnCard: TerritoryDeckCardId | null;
   onDismissDraw: () => void;
+  exchange: CardExchangeOptions | null;
 };
 
-export function MatchCards({ hand, stockCount, artwork, drawnCard, onDismissDraw }: MatchCardsProps) {
+export function MatchCards({ hand, stockCount, artwork, drawnCard, onDismissDraw, exchange }: MatchCardsProps) {
   const t = useTranslations('DefendTheAttack.cards');
   const actions = useTranslations('Common.actions');
   const [open, setOpen] = useState(false);
@@ -34,11 +36,6 @@ export function MatchCards({ hand, stockCount, artwork, drawnCard, onDismissDraw
     </Button>
   );
 
-  const handContents = hand.length ? (
-    <ul role='list' className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-      {hand.map((card) => <li key={card}><MatchTerritoryCard card={card} artwork={artwork} /></li>)}
-    </ul>
-  ) : <p className='text-sm text-muted-foreground'>{t('empty')}</p>;
   const drawContents = drawnCard && (
     <>
       <div className='w-36 max-w-full justify-self-center'><MatchTerritoryCard card={drawnCard} artwork={artwork} /></div>
@@ -52,7 +49,7 @@ export function MatchCards({ hand, stockCount, artwork, drawnCard, onDismissDraw
     <ContentDialog open={open || Boolean(drawnCard)} onOpenChange={handleOpenChange} title={t(drawnCard ? 'drawn' : 'title')}
       description={t('stockCount', { count: stockCount })} trigger={trigger}
       className={drawnCard ? 'max-w-sm gap-4' : 'max-w-xl gap-4'}>
-      {drawnCard ? drawContents : handContents}
+      {drawnCard ? drawContents : <MatchCardHand hand={hand} artwork={artwork} exchange={exchange} onExchanged={() => setOpen(false)} />}
     </ContentDialog>
   );
 }

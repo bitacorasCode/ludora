@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { TerritoryCardFace } from '@/features/games/cards/territory/components/territory-card-face';
 
-import type { BoardArtwork } from '../map/board-map-config';
+import type { BoardArtwork } from '../../map/board-map-config';
 
 const WILD_SYMBOLS = Object.values(TERRITORY_CARD_SYMBOL);
 

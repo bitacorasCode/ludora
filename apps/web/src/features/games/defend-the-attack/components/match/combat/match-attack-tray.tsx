@@ -13,12 +13,10 @@ type MatchAttackTrayProps = {
   attack: MatchAttackResult | null;
   memberId: string;
   players: MatchSeatPlayer[];
-  isExpanded: boolean;
-  className: string;
   onDismiss: () => void;
 };
 
-export function MatchAttackTray({ attack, memberId, players, isExpanded, className, onDismiss }: MatchAttackTrayProps) {
+export function MatchAttackTray({ attack, memberId, players, onDismiss }: MatchAttackTrayProps) {
   const t = useTranslations('DefendTheAttack.combat');
   const territories = useTranslations('DefendTheAttack.territories');
   const actions = useTranslations('Common.actions');
@@ -43,11 +41,8 @@ export function MatchAttackTray({ attack, memberId, players, isExpanded, classNa
       {attack && (
         <section key={attack.revision} aria-label={t('resultTitle')}
           className={cn(
-            'pointer-events-none z-10 col-span-full w-[calc(100%-1rem)] max-w-xs justify-self-center rounded-xl border bg-card px-3 pt-2 pb-3 text-card-foreground shadow-lg',
+            'match-table-attack-tray w-full max-w-72 rounded-xl border bg-card px-3 pt-2 pb-3 text-card-foreground shadow-lg lg:max-w-xs',
             'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200',
-            'lg:col-span-1 lg:col-start-2 lg:mb-12 lg:ms-2 lg:self-end lg:justify-self-start',
-            isExpanded && 'self-start max-lg:landscape:ms-2 max-lg:landscape:justify-self-start',
-            className,
           )}>
           <div className='flex items-start gap-2'>
             <p className='min-w-0 flex-1 self-center text-sm font-semibold'>{summary}</p>

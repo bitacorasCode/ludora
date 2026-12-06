@@ -9,9 +9,10 @@ import type { RoomMatchSetup } from '../../rooms/room-moderation.service.js';
 import { ROOM_TRANSACTION_OPTIONS } from '../../rooms/room-transaction.js';
 import { RoomsService } from '../../rooms/rooms.service.js';
 import type {
-    AttackDto, EndTurnDto, MatchMemberDto, OpeningColorDto, OpeningRollDto, ReinforcementPlacementDto, TurnRequestDto,
+    AttackDto, CardExchangeDto, EndTurnDto, MatchMemberDto, OpeningColorDto, OpeningRollDto, ReinforcementPlacementDto, TurnRequestDto,
 } from './defend-the-attack-requests.js';
 import { DefendTheAttackRepository } from './repositories/defend-the-attack.repository.js';
+import { exchangeMatchCards } from './rules/card-exchange.js';
 import { resolveAttack } from './rules/combat.js';
 import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
 import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-cards.js';
@@ -57,6 +58,11 @@ export class DefendTheAttackService {
     placeReinforcements(roomId: string, identity: RoomMemberIdentity, data: ReinforcementPlacementDto) {
         return this.updateOpening(roomId, identity, data,
             (opening) => recordReinforcementPlacement(opening, data.memberId, data.expectedRevision, data.placements));
+    }
+
+    exchangeCards(roomId: string, identity: RoomMemberIdentity, data: CardExchangeDto) {
+        return this.updateOpening(roomId, identity, data,
+            (state) => exchangeMatchCards(state, data.memberId, data.expectedRevision, data.cardIds));
     }
 
     attack(roomId: string, identity: RoomMemberIdentity, data: AttackDto) {

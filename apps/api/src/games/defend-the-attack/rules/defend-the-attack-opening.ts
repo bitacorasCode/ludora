@@ -16,9 +16,9 @@ import { getTurnOrder } from './turns.js';
 const FIRST_ROUND = 1;
 const INITIAL_REVISION = 0;
 
-export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): DefendTheAttackMatchState {
+export function createOpening(players: Omit<MatchOpeningPlayer, 'color' | 'exchangeCount'>[]): DefendTheAttackMatchState {
     return {
-        players: players.map((player) => ({ ...player, color: null })),
+        players: players.map((player) => ({ ...player, color: null, exchangeCount: 0 })),
         eligibleMemberIds: [],
         rolls: [],
         round: FIRST_ROUND,
@@ -26,6 +26,7 @@ export function createOpening(players: Omit<MatchOpeningPlayer, 'color'>[]): Def
         firstPlayerId: null,
         initialPlacementMemberId: null,
         reinforcements: null,
+        lastExchange: null,
         territories: [],
         combat: null,
         winner: null,

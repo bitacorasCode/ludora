@@ -1,8 +1,8 @@
 'use client';
 
-import type { TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
+import { isValidTerritoryCardSet, TERRITORY_CARD_SET_SIZE, type TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
 import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
-import { type DefendTheAttackMatchView, MATCH_TURN_PHASE, type MatchArmyMove, type MatchAttackSelection, type MatchPlayerColor, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import { type DefendTheAttackMatchView, MATCH_TURN_PHASE, type MatchArmyMove, type MatchAttackSelection, type MatchPlayerColor, REINFORCEMENT_SOURCE, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -12,7 +12,7 @@ import type { ActionResult } from '@/lib/actions';
 
 import { attackTerritory, finishCombatTurn, startArmyMovement } from '../combat-actions';
 import { chooseMatchColor, rollOpeningDie } from '../opening-actions';
-import { confirmReinforcements } from '../reinforcement-actions';
+import { confirmReinforcements, exchangeTerritoryCards } from '../reinforcement-actions';
 import type { DefendTheAttackRoom } from '../types';
 
 export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) {
@@ -36,6 +36,8 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
   const canPlace = opening.initialPlacementMemberId === memberId || (isCombatTurn && isReinforcementPhase);
   const canMove = isCombatTurn && isMovementPhase;
   const canAttack = isCombatTurn && opening.combat?.phase === MATCH_TURN_PHASE.attack;
+  const alreadyExchanged = opening.reinforcements?.sources.some(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
+  const canExchangeCards = isCombatTurn && isReinforcementPhase && !alreadyExchanged && opening.cards.hand.length >= TERRITORY_CARD_SET_SIZE;
   const { submit, isPending: isSubmitting } = useProtectedSubmission({
     title: canPlace ? reinforcement('error') : opening.combat ? combat('actionError') : t(canChooseColor ? 'colorError' : 'rollError'),
     featureErrors: opening.combat || canPlace ? combatErrors : roomErrors,
@@ -70,6 +72,12 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
     submitMove(() => confirmReinforcements(roomId, initialRoom.activeMatchId, opening.revision, placements, room.viewer));
   }
 
+  function exchangeCards(cardIds: readonly TerritoryDeckCardId[], onResolved: () => void) {
+    if (!canExchangeCards || !isValidTerritoryCardSet(cardIds)) return;
+
+    submitMove(() => exchangeTerritoryCards(roomId, initialRoom.activeMatchId, opening.revision, cardIds, room.viewer), onResolved);
+  }
+
   function confirmAttack(selection: MatchAttackSelection, onResolved: () => void) {
     if (!canAttack) return;
 
@@ -97,5 +105,6 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
   return {
     opening, memberId, viewerMission, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, isSubmitting,
     canAttack, canMove, isReinforcementPhase, isMovementPhase, chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
+    canExchangeCards, exchangeCards,
   };
 }

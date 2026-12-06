@@ -42,7 +42,7 @@ export function useMatchStatusText({
     const status = opening.winner.memberId === memberId
       ? victory('youWon')
       : victory('otherWon', { name: winner?.name ?? '' });
-    return { status, statusDetail: victory('mission', { mission: describeMission(opening.winner.mission) }) };
+    return { status, statusDetail: victory('mission', { mission: describeMission(opening.winner.mission) }), isVictory: true as const };
   }
 
   function getMovementStatus(playerName: string) {
@@ -80,8 +80,8 @@ export function useMatchStatusText({
     ?.filter(({ armies }) => armies > 0)
     .map((source) => source.kind === REINFORCEMENT_SOURCE.continent
       ? reinforcement('sources.continent', { count: source.armies, continent: continents(source.continentId) })
-      : reinforcement('sources.territories', { count: source.armies }))
+      : reinforcement(`sources.${source.kind}`, { count: source.armies }))
     .join(' · ');
 
-  return { status: getStatus(), statusDetail };
+  return { status: getStatus(), statusDetail, isVictory: false as const };
 }

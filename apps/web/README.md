@@ -512,6 +512,14 @@ fixed circles, squares, or triangles. A turn with at least one conquest earns
 one card when the player ends it and the pile has cards left. The card opens
 in a dialog and remains available in **My cards**.
 
+During turn reinforcements, select three cards in **My cards** to preview an
+optional exchange. The preview separates armies to place anywhere you own from
+two armies placed automatically in each exchanged territory you already own.
+After confirmation the board shows the automatic additions and lists the
+remaining exchange armies in the reinforcement breakdown. **Exchanges**, next
+to **My cards**, shows the reward schedule and how many exchanges you completed.
+Each seat shows its completed exchange count.
+
 **Move armies** starts the movement phase for the rest of the turn.
 The action asks for confirmation when the player has conquered no territory.
 Selecting an origin highlights all destinations reachable through territory
@@ -520,14 +528,18 @@ displays the route. **Undo** reverses the latest move.
 **End turn**, at the bottom right of the board, asks for confirmation in the
 movement phase if the draft contains no effective movement. It commits the
 draft and hands play to the next player who owns territory. The board announces
-a mission victory after any winning attack dice settle. The left side of the
-board lists the continent bonuses in descending order.
+a mission victory after any winning attack dice settle. A result dialog then
+lets each player return to the final board or exit to the games catalog. The
+left side of the board lists the continent bonuses in descending order.
+After the dice settle, losing the last territory announces the elimination
+and marks the seat. The eliminated player can keep watching or exit to Games.
+An attack that also decides the winner shows the final result dialog.
 
 **Territory view** provides searchable territory details, a continent filter,
 and keyboard-operable controls for reinforcements, attacks, and movement.
 It shares the same turn controls and rules as the map. Board and turn updates
 continue polling while the match is visible. Automated coverage of combat,
-start-of-turn reinforcement, continent bonuses, card draws, movement, and
+start-of-turn reinforcement, continent bonuses, card draws and exchanges, movement, and
 mission victory is deferred until requested, along with full screen-reader
 coverage of the territory view.
 

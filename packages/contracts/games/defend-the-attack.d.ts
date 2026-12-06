@@ -50,6 +50,8 @@ export const MATCH_TURN_PHASE: Readonly<{ attack: 'attack'; movement: 'movement'
 export const MATCH_COMBAT_ERROR_CODES: Readonly<{
     attackInvalid: 'MATCH_ATTACK_INVALID';
     attackPhaseRequired: 'MATCH_ATTACK_PHASE_REQUIRED';
+    cardExchangeInvalid: 'MATCH_CARD_EXCHANGE_INVALID';
+    cardExchangeUsed: 'MATCH_CARD_EXCHANGE_USED';
     movementInvalid: 'MATCH_MOVEMENT_INVALID';
     movementPhaseRequired: 'MATCH_MOVEMENT_PHASE_REQUIRED';
     reinforcementInvalid: 'MATCH_REINFORCEMENT_INVALID';
@@ -61,12 +63,23 @@ export const MATCH_COMBAT_ERROR_CODES: Readonly<{
 export const MATCH_PLAYER_COLORS: Readonly<Record<MatchPlayerColor, string>>;
 export function getReinforcementCount(territoryCount: number): number;
 export const CONTINENT_REINFORCEMENTS: Readonly<Record<DefendTheAttackContinentId, number>>;
-export const REINFORCEMENT_SOURCE: Readonly<{ continent: 'continent'; territories: 'territories' }>;
+export const REINFORCEMENT_SOURCE: Readonly<{ cardExchange: 'cardExchange'; continent: 'continent'; territories: 'territories' }>;
+export const CARD_EXCHANGE_REWARDS: readonly number[];
+export const CARD_EXCHANGE_REWARD_INCREASE: number;
+export function getCardExchangeArmies(completedExchanges: number): number;
+export function getCardExchangeTerritoryBonuses(
+    cards: readonly TerritoryDeckCardId[], territories: readonly MatchTerritory[], memberId: string,
+): ReinforcementPlacement[];
+
+type SupplementaryReinforcementSource =
+    | { kind: typeof REINFORCEMENT_SOURCE.cardExchange; armies: number }
+    | { kind: typeof REINFORCEMENT_SOURCE.continent; continentId: DefendTheAttackContinentId; armies: number };
+
 export type ReinforcementAllocation = {
     total: number;
     sources: [
         { kind: typeof REINFORCEMENT_SOURCE.territories; armies: number },
-        ...{ kind: typeof REINFORCEMENT_SOURCE.continent; continentId: DefendTheAttackContinentId; armies: number }[],
+        ...SupplementaryReinforcementSource[],
     ];
 };
 export function getReinforcementAllocation(
@@ -115,6 +128,7 @@ export type MatchOpeningPlayer = {
     name: string | null;
     guestNumber: number | null;
     color: MatchPlayerColor | null;
+    exchangeCount: number;
 };
 
 export type MatchOpeningRoll = { memberId: string; round: number; value: number };
@@ -126,6 +140,12 @@ export type MatchTerritory = {
 };
 
 export type ReinforcementPlacement = Pick<MatchTerritory, 'territoryId' | 'armies'>;
+
+export type MatchCardExchange = {
+    memberId: string;
+    revision: number;
+    territoryBonuses: ReinforcementPlacement[];
+};
 
 export type MatchTerritoryPair = {
     fromTerritoryId: DefendTheAttackTerritoryId;
@@ -168,6 +188,7 @@ export type MatchOpening = {
     firstPlayerId: string | null;
     initialPlacementMemberId: string | null;
     reinforcements: ReinforcementAllocation | null;
+    lastExchange: MatchCardExchange | null;
     territories: MatchTerritory[];
     combat: MatchCombat | null;
     winner: MatchVictory | null;
@@ -181,6 +202,7 @@ export const DEFEND_THE_ATTACK_MOVE_PATH: Readonly<{
     chooseColor: 'color';
     rollOpeningDie: 'roll';
     placeReinforcements: 'placement';
+    exchangeCards: 'cards/exchange';
     attack: 'attack';
     endTurn: 'turn/end';
     startArmyMovement: 'turn/movement';

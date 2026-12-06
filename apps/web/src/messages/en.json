@@ -105,6 +105,21 @@
         }
     },
     "DefendTheAttack": {
+        "cardExchange": {
+            "applied": "{name} received automatic reinforcements in {territories}.",
+            "automatic": "Automatically placed",
+            "completed": "{count, plural, one {You've made <strong>#</strong> exchange.} other {You've made <strong>#</strong> exchanges.}}",
+            "confirm": "Exchange cards",
+            "confirming": "Exchanging…",
+            "count": "{count, plural, one {# exchange} other {# exchanges}}",
+            "futureRewards": "After exchange {order}, each reward increases by {armies} armies.",
+            "invalidSelection": "Choose three matching or three different symbols.",
+            "reward": "+{armies} armies to place",
+            "rewardEntry": "{order, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} · {reward}",
+            "selectCards": "Select three cards to exchange.",
+            "territoryBonus": "{territory} +{armies}",
+            "title": "Exchanges"
+        },
         "cards": {
             "drawn": "You drew a card.",
             "empty": "Conquer at least one territory this turn to draw a card when you end it.",
@@ -141,6 +156,8 @@
             "errors": {
                 "MATCH_ATTACK_INVALID": "Choose a neighboring enemy territory and an origin with at least two armies.",
                 "MATCH_ATTACK_PHASE_REQUIRED": "The attack phase has ended for this turn.",
+                "MATCH_CARD_EXCHANGE_INVALID": "Choose three cards from your hand with all matching or all different symbols.",
+                "MATCH_CARD_EXCHANGE_USED": "You already exchanged cards this turn.",
                 "MATCH_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
                 "MATCH_MOVEMENT_PHASE_REQUIRED": "Enter the movement phase before moving armies.",
                 "MATCH_REINFORCEMENT_INVALID": "Place all reinforcements in your own territories. Each continent bonus must stay within its continent.",
@@ -189,6 +206,14 @@
             "paraguay": "Paraguay",
             "uruguay": "Uruguay",
             "venezuela": "Venezuela"
+        },
+        "elimination": {
+            "announcement": "{name} was eliminated.",
+            "continueWatching": "Keep watching",
+            "description": "You lost your last territory. You can keep watching until the match ends.",
+            "exit": "Exit to Games",
+            "label": "Eliminated",
+            "title": "You were eliminated"
         },
         "label": "Defend The Attack board",
         "missions": {
@@ -240,6 +265,7 @@
             "remaining": "{remaining, plural, =0 {Confirm your reinforcements.} other {# of {total} reinforcements left. Select one of your territories to place one.}}",
             "remainingRestricted": "{remaining} of {total} reinforcements left. Place them in the listed continents.",
             "sources": {
+                "cardExchange": "{count} from an exchange",
                 "continent": "{count} in {continent}",
                 "territories": "{count} from territories"
             }
@@ -313,6 +339,8 @@
         },
         "undo": "Undo",
         "victory": {
+            "backToMap": "Back to map",
+            "exit": "Exit",
             "mission": "Mission completed: {mission}",
             "otherWon": "{name} won the match.",
             "youWon": "You won the match."

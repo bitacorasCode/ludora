@@ -1,4 +1,4 @@
-import { DEFEND_THE_ATTACK_GAME_ID,getGuestMovePath } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_GAME_ID, getGuestMovePath } from '@ludora/contracts/games';
 import { DEFEND_THE_ATTACK_MOVE_PATH } from '@ludora/contracts/games/defend-the-attack';
 import {
     Body,
@@ -22,10 +22,14 @@ import { DefendTheAttackService } from './defend-the-attack.service.js';
 import {
     type AttackDto,
     attackSchema,
+    type CardExchangeDto,
+    cardExchangeSchema,
     type EndTurnDto,
     endTurnSchema,
     type GuestAttackDto,
     guestAttackSchema,
+    type GuestCardExchangeDto,
+    guestCardExchangeSchema,
     type GuestEndTurnDto,
     guestEndTurnSchema,
     type GuestOpeningColorDto,
@@ -117,6 +121,29 @@ export class DefendTheAttackController {
         @Body({ schema: guestReinforcementPlacementSchema }) { guestCredential, ...data }: GuestReinforcementPlacementDto,
     ) {
         return this.game.placeReinforcements(roomId, getGuestIdentity(roomId, guestCredential), data);
+    }
+
+    @Post(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards)
+    @UseGuards(JwtAuthGuard, RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    exchangeCards(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: cardExchangeSchema }) data: CardExchangeDto,
+        @Req() { auth: { userId } }: AuthenticatedRequest,
+    ) {
+        return this.game.exchangeCards(roomId, { userId }, data);
+    }
+
+    @Post(getGuestMovePath(DEFEND_THE_ATTACK_MOVE_PATH.exchangeCards))
+    @UseGuards(RateLimitGuard)
+    @HttpCode(HttpStatus.OK)
+    @Header('Cache-Control', 'no-store')
+    exchangeGuestCards(
+        @Param('roomId', ParseUUIDPipe) roomId: string,
+        @Body({ schema: guestCardExchangeSchema }) { guestCredential, ...data }: GuestCardExchangeDto,
+    ) {
+        return this.game.exchangeCards(roomId, getGuestIdentity(roomId, guestCredential), data);
     }
 
     @Post(DEFEND_THE_ATTACK_MOVE_PATH.attack)

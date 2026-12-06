@@ -23,6 +23,7 @@ export function useMatchSeatPlayers(opening: MatchOpening, visibleTerritories: r
       name,
       color: player.color ? MATCH_PLAYER_COLORS[player.color] : null,
       colorName: player.color ? colors(player.color) : null,
+      exchangeCount: player.exchangeCount,
       territoryCount: visibleTerritories.length ? territoryCounts.get(player.memberId) ?? 0 : null,
       roll,
       eliminatedFromRoll: Boolean(roll && roll.round < opening.round && !opening.eligibleMemberIds.includes(player.memberId)),

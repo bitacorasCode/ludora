@@ -304,6 +304,14 @@ player's hand in the same transaction. When the pile is empty, the turn still
 ends normally. Room reads and move responses expose the stock count and the
 viewer's own hand. The stock order and other hands stay in the stored state.
 
+During turn reinforcements, a player may exchange one set of three cards with
+matching or different symbols. Wild cards can stand for any symbol. The
+exchange returns the cards to the bottom of the deck and awards 4, 6, 8, 10,
+12, 15, then 20 armies per player, increasing by five thereafter. Each exchanged
+territory the player owns also receives two armies immediately. The per-player
+exchange counts and applied territory bonuses are public. The server commits
+the exchange, army changes, and any resulting mission victory together.
+
 Confirmed attacks, reinforcements, and movement can complete a mission.
 Completing a mission records the winner, the winning objective, and the finish
 time in the same transaction. When another player eliminates a mission's
@@ -313,7 +321,7 @@ Authorized players can reopen the finished Defend The Attack board to see the
 result.
 
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
-continent bonuses, card draws, mission victory, active-room discovery, room
+continent bonuses, card draws and exchanges, mission victory, active-room discovery, room
 closure, and movement coverage is deferred until requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five

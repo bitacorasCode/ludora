@@ -6,3 +6,5 @@ export const TERRITORY_CARD_SYMBOLS: Readonly<Record<DefendTheAttackTerritoryId,
 export type TerritoryDeckCardId = DefendTheAttackTerritoryId | 'wild-1' | 'wild-2';
 export const TERRITORY_DECK_CARD_IDS: readonly TerritoryDeckCardId[];
 export function isTerritoryCard(cardId: TerritoryDeckCardId): cardId is DefendTheAttackTerritoryId;
+export const TERRITORY_CARD_SET_SIZE: 3;
+export function isValidTerritoryCardSet(cards: readonly TerritoryDeckCardId[]): boolean;

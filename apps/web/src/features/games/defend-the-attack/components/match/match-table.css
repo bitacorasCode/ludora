@@ -16,14 +16,6 @@
   grid-row: opponents;
 }
 
-.defend-the-attack-table .match-table-attack-review {
-  grid-row: attack-review;
-}
-
-.defend-the-attack-table[data-expanded] .match-table-attack-review {
-  grid-row: board;
-}
-
 .defend-the-attack-table[data-expanded] .match-table-title,
 .defend-the-attack-table :is(.match-table-bonuses, .match-table-viewport-bonuses) {
   color: #0f5961;
@@ -40,15 +32,11 @@
 }
 
 .defend-the-attack-table[data-territory-view] {
-  grid-template-rows: [top] auto [opponents] auto [status] auto [board] auto [attack-review] auto [footer] auto;
+  grid-template-rows: [top] auto [opponents] auto [status] auto [board] auto [footer] auto;
 }
 
 .defend-the-attack-table[data-territory-view] .match-table-status {
   grid-row: status;
-}
-
-.defend-the-attack-table[data-territory-view] .match-table-attack-review {
-  grid-row: attack-review;
 }
 
 .defend-the-attack-table .match-table-footer {
@@ -122,13 +110,42 @@
 }
 
 @media (width < 64rem) {
-  .defend-the-attack-table[data-attack-docked]:not([data-territory-view]) {
-    grid-template-rows: [top] auto [opponents] auto [board] auto [attack-review] auto [footer] auto;
+  .defend-the-attack-table[data-attack-review]:not([data-expanded]) .match-table-map {
+    min-height: 28rem;
+  }
+
+  .defend-the-attack-table[data-attack-review] .match-table-viewport-bonuses {
+    inset-block: 0.5rem auto;
+  }
+
+  .defend-the-attack-table[data-attack-review] .match-table-bonuses {
+    align-self: start;
+    margin-block-end: 0;
+  }
+}
+
+@media (width < 64rem) and (height < 30rem) and (orientation: landscape) {
+  .defend-the-attack-table[data-expanded][data-attack-review] {
+    --attack-review-width: clamp(14rem, 42vw, 18rem);
+  }
+
+  .defend-the-attack-table[data-expanded][data-attack-review] .match-table-bonuses {
+    max-width: calc((100% - var(--attack-review-width)) / 2 - 0.75rem);
+  }
+
+  .defend-the-attack-table[data-expanded][data-attack-review] :is(.match-table-attack-tray, .match-table-status-text) {
+    max-width: var(--attack-review-width);
+  }
+
+  .defend-the-attack-table[data-expanded][data-attack-review] .match-table-attack-tray {
+    max-height: 28dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
   }
 }
 
 @media (width >= 64rem) {
-  .defend-the-attack-table .match-table-attack-review,
   .defend-the-attack-table .match-table-side-seat,
   .defend-the-attack-table .match-table-viewport {
     grid-row: board;
@@ -145,10 +162,6 @@
 
   .defend-the-attack-table .match-table-bonuses {
     margin-block-end: 0.5rem;
-  }
-
-  .defend-the-attack-table[data-territory-view] .match-table-attack-review {
-    margin-block-end: 0;
   }
 
   .defend-the-attack-table .match-table-footer {

@@ -1,3 +1,4 @@
+import { TERRITORY_CARD_SET_SIZE, TERRITORY_DECK_CARD_IDS } from '@ludora/contracts/cards/territory';
 import { DEFEND_THE_ATTACK_TERRITORY_IDS, MATCH_PLAYER_COLORS, type MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
@@ -34,6 +35,12 @@ export const reinforcementPlacementSchema = turnRequestSchema.extend({
 
 export const guestReinforcementPlacementSchema = reinforcementPlacementSchema.extend(guestRoomAccessSchema.shape);
 
+export const cardExchangeSchema = turnRequestSchema.extend({
+    cardIds: z.array(z.enum(TERRITORY_DECK_CARD_IDS)).length(TERRITORY_CARD_SET_SIZE),
+});
+
+export const guestCardExchangeSchema = cardExchangeSchema.extend(guestRoomAccessSchema.shape);
+
 const territoryPairSchema = z.strictObject({
     fromTerritoryId: territoryIdSchema,
     toTerritoryId: territoryIdSchema,
@@ -56,6 +63,8 @@ export type OpeningRollDto = z.infer<typeof openingRollSchema>;
 export type GuestOpeningRollDto = z.infer<typeof guestOpeningRollSchema>;
 export type ReinforcementPlacementDto = z.infer<typeof reinforcementPlacementSchema>;
 export type GuestReinforcementPlacementDto = z.infer<typeof guestReinforcementPlacementSchema>;
+export type CardExchangeDto = z.infer<typeof cardExchangeSchema>;
+export type GuestCardExchangeDto = z.infer<typeof guestCardExchangeSchema>;
 export type EndTurnDto = z.infer<typeof endTurnSchema>;
 export type TurnRequestDto = z.infer<typeof turnRequestSchema>;
 export type GuestTurnRequestDto = z.infer<typeof guestTurnRequestSchema>;

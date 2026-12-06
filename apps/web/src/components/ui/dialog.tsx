@@ -25,8 +25,9 @@ function DialogContent({
   className,
   children,
   closeLabel = 'Close',
+  showCloseButton = true,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
+}: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string; showCloseButton?: boolean }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
@@ -42,17 +43,19 @@ function DialogContent({
         {...props}
       >
         {children}
-        <DialogClose asChild>
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon-sm'
-            className='absolute top-4 right-4'
-          >
-            <HugeiconsIcon icon={Cancel01Icon} aria-hidden='true' />
-            <span className='sr-only'>{closeLabel}</span>
-          </Button>
-        </DialogClose>
+        {showCloseButton && (
+          <DialogClose asChild>
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon-sm'
+              className='absolute top-4 right-4'
+            >
+              <HugeiconsIcon icon={Cancel01Icon} aria-hidden='true' />
+              <span className='sr-only'>{closeLabel}</span>
+            </Button>
+          </DialogClose>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
