@@ -1,23 +1,23 @@
 import {
+  type BoardTerritory,
   DEFEND_THE_ATTACK_CONTINENTS,
   type DefendTheAttackContinentId,
   type DefendTheAttackTerritoryId,
   getTerritoryNeighbors,
-  type MatchTerritory,
 } from '@ludora/contracts/games/defend-the-attack';
 import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, type RefObject, useEffect, useId, useState } from 'react';
 
-import { Input } from '@/components/ui';
+import { Input, NativeSelect } from '@/components/ui';
 
 import { BoardHeading } from '../board-heading';
 import type { MatchSeatPlayer } from '../match/match-seat';
-import { TERRITORY_SELECT_CLASS, type TerritoryTurn, TerritoryTurnActions } from './territory-turn-actions';
+import { type TerritoryTurn, TerritoryTurnActions } from './territory-turn-actions';
 
 const continents = Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[];
 
 type TerritoryViewProps = {
-  territories: readonly MatchTerritory[];
+  territories: readonly BoardTerritory[];
   players: readonly MatchSeatPlayer[];
   memberId: string;
   turn: TerritoryTurn | null;
@@ -78,20 +78,19 @@ export function TerritoryView({ territories, players, memberId, turn, territoryS
           </label>
           <label className='grid gap-1 text-sm font-medium' htmlFor={`${id}-continent`}>
             {t('filterContinent')}
-            <select id={`${id}-continent`} className={TERRITORY_SELECT_CLASS} value={continent}
-              onChange={(event) => setContinent(event.target.value)}>
+            <NativeSelect id={`${id}-continent`} value={continent} onChange={(event) => setContinent(event.target.value)}>
               <option value=''>{t('allContinents')}</option>
               {continents.map((value) => <option key={value} value={value}>{continentsText(value)}</option>)}
-            </select>
+            </NativeSelect>
           </label>
         </div>
         <label className='grid gap-1 text-sm font-medium' htmlFor={`${id}-territory`}>
           {t('title')}
-          <select ref={territorySelect} id={`${id}-territory`} className={TERRITORY_SELECT_CLASS}
+          <NativeSelect ref={territorySelect} id={`${id}-territory`}
             value={territory?.territoryId ?? ''} onChange={(event) => setSelected(event.target.value)}>
             {!ordered.length && <option value=''>{description}</option>}
             {ordered.map(({ territoryId }) => <option key={territoryId} value={territoryId}>{describeTerritory(territoryId)}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <p className='text-sm' role='status'>
           {description}

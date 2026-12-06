@@ -1,8 +1,8 @@
 import {
+  type DefendTheAttackMatchView,
   type DefendTheAttackTerritoryId,
   getArmyMovementRoutes,
   getMovableArmyCount,
-  type MatchOpening,
 } from '@ludora/contracts/games/defend-the-attack';
 import { useReducer } from 'react';
 
@@ -13,28 +13,28 @@ const EMPTY_ROUTES = new Map<DefendTheAttackTerritoryId, readonly DefendTheAttac
 const ARMIES_PER_CLICK = 1;
 
 type ArmyMovementOptions = {
-  opening: MatchOpening;
+  match: DefendTheAttackMatchView;
   memberId: string;
   canMove: boolean;
   selection: ReturnType<typeof useTerritorySelection>;
   isSubmitting: boolean;
 };
 
-export function useArmyMovement({ opening, memberId, canMove, selection, isSubmitting }: ArmyMovementOptions) {
+export function useArmyMovement({ match, memberId, canMove, selection, isSubmitting }: ArmyMovementOptions) {
   const [draft, dispatch] = useReducer(reduceArmyMovement, null);
-  const current = canMove && draft?.revision === opening.revision ? draft : null;
+  const current = canMove && draft?.revision === match.revision ? draft : null;
   const moves = current?.moves ?? EMPTY_MOVES;
-  const territories = current?.territories ?? opening.territories;
-  const hasChanges = territories.some((territory, index) => territory.armies !== opening.territories[index].armies);
+  const territories = current?.territories ?? match.territories;
+  const hasChanges = territories.some((territory, index) => territory.armies !== match.territories[index].armies);
   const origin = canMove ? territories.find(
     (territory) => territory.territoryId === selection.selected
       && territory.memberId === memberId && getMovableArmyCount(territory) > 0,
   ) : undefined;
   const originId = origin?.territoryId;
-  const routes = originId ? getArmyMovementRoutes(opening.territories, memberId, originId) : EMPTY_ROUTES;
+  const routes = originId ? getArmyMovementRoutes(match.territories, memberId, originId) : EMPTY_ROUTES;
   const lastMove = current?.showLastMove ? moves.at(-1) : undefined;
   const route = lastMove && lastMove.fromTerritoryId === originId ? routes.get(lastMove.toTerritoryId) ?? null : null;
-  const board = { revision: opening.revision, territories: opening.territories, memberId };
+  const board = { revision: match.revision, territories: match.territories, memberId };
 
   function selectTerritory(territoryId: DefendTheAttackTerritoryId) {
     if (isSubmitting || !territories.some((territory) => territory.territoryId === territoryId && territory.memberId === memberId)) return;
@@ -54,12 +54,12 @@ export function useArmyMovement({ opening, memberId, canMove, selection, isSubmi
   function selectOrigin(territoryId: DefendTheAttackTerritoryId) {
     if (isSubmitting) return;
 
-    dispatch({ type: 'clearRoute', revision: opening.revision });
+    dispatch({ type: 'clearRoute', revision: match.revision });
     selection.selectTerritory(territoryId);
   }
 
   function clearSelection() {
-    dispatch({ type: 'clearRoute', revision: opening.revision });
+    dispatch({ type: 'clearRoute', revision: match.revision });
     selection.clearSelection();
   }
 

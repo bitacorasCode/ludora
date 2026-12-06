@@ -1,5 +1,5 @@
-import { isValidTerritoryCardSet, TERRITORY_CARD_SET_SIZE, type TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
-import { getCardExchangeTerritoryBonuses, type MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import { isValidTerritoryCardSet, TERRITORY_CARD_SET_SIZE, type TerritoryDeckCardId } from '@ludora/contracts/games/defend-the-attack';
+import { type BoardTerritory,getCardExchangeTerritoryBonuses } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { ActionButton } from '@/components/buttons';
@@ -14,7 +14,7 @@ export type CardExchangeOptions = {
   armies: number;
   isPending: boolean;
   memberId: string;
-  territories: readonly MatchTerritory[];
+  territories: readonly BoardTerritory[];
   submit: (cards: readonly TerritoryDeckCardId[], onExchanged: () => void) => void;
 };
 

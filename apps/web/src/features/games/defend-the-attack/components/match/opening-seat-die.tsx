@@ -1,4 +1,4 @@
-import type { MatchOpeningRoll } from '@ludora/contracts/games/defend-the-attack';
+import type { OpeningDieRoll } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
@@ -8,7 +8,7 @@ import { AnimatedMatchDie } from './animated-match-die';
 const ELIMINATED_DIE_REVEAL_MS = 450;
 
 type OpeningSeatDieProps = {
-  roll?: MatchOpeningRoll;
+  roll?: OpeningDieRoll;
   playerName: string;
   eliminatedFromRoll: boolean;
 };

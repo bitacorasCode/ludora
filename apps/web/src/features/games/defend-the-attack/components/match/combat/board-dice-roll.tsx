@@ -1,10 +1,10 @@
-import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { AnimatedMatchDie } from '../animated-match-die';
 
 type BoardDiceRollProps = {
-  attack: MatchAttackResult;
+  attack: AttackResult;
   isRolling: boolean;
   playerColors: Readonly<Record<string, string>>;
 };

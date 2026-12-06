@@ -1,8 +1,8 @@
-import type { TerritoryCardSymbol } from '@ludora/contracts/cards/territory';
+import type { TerritoryCardSymbol } from '@ludora/contracts/games/defend-the-attack';
 
+import { CARD_PAPER_CLASSES } from '@/features/games/cards/card-styles';
 import { cn } from '@/lib/utils';
 
-import { CARD_PAPER_CLASSES } from '../../card-styles';
 import { TerritoryCardOutline } from './territory-card-outline';
 
 const SYMBOL_PATHS = {

@@ -1,6 +1,6 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui';
@@ -10,7 +10,7 @@ import { MatchDie } from '../match-die';
 import type { MatchSeatPlayer } from '../match-seat';
 
 type MatchAttackTrayProps = {
-  attack: MatchAttackResult | null;
+  attack: AttackResult | null;
   memberId: string;
   players: MatchSeatPlayer[];
   onDismiss: () => void;

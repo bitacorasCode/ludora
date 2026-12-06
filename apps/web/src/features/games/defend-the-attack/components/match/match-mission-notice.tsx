@@ -1,6 +1,6 @@
 'use client';
 
-import { MATCH_MISSION_KIND, type MatchMission } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_MISSION_KIND, type DefendTheAttackMission } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -11,8 +11,8 @@ import { useMatchMissionText } from '../../hooks/use-match-mission-text';
 import type { MatchSeatPlayer } from './match-seat';
 
 type MatchMissionNoticeProps = {
-  assignedMission: MatchMission;
-  currentMission: MatchMission;
+  assignedMission: DefendTheAttackMission;
+  currentMission: DefendTheAttackMission;
   players: readonly MatchSeatPlayer[];
   showInitially: boolean;
 };
@@ -23,10 +23,10 @@ export function MatchMissionNotice({ assignedMission, currentMission, players, s
   const actions = useTranslations('Common.actions');
   const [open, setOpen] = useState(showInitially);
 
-  const fallback = assignedMission.kind === MATCH_MISSION_KIND.elimination
+  const fallback = assignedMission.kind === DEFEND_THE_ATTACK_MISSION_KIND.elimination
     ? t('fallback', { count: assignedMission.fallbackTerritoryCount })
     : null;
-  const showOriginal = fallback !== null && currentMission.kind !== MATCH_MISSION_KIND.elimination;
+  const showOriginal = fallback !== null && currentMission.kind !== DEFEND_THE_ATTACK_MISSION_KIND.elimination;
   const objective = (
     <span className='block space-y-1'>
       <span className='block font-medium'>{t('currentObjective')}</span>

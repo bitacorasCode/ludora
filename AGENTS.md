@@ -127,5 +127,6 @@
   - `packages/contracts/cards/english.js`: English suits, ranks, and card type.
   - `apps/api/src/games/shared/cards`: building decks and dealing hands.
   Keep a card game's own rules in its game folder, and add another deck as a
-  sibling of `english`.
+  sibling of `english`. A deck that belongs to one game, such as the Defend The
+  Attack territory deck, stays in that game's contracts and feature.
 - Type a game's room with its alias (`DefendTheAttackRoom`, `ThousandRoom`).

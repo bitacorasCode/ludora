@@ -1,4 +1,4 @@
-import type { TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
+import type { TerritoryDeckCardId } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 

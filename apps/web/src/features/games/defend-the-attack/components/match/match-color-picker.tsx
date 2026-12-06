@@ -1,15 +1,15 @@
-import { MATCH_PLAYER_COLORS, type MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_COLORS, type DefendTheAttackColor } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
-const palette = Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[];
+const palette = Object.keys(DEFEND_THE_ATTACK_COLORS) as DefendTheAttackColor[];
 
 type MatchColorPickerProps = {
-  claimedColors: ReadonlySet<MatchPlayerColor>;
+  claimedColors: ReadonlySet<DefendTheAttackColor>;
   isSubmitting: boolean;
-  onChoose: (color: MatchPlayerColor) => void;
+  onChoose: (color: DefendTheAttackColor) => void;
 };
 
 export function MatchColorPicker({ claimedColors, isSubmitting, onChoose }: MatchColorPickerProps) {
@@ -32,7 +32,7 @@ export function MatchColorPicker({ claimedColors, isSubmitting, onChoose }: Matc
             disabled={taken || isSubmitting} onClick={() => onChoose(color)}
             className={cn('h-auto min-h-11 justify-start gap-1.5 px-2', taken && 'line-through')}>
             <span aria-hidden='true' className='size-4 shrink-0 rounded-full border border-black/25'
-              style={{ backgroundColor: MATCH_PLAYER_COLORS[color] }} />
+              style={{ backgroundColor: DEFEND_THE_ATTACK_COLORS[color] }} />
             {name}
           </Button>
         );

@@ -1,37 +1,35 @@
 import {
+  type BoardTerritory,
+  DEFEND_THE_ATTACK_TURN_STEP,
   type DefendTheAttackTerritoryId,
   getMovableArmyCount,
-  MATCH_TURN_PHASE,
-  type MatchTerritory,
   MIN_ARMIES_TO_ATTACK,
 } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useEffect, useId, useRef } from 'react';
 
-import { Button } from '@/components/ui';
+import { Button, NativeSelect } from '@/components/ui';
 
 type TerritoryAction = (id: DefendTheAttackTerritoryId) => void;
 type AdjustArmies = (id: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 
 export type TerritoryTurn =
   | {
-      phase: typeof MATCH_TURN_PHASE.reinforcements;
+      phase: typeof DEFEND_THE_ATTACK_TURN_STEP.reinforcements;
       adjustArmies: AdjustArmies;
       canAdjust: (id: DefendTheAttackTerritoryId, delta: 1 | -1) => boolean;
     }
   | {
-      phase: typeof MATCH_TURN_PHASE.attack | typeof MATCH_TURN_PHASE.movement;
+      phase: typeof DEFEND_THE_ATTACK_TURN_STEP.attack | typeof DEFEND_THE_ATTACK_TURN_STEP.movement;
       origin: DefendTheAttackTerritoryId | null;
       targets: ReadonlySet<DefendTheAttackTerritoryId>;
       selectOrigin: TerritoryAction;
       selectDestination: TerritoryAction;
     };
 
-export const TERRITORY_SELECT_CLASS = 'min-h-9 w-full rounded-md border border-field-border bg-background px-2 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
-
 type TerritoryTurnActionsProps = {
   turn: TerritoryTurn;
-  territory: MatchTerritory | undefined;
+  territory: BoardTerritory | undefined;
   memberId: string;
   name: (id: DefendTheAttackTerritoryId) => string;
   describeTerritory: (id: DefendTheAttackTerritoryId) => string;
@@ -42,7 +40,7 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
   const destinationId = useId();
   const destination = useRef<HTMLSelectElement>(null);
   const requestedOrigin = useRef<DefendTheAttackTerritoryId | null>(null);
-  const origin = turn.phase === MATCH_TURN_PHASE.reinforcements ? null : turn.origin;
+  const origin = turn.phase === DEFEND_THE_ATTACK_TURN_STEP.reinforcements ? null : turn.origin;
   const owned = territory?.memberId === memberId ? territory : undefined;
 
   useEffect(() => {
@@ -52,7 +50,7 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
     destination.current?.focus();
   }, [origin]);
 
-  if (turn.phase === MATCH_TURN_PHASE.reinforcements) {
+  if (turn.phase === DEFEND_THE_ATTACK_TURN_STEP.reinforcements) {
     if (!owned) return null;
 
     return (
@@ -66,13 +64,13 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
     );
   }
 
-  const isAttacking = turn.phase === MATCH_TURN_PHASE.attack;
+  const isAttacking = turn.phase === DEFEND_THE_ATTACK_TURN_STEP.attack;
   const canChooseOrigin = owned && (isAttacking ? owned.armies >= MIN_ARMIES_TO_ATTACK : getMovableArmyCount(owned) > 0)
     && turn.origin !== owned.territoryId;
   const destinations = [...turn.targets].sort((first, second) => name(first).localeCompare(name(second)));
 
   function chooseOrigin() {
-    if (!canChooseOrigin || turn.phase === MATCH_TURN_PHASE.reinforcements) return;
+    if (!canChooseOrigin || turn.phase === DEFEND_THE_ATTACK_TURN_STEP.reinforcements) return;
 
     requestedOrigin.current = owned.territoryId;
     turn.selectOrigin(owned.territoryId);
@@ -80,7 +78,7 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
 
   function submitDestination(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (turn.phase === MATCH_TURN_PHASE.reinforcements) return;
+    if (turn.phase === DEFEND_THE_ATTACK_TURN_STEP.reinforcements) return;
 
     const value = new FormData(event.currentTarget).get('destination');
     const target = destinations.find((id) => id === value);
@@ -100,11 +98,10 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
         <form className='flex flex-wrap items-end gap-2' onSubmit={submitDestination}>
           <div className='grid min-w-0 flex-1 gap-1 text-sm font-medium'>
             <label htmlFor={destinationId}>{t('destination')}</label>
-            <select ref={destination} key={turn.origin} id={destinationId} name='destination'
-              className={TERRITORY_SELECT_CLASS} defaultValue='' required>
+            <NativeSelect ref={destination} key={turn.origin} id={destinationId} name='destination' defaultValue='' required>
               <option value='' disabled>{t('chooseDestination')}</option>
               {destinations.map((id) => <option key={id} value={id}>{describeTerritory(id)}</option>)}
-            </select>
+            </NativeSelect>
           </div>
           <Button type='submit'>{t(isAttacking ? 'reviewAttack' : 'moveArmy')}</Button>
         </form>

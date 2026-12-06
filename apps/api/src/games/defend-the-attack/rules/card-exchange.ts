@@ -1,31 +1,33 @@
-import { isValidTerritoryCardSet, type TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
 import {
+    DEFEND_THE_ATTACK_ERROR_CODES,
+    DEFEND_THE_ATTACK_MATCH_PHASE,
+    DEFEND_THE_ATTACK_TURN_STEP,
     getCardExchangeArmies,
     getCardExchangeTerritoryBonuses,
-    MATCH_COMBAT_ERROR_CODES,
-    MATCH_TURN_PHASE,
+    isValidTerritoryCardSet,
     REINFORCEMENT_SOURCE,
+    type TerritoryDeckCardId,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import type { DefendTheAttackMatchState } from './match-cards.js';
+import type { DefendTheAttackMatchState } from './match-state.js';
 import { requireCurrentTurn } from './turns.js';
 
-export function exchangeMatchCards(
+export function exchangeCards(
     state: DefendTheAttackMatchState, memberId: string, expectedRevision: number, cardIds: readonly TerritoryDeckCardId[],
 ): DefendTheAttackMatchState {
-    const combat = requireCurrentTurn(state, memberId, expectedRevision);
+    const turn = requireCurrentTurn(state, memberId, expectedRevision);
     const allocation = state.reinforcements;
 
-    if (combat.phase !== MATCH_TURN_PHASE.reinforcements || !allocation) {
+    if (state.phase !== DEFEND_THE_ATTACK_MATCH_PHASE.turns || turn.step !== DEFEND_THE_ATTACK_TURN_STEP.reinforcements || !allocation) {
         throw new ConflictException('Cards can only be exchanged at the start of your turn.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementPhaseRequired,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.reinforcementStepRequired,
         });
     }
 
     const alreadyExchanged = allocation.sources.some(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
     if (alreadyExchanged) {
-        throw new ConflictException('You already exchanged cards this turn.', { errorCode: MATCH_COMBAT_ERROR_CODES.cardExchangeUsed });
+        throw new ConflictException('You already exchanged cards this turn.', { errorCode: DEFEND_THE_ATTACK_ERROR_CODES.cardExchangeUsed });
     }
 
     const player = state.players.find((entry) => entry.memberId === memberId);
@@ -33,7 +35,7 @@ export function exchangeMatchCards(
     const ownsAllCards = cardIds.every((card) => hand.includes(card));
     if (!player || !ownsAllCards || !isValidTerritoryCardSet(cardIds)) {
         throw new BadRequestException('Choose three cards from your hand with matching or different symbols.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.cardExchangeInvalid,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.cardExchangeInvalid,
         });
     }
 

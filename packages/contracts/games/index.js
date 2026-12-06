@@ -1,4 +1,4 @@
-export const DEFEND_THE_ATTACK_GAME_ID = 'territorial-conquest';
+export const DEFEND_THE_ATTACK_GAME_ID = 'defend-the-attack';
 export const THOUSAND_GAME_ID = 'thousand';
 
 export const GAME_DEFINITIONS = Object.freeze([

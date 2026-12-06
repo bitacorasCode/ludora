@@ -1,9 +1,8 @@
-import { isTerritoryCard, TERRITORY_CARD_SYMBOL, TERRITORY_CARD_SYMBOLS, type TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
+import { isTerritoryCard, TERRITORY_CARD_SYMBOL, TERRITORY_CARD_SYMBOLS, type TerritoryDeckCardId } from '@ludora/contracts/games/defend-the-attack';
 import { useFormatter, useTranslations } from 'next-intl';
 
-import { TerritoryCardFace } from '@/features/games/cards/territory/components/territory-card-face';
-
 import type { BoardArtwork } from '../../map/board-map-config';
+import { TerritoryCardFace } from './territory-card-face';
 
 const WILD_SYMBOLS = Object.values(TERRITORY_CARD_SYMBOL);
 

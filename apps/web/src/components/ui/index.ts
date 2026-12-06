@@ -45,6 +45,7 @@ export {
 } from './field';
 export { Input } from './input';
 export { Label } from './label';
+export { NativeSelect } from './native-select';
 export {
     Popover,
     PopoverAnchor,

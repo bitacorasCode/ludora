@@ -99,7 +99,7 @@ export class RoomsService {
             });
         }
 
-        return { id: room.id, selectedGameId: room.selectedGameId };
+        return { id: room.id };
     }
 
     private join(inviteCode: string, member: JoiningMember) {

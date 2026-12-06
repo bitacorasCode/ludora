@@ -1,5 +1,10 @@
-import { TERRITORY_CARD_SET_SIZE, TERRITORY_DECK_CARD_IDS } from '@ludora/contracts/cards/territory';
-import { DEFEND_THE_ATTACK_TERRITORY_IDS, MATCH_PLAYER_COLORS, type MatchPlayerColor } from '@ludora/contracts/games/defend-the-attack';
+import {
+    DEFEND_THE_ATTACK_COLORS,
+    DEFEND_THE_ATTACK_TERRITORY_IDS,
+    type DefendTheAttackColor,
+    TERRITORY_CARD_SET_SIZE,
+    TERRITORY_DECK_CARD_IDS,
+} from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
 import { guestRoomAccessSchema, roomMemberSchema } from '../../rooms/room-requests.js';
@@ -11,7 +16,7 @@ const matchMemberSchema = roomMemberSchema.extend({
 });
 
 export const openingColorSchema = matchMemberSchema.extend({
-    color: z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]),
+    color: z.enum(Object.keys(DEFEND_THE_ATTACK_COLORS) as DefendTheAttackColor[]),
 });
 
 export const guestOpeningColorSchema = openingColorSchema.extend(guestRoomAccessSchema.shape);

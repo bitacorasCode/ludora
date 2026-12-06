@@ -1,4 +1,4 @@
-import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
+import { DEFEND_THE_ATTACK_MATCH_PHASE } from '@ludora/contracts/games/defend-the-attack';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -12,11 +12,11 @@ import type {
     AttackDto, CardExchangeDto, EndTurnDto, MatchMemberDto, OpeningColorDto, OpeningRollDto, ReinforcementPlacementDto, TurnRequestDto,
 } from './defend-the-attack-requests.js';
 import { DefendTheAttackRepository } from './repositories/defend-the-attack.repository.js';
-import { exchangeMatchCards } from './rules/card-exchange.js';
+import { exchangeCards } from './rules/card-exchange.js';
 import { resolveAttack } from './rules/combat.js';
-import { chooseOpeningColor, createOpening, recordOpeningRoll } from './rules/defend-the-attack-opening.js';
-import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-cards.js';
-import { dealMatchMissions, findMissionWinner, getMissionCandidates } from './rules/match-missions.js';
+import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-state.js';
+import { applyMissionVictory } from './rules/missions.js';
+import { chooseColor, createDefendTheAttackMatch, recordOpeningRoll } from './rules/opening.js';
 import { recordReinforcementPlacement } from './rules/reinforcement-placement.js';
 import { advanceTurn, startArmyMovement } from './rules/turns.js';
 
@@ -29,100 +29,76 @@ export class DefendTheAttackService {
     ) {}
 
     async createMatch({ roomId, matchId, players }: RoomMatchSetup, tx: Prisma.TransactionClient) {
-        await this.matches.create(roomId, matchId, createOpening(players), tx);
+        await this.matches.create(roomId, matchId, createDefendTheAttackMatch(players), tx);
     }
 
     async getForViewer(roomId: string, matchId: string, memberId: string) {
-        const match = await this.matches.findForViewer(roomId, matchId, memberId);
+        const state = await this.matches.find(roomId, matchId);
 
-        return match && { state: toDefendTheAttackMatchView(match.opening, memberId), mission: match.mission };
+        return state ? toDefendTheAttackMatchView(state, memberId) : null;
     }
 
     chooseColor(roomId: string, identity: RoomMemberIdentity, data: OpeningColorDto) {
-        return this.updateOpening(roomId, identity, data, async (opening, tx) => {
-            const next = chooseOpeningColor(opening, data.memberId, data.color);
-
-            if (next !== opening && next.eligibleMemberIds.length > 0) {
-                await this.matches.createMissions(data.matchId, dealMatchMissions(next.players), tx);
-            }
-
-            return next;
-        });
+        return this.updateMatch(roomId, identity, data,
+            (state) => chooseColor(state, data.memberId, data.color));
     }
 
     rollOpening(roomId: string, identity: RoomMemberIdentity, data: OpeningRollDto) {
-        return this.updateOpening(roomId, identity, data,
-            (opening) => recordOpeningRoll(opening, data.memberId, data.round));
+        return this.updateMatch(roomId, identity, data,
+            (state) => recordOpeningRoll(state, data.memberId, data.round));
     }
 
     placeReinforcements(roomId: string, identity: RoomMemberIdentity, data: ReinforcementPlacementDto) {
-        return this.updateOpening(roomId, identity, data,
-            (opening) => recordReinforcementPlacement(opening, data.memberId, data.expectedRevision, data.placements));
+        return this.updateMatch(roomId, identity, data,
+            (state) => recordReinforcementPlacement(state, data.memberId, data.expectedRevision, data.placements));
     }
 
     exchangeCards(roomId: string, identity: RoomMemberIdentity, data: CardExchangeDto) {
-        return this.updateOpening(roomId, identity, data,
-            (state) => exchangeMatchCards(state, data.memberId, data.expectedRevision, data.cardIds));
+        return this.updateMatch(roomId, identity, data,
+            (state) => exchangeCards(state, data.memberId, data.expectedRevision, data.cardIds));
     }
 
     attack(roomId: string, identity: RoomMemberIdentity, data: AttackDto) {
-        return this.updateOpening(roomId, identity, data,
+        return this.updateMatch(roomId, identity, data,
             (state) => resolveAttack(state, data.memberId, data.expectedRevision, data));
     }
 
     endTurn(roomId: string, identity: RoomMemberIdentity, data: EndTurnDto) {
-        return this.updateOpening(roomId, identity, data,
+        return this.updateMatch(roomId, identity, data,
             (state) => advanceTurn(state, data.memberId, data.expectedRevision, data.moves));
     }
 
     startMovement(roomId: string, identity: RoomMemberIdentity, data: TurnRequestDto) {
-        return this.updateOpening(roomId, identity, data,
+        return this.updateMatch(roomId, identity, data,
             (state) => startArmyMovement(state, data.memberId, data.expectedRevision));
     }
 
-    private updateOpening(
+    /** Applies one move under the room lock, checks missions, and returns the acting member's view. */
+    private updateMatch(
         roomId: string,
         identity: RoomMemberIdentity,
         data: MatchMemberDto,
-        update: (opening: DefendTheAttackMatchState, tx: Prisma.TransactionClient) => DefendTheAttackMatchState | Promise<DefendTheAttackMatchState>,
+        update: (state: DefendTheAttackMatchState) => DefendTheAttackMatchState,
     ) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.rooms.lockMatchForMember(roomId, identity, data, tx);
-            if (room.selectedGameId !== DEFEND_THE_ATTACK_GAME_ID) throw new NotFoundException();
+            const state = await this.matches.find(room.id, data.matchId, tx);
+            if (!state) throw new NotFoundException();
 
-            const opening = await this.matches.findOpening(room.id, data.matchId, tx);
-            if (!opening) throw new NotFoundException();
-
-            if (opening.winner) {
+            if (state.phase === DEFEND_THE_ATTACK_MATCH_PHASE.finished) {
                 throw new GoneException('This match has finished.', { errorCode: ROOM_ERROR_CODES.matchFinished });
             }
 
-            const updated = await update(opening, tx);
-            const next = await this.checkMissionProgress(opening, updated, data, tx);
-            if (next !== opening) {
-                await this.matches.updateOpening(room.id, data.matchId, next, tx);
+            const next = applyMissionVictory(state, update(state), data.memberId);
+            if (next !== state) {
+                await this.matches.update(room.id, data.matchId, next, tx);
 
-                if (next.winner || (opening.combat?.turnMemberId && next.combat?.turnMemberId === null)) {
+                if (next.phase === DEFEND_THE_ATTACK_MATCH_PHASE.finished) {
                     await this.rooms.finishMatch(room.id, data.matchId, tx);
                 }
             }
 
             return toDefendTheAttackMatchView(next, data.memberId);
         }, ROOM_TRANSACTION_OPTIONS);
-    }
-
-    private async checkMissionProgress(
-        previous: DefendTheAttackMatchState, next: DefendTheAttackMatchState,
-        { matchId, memberId }: MatchMemberDto, tx: Prisma.TransactionClient,
-    ): Promise<DefendTheAttackMatchState> {
-        const candidates = getMissionCandidates(previous, next, memberId);
-        if (!candidates.length) return next;
-
-        const missions = await this.matches.findMissions(matchId, tx);
-        const winner = findMissionWinner(previous, next, candidates, missions);
-
-        if (!winner || !next.combat) return next;
-
-        return { ...next, winner, reinforcements: null, combat: { ...next.combat, turnMemberId: null } };
     }
 }

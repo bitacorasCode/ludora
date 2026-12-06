@@ -1,30 +1,30 @@
 import {
+    type AttackSelection,
     CONQUEST_TRANSFER_ARMIES,
+    DEFEND_THE_ATTACK_ERROR_CODES,
+    DEFEND_THE_ATTACK_TURN_STEP,
     getCombatDiceCounts,
     getTerritoryNeighbors,
-    MATCH_COMBAT_ERROR_CODES,
-    MATCH_TURN_PHASE,
-    type MatchAttackSelection,
     MIN_ARMIES_TO_ATTACK,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import { rollDie } from './dice.js';
-import type { DefendTheAttackMatchState } from './match-cards.js';
+import type { DefendTheAttackMatchState } from './match-state.js';
 import { requireCurrentTurn, requireReinforcementsPlaced } from './turns.js';
 
 export function resolveAttack(
     state: DefendTheAttackMatchState,
     memberId: string,
     expectedRevision: number,
-    { fromTerritoryId, toTerritoryId }: MatchAttackSelection,
+    { fromTerritoryId, toTerritoryId }: AttackSelection,
 ): DefendTheAttackMatchState {
-    const combat = requireCurrentTurn(state, memberId, expectedRevision);
-    requireReinforcementsPlaced(combat);
+    const turn = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(turn);
 
-    if (combat.phase !== MATCH_TURN_PHASE.attack) {
-        throw new ConflictException('The attack phase has ended for this turn.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.attackPhaseRequired,
+    if (turn.step !== DEFEND_THE_ATTACK_TURN_STEP.attack) {
+        throw new ConflictException('The attack step has ended for this turn.', {
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.attackStepRequired,
         });
     }
 
@@ -36,7 +36,7 @@ export function resolveAttack(
         || !target || target.memberId === memberId || !getTerritoryNeighbors(fromTerritoryId).has(toTerritoryId)
     ) {
         throw new BadRequestException('Choose a neighboring enemy territory and an origin with at least two armies.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.attackInvalid,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.attackInvalid,
         });
     }
 
@@ -64,18 +64,15 @@ export function resolveAttack(
         ...state,
         revision,
         territories,
-        combat: {
-            ...combat,
-            conqueredThisTurn: combat.conqueredThisTurn || conquered,
-            lastAttack: {
-                previousTerritories: [origin, target],
-                fromTerritoryId,
-                toTerritoryId,
-                attacker: { memberId, dice: attackerDice, losses: attackerLosses },
-                defender: { memberId: target.memberId, dice: defenderDice, losses: defenderLosses },
-                conquered,
-                revision,
-            },
+        turn: { ...turn, conqueredThisTurn: turn.conqueredThisTurn || conquered },
+        lastAttack: {
+            previousTerritories: [origin, target],
+            fromTerritoryId,
+            toTerritoryId,
+            attacker: { memberId, dice: attackerDice, losses: attackerLosses },
+            defender: { memberId: target.memberId, dice: defenderDice, losses: defenderLosses },
+            conquered,
+            revision,
         },
     };
 }

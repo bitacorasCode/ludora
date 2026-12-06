@@ -14,7 +14,7 @@ type BoardHeadingProps = {
 };
 
 export function BoardHeading({ onToggleView, showTerritories = false, className, children, viewTrigger }: BoardHeadingProps) {
-  const catalog = useTranslations('Catalog.games.territorial-conquest');
+  const catalog = useTranslations('Catalog.games.defend-the-attack');
   const t = useTranslations('DefendTheAttack.territoryView');
   const viewTriggerClasses = cn(
     'h-auto min-h-8 max-w-full justify-start whitespace-normal text-start',

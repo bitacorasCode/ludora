@@ -1,4 +1,3 @@
-import { THOUSAND_GAME_ID } from '@ludora/contracts/games';
 import { THOUSAND_MATCH_PHASE } from '@ludora/contracts/games/thousand';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -81,7 +80,6 @@ export class ThousandService {
     ) {
         return this.prisma.$transaction(async (tx) => {
             const room = await this.rooms.lockMatchForMember(roomId, identity, data, tx);
-            if (room.selectedGameId !== THOUSAND_GAME_ID) throw new NotFoundException();
 
             const state = await this.matches.find(room.id, data.matchId, tx);
             if (!state) throw new NotFoundException();

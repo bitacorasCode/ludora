@@ -67,7 +67,9 @@ member. Match creation and room activation commit in the same transaction
 while holding the room lock. The selection stays locked during a match.
 
 `DefendTheAttackModule` owns its action endpoints, validation, rules, and
-repository. Its repository reads only the requesting player's secret mission.
+repository. The stored state keeps every hand and secret mission; the service
+returns only the requesting player's own. Each game's repository records and
+reads matches with its own `gameId`.
 To add a game, register its catalog entry and module and wire its service in
 `RoomMatchesService`. Keep its action endpoints, rules, and persistence in the
 new game module.

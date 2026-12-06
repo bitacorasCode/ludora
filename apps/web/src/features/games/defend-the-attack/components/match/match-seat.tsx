@@ -1,4 +1,4 @@
-import type { MatchOpeningRoll } from '@ludora/contracts/games/defend-the-attack';
+import type { OpeningDieRoll } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { PlayerChip } from '@/features/games/components/match';
@@ -12,7 +12,7 @@ export type MatchSeatPlayer = {
   color: string | null;
   colorName: string | null;
   exchangeCount: number;
-  roll: MatchOpeningRoll | undefined;
+  roll: OpeningDieRoll | undefined;
   eliminatedFromRoll: boolean;
   territoryCount: number | null;
 };

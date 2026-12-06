@@ -1,9 +1,9 @@
 import {
+  type AttackSelection,
+  type BoardTerritory,
+  type DefendTheAttackMatchView,
   type DefendTheAttackTerritoryId,
   getCombatDiceCounts,
-  type MatchAttackSelection,
-  type MatchOpening,
-  type MatchTerritory,
   MIN_ARMIES_TO_ATTACK,
 } from '@ludora/contracts/games/defend-the-attack';
 import { useState } from 'react';
@@ -12,21 +12,21 @@ import type { useTerritorySelection } from './use-territory-selection';
 
 type AttackPreviewSide = { memberId: string; diceCount: number };
 
-export type AttackPreview = MatchAttackSelection & {
+export type AttackPreview = AttackSelection & {
   attacker: AttackPreviewSide;
   defender: AttackPreviewSide;
 };
 
 type UseMatchAttackOptions = {
-  opening: MatchOpening;
+  match: DefendTheAttackMatchView;
   memberId: string;
   isCombatTurn: boolean;
   isSubmitting: boolean;
   selection: ReturnType<typeof useTerritorySelection>;
-  onConfirm: (selection: MatchAttackSelection, onResolved: () => void) => void;
+  onConfirm: (selection: AttackSelection, onResolved: () => void) => void;
 };
 
-function getPreview(origin: MatchTerritory, target: MatchTerritory): AttackPreview {
+function getPreview(origin: BoardTerritory, target: BoardTerritory): AttackPreview {
   const counts = getCombatDiceCounts(origin.armies, target.armies);
 
   return {
@@ -38,15 +38,15 @@ function getPreview(origin: MatchTerritory, target: MatchTerritory): AttackPrevi
 }
 
 export function useMatchAttack({
-  opening, memberId, isCombatTurn, isSubmitting, selection, onConfirm,
+  match, memberId, isCombatTurn, isSubmitting, selection, onConfirm,
 }: UseMatchAttackOptions) {
-  const [selectedAttack, setSelectedAttack] = useState<MatchAttackSelection | null>(null);
-  const origin = isCombatTurn ? opening.territories.find(
+  const [selectedAttack, setSelectedAttack] = useState<AttackSelection | null>(null);
+  const origin = isCombatTurn ? match.territories.find(
     (territory) => territory.territoryId === selection.selected
       && territory.memberId === memberId && territory.armies >= MIN_ARMIES_TO_ATTACK,
   ) : undefined;
   const targets = origin
-    ? opening.territories.filter((territory) => selection.neighbors.has(territory.territoryId) && territory.memberId !== memberId)
+    ? match.territories.filter((territory) => selection.neighbors.has(territory.territoryId) && territory.memberId !== memberId)
     : [];
   const target = selectedAttack?.fromTerritoryId === origin?.territoryId
     ? targets.find((territory) => territory.territoryId === selectedAttack?.toTerritoryId)
@@ -59,7 +59,7 @@ export function useMatchAttack({
       return;
     }
 
-    const owned = opening.territories.some((territory) => territory.territoryId === territoryId && territory.memberId === memberId);
+    const owned = match.territories.some((territory) => territory.territoryId === territoryId && territory.memberId === memberId);
     if (!owned) return;
 
     setSelectedAttack(null);

@@ -1,95 +1,107 @@
 import {
     applyArmyMoves,
+    type ArmyMove,
+    DEFEND_THE_ATTACK_ERROR_CODES,
+    DEFEND_THE_ATTACK_MATCH_PHASE,
+    DEFEND_THE_ATTACK_TURN_STEP,
+    type DefendTheAttackPlayer,
+    type DefendTheAttackSharedState,
+    type DefendTheAttackTurn,
     getReinforcementAllocation,
-    MATCH_COMBAT_ERROR_CODES,
-    MATCH_TURN_PHASE,
-    type MatchArmyMove,
-    type MatchCombat,
-    type MatchOpening,
-    type MatchOpeningPlayer,
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import { type DefendTheAttackMatchState, drawMatchCard } from './match-cards.js';
+import { drawMatchCard } from './cards.js';
+import type { DefendTheAttackMatchState } from './match-state.js';
 
-export const FIRST_COMBAT_ROUND = 1;
+/** Initial placement happens before the first round of turns. */
+export const INITIAL_PLACEMENT_ROUND = 0;
+export const FIRST_TURN_ROUND = 1;
 
-export function getTurnOrder(players: MatchOpeningPlayer[], firstPlayerId: string | null) {
+export function getTurnOrder(players: readonly DefendTheAttackPlayer[], firstPlayerId: string | null) {
     const firstSeat = Math.max(0, players.findIndex((player) => player.memberId === firstPlayerId));
     return [...players.slice(firstSeat), ...players.slice(0, firstSeat)];
 }
 
-export function requireCurrentRevision(state: MatchOpening, expectedRevision: number) {
+export function requireCurrentRevision(state: DefendTheAttackSharedState, expectedRevision: number) {
     if (expectedRevision !== state.revision) {
         throw new ConflictException('The match changed. Review the board and try again.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.stateChanged,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.stateChanged,
         });
     }
 }
 
-export function requireCurrentTurn(state: MatchOpening, memberId: string, expectedRevision: number) {
+export function requireCurrentTurn(state: DefendTheAttackSharedState, memberId: string, expectedRevision: number) {
     requireCurrentRevision(state, expectedRevision);
 
-    if (state.combat?.turnMemberId !== memberId) {
-        throw new ConflictException('It is not your turn.', { errorCode: MATCH_COMBAT_ERROR_CODES.turnRequired });
+    if (state.turn?.memberId !== memberId) {
+        throw new ConflictException('It is not your turn.', { errorCode: DEFEND_THE_ATTACK_ERROR_CODES.turnRequired });
     }
 
-    return state.combat;
+    return state.turn;
 }
 
-export function requireReinforcementsPlaced(combat: MatchCombat) {
-    if (combat.phase === MATCH_TURN_PHASE.reinforcements) {
+export function requireReinforcementsPlaced(turn: DefendTheAttackTurn) {
+    if (turn.step === DEFEND_THE_ATTACK_TURN_STEP.reinforcements) {
         throw new ConflictException('Confirm your reinforcements before continuing.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.reinforcementsRequired,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.reinforcementsRequired,
         });
     }
 }
 
 export function startArmyMovement(state: DefendTheAttackMatchState, memberId: string, expectedRevision: number): DefendTheAttackMatchState {
-    const combat = requireCurrentTurn(state, memberId, expectedRevision);
-    requireReinforcementsPlaced(combat);
+    const turn = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(turn);
 
-    if (combat.phase === MATCH_TURN_PHASE.movement) return state;
+    if (turn.step === DEFEND_THE_ATTACK_TURN_STEP.movement) return state;
 
-    return { ...state, revision: state.revision + 1, combat: { ...combat, phase: MATCH_TURN_PHASE.movement } };
+    return { ...state, revision: state.revision + 1, turn: { ...turn, step: DEFEND_THE_ATTACK_TURN_STEP.movement } };
 }
 
+/** Applies the turn's army moves and passes the turn to the next player who still holds territories. */
 export function advanceTurn(
-    state: DefendTheAttackMatchState, memberId: string, expectedRevision: number, moves: readonly MatchArmyMove[],
+    state: DefendTheAttackMatchState, memberId: string, expectedRevision: number, moves: readonly ArmyMove[],
 ): DefendTheAttackMatchState {
-    const combat = requireCurrentTurn(state, memberId, expectedRevision);
-    requireReinforcementsPlaced(combat);
+    const turn = requireCurrentTurn(state, memberId, expectedRevision);
+    requireReinforcementsPlaced(turn);
 
-    if (moves.length && combat.phase !== MATCH_TURN_PHASE.movement) {
-        throw new ConflictException('Enter the movement phase before moving armies.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.movementPhaseRequired,
+    if (moves.length && turn.step !== DEFEND_THE_ATTACK_TURN_STEP.movement) {
+        throw new ConflictException('Enter the movement step before moving armies.', {
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.movementStepRequired,
         });
     }
 
     const territories = applyArmyMoves(state.territories, memberId, moves);
     if (!territories) {
         throw new BadRequestException('Move armies along a route you own and leave at least one army at the origin.', {
-            errorCode: MATCH_COMBAT_ERROR_CODES.movementInvalid,
+            errorCode: DEFEND_THE_ATTACK_ERROR_CODES.movementInvalid,
         });
     }
 
     const turnOrder = getTurnOrder(state.players, state.firstPlayerId);
     const seat = turnOrder.findIndex((player) => player.memberId === memberId);
     const activeMembers = new Set(territories.map((territory) => territory.memberId));
-    const isActive = (player: MatchOpeningPlayer) => activeMembers.has(player.memberId);
+    const isActive = (player: DefendTheAttackPlayer) => activeMembers.has(player.memberId);
     const nextInRound = turnOrder.slice(seat + 1).find(isActive);
     const next = nextInRound ?? turnOrder.slice(0, seat).find(isActive);
-    const round = next && !nextInRound ? combat.round + 1 : combat.round;
-    const phase = next && round > FIRST_COMBAT_ROUND ? MATCH_TURN_PHASE.reinforcements : MATCH_TURN_PHASE.attack;
-
-    return {
+    const ended = {
         ...state,
         revision: state.revision + 1,
         territories,
-        cards: combat.conqueredThisTurn ? drawMatchCard(state.cards, memberId) : state.cards,
-        reinforcements: next && phase === MATCH_TURN_PHASE.reinforcements
-            ? getReinforcementAllocation(territories, next.memberId, { includeContinentBonuses: true })
-            : null,
-        combat: { ...combat, turnMemberId: next?.memberId ?? null, phase, round, conqueredThisTurn: false },
+        cards: turn.conqueredThisTurn ? drawMatchCard(state.cards, memberId) : state.cards,
+        reinforcements: null,
+    };
+
+    if (!next) return { ...ended, phase: DEFEND_THE_ATTACK_MATCH_PHASE.finished, turn: null };
+
+    const round = nextInRound ? turn.round : turn.round + 1;
+    if (round === FIRST_TURN_ROUND) {
+        return { ...ended, turn: { memberId: next.memberId, step: DEFEND_THE_ATTACK_TURN_STEP.attack, round, conqueredThisTurn: false } };
+    }
+
+    return {
+        ...ended,
+        reinforcements: getReinforcementAllocation(territories, next.memberId, { includeContinentBonuses: true }),
+        turn: { memberId: next.memberId, step: DEFEND_THE_ATTACK_TURN_STEP.reinforcements, round, conqueredThisTurn: false },
     };
 }

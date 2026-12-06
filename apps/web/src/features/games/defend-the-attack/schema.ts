@@ -1,25 +1,26 @@
-import { TERRITORY_CARD_SET_SIZE, TERRITORY_DECK_CARD_IDS } from '@ludora/contracts/cards/territory';
 import {
+    type AttackResult,
+    DEFEND_THE_ATTACK_COLORS,
     DEFEND_THE_ATTACK_CONTINENTS,
+    DEFEND_THE_ATTACK_MATCH_PHASE,
+    DEFEND_THE_ATTACK_MISSION_KIND,
     DEFEND_THE_ATTACK_TERRITORY_IDS,
+    DEFEND_THE_ATTACK_TURN_STEP,
+    type DefendTheAttackColor,
     type DefendTheAttackContinentId,
     type DefendTheAttackMatchView,
+    type DefendTheAttackMission,
     DIE_SIDES,
-    MATCH_MISSION_KIND,
-    MATCH_PLAYER_COLORS,
-    MATCH_TURN_PHASE,
-    type MatchAttackResult,
-    type MatchMission,
-    type MatchOpening,
-    type MatchPlayerColor,
     MAX_COMBAT_DICE,
     MIN_DIE_VALUE,
     REINFORCEMENT_SOURCE,
+    TERRITORY_CARD_SET_SIZE,
+    TERRITORY_DECK_CARD_IDS,
 } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
 const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
-const playerColorSchema = z.enum(Object.keys(MATCH_PLAYER_COLORS) as MatchPlayerColor[]);
+const playerColorSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_COLORS) as DefendTheAttackColor[]);
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
 const baseReinforcementSchema = z.object({ kind: z.literal(REINFORCEMENT_SOURCE.territories), armies: z.int().positive() });
 const cardExchangeReinforcementSchema = baseReinforcementSchema.extend({ kind: z.literal(REINFORCEMENT_SOURCE.cardExchange) });
@@ -47,28 +48,30 @@ const attackResultSchema = territoryPairSchema.extend({
     defender: attackSideSchema,
     conquered: z.boolean(),
     revision: revisionSchema,
-}) satisfies z.ZodType<MatchAttackResult>;
+}) satisfies z.ZodType<AttackResult>;
 
-export const matchMissionSchema = z.discriminatedUnion('kind', [
+const missionSchema = z.discriminatedUnion('kind', [
     z.object({
-        kind: z.literal(MATCH_MISSION_KIND.continents),
+        kind: z.literal(DEFEND_THE_ATTACK_MISSION_KIND.continents),
         continents: z.tuple([continentIdSchema, continentIdSchema]),
         needsThirdContinent: z.boolean(),
     }),
     z.object({
-        kind: z.literal(MATCH_MISSION_KIND.elimination),
+        kind: z.literal(DEFEND_THE_ATTACK_MISSION_KIND.elimination),
         targetMemberId: z.uuid(),
         targetColor: playerColorSchema,
         fallbackTerritoryCount: z.int().positive(),
     }),
     z.object({
-        kind: z.literal(MATCH_MISSION_KIND.territories),
+        kind: z.literal(DEFEND_THE_ATTACK_MISSION_KIND.territories),
         count: z.int().positive(),
         minimumArmies: z.int().positive(),
     }),
-]) satisfies z.ZodType<MatchMission>;
+]) satisfies z.ZodType<DefendTheAttackMission>;
 
-export const matchOpeningSchema = z.object({
+export const defendTheAttackMatchViewSchema = z.object({
+    phase: z.enum(DEFEND_THE_ATTACK_MATCH_PHASE),
+    revision: revisionSchema,
     players: z.array(z.object({
         memberId: z.uuid(),
         name: z.string().nullable(),
@@ -76,41 +79,39 @@ export const matchOpeningSchema = z.object({
         color: playerColorSchema.nullable(),
         exchangeCount: z.int().nonnegative(),
     })),
-    eligibleMemberIds: z.array(z.uuid()),
-    rolls: z.array(z.object({ memberId: z.uuid(), round: z.int().positive(), value: dieValueSchema })),
-    round: z.int().positive(),
-    revision: revisionSchema,
+    openingRoll: z.object({
+        round: z.int().positive(),
+        eligibleMemberIds: z.array(z.uuid()),
+        rolls: z.array(z.object({ memberId: z.uuid(), round: z.int().positive(), value: dieValueSchema })),
+    }),
     firstPlayerId: z.uuid().nullable(),
-    initialPlacementMemberId: z.uuid().nullable(),
+    turn: z.object({
+        memberId: z.uuid(),
+        step: z.enum(DEFEND_THE_ATTACK_TURN_STEP),
+        round: z.int().nonnegative(),
+        conqueredThisTurn: z.boolean(),
+    }).nullable(),
     reinforcements: z.object({
         total: z.int().positive(),
         sources: z.tuple([baseReinforcementSchema]).rest(z.discriminatedUnion('kind', [cardExchangeReinforcementSchema, continentReinforcementSchema])),
     }).nullable(),
+    territories: z.array(matchTerritorySchema),
+    lastAttack: attackResultSchema.nullable(),
     lastExchange: z.object({
         memberId: z.uuid(),
         revision: revisionSchema,
         territoryBonuses: z.array(territoryArmiesSchema).max(TERRITORY_CARD_SET_SIZE),
     }).nullable(),
-    territories: z.array(matchTerritorySchema),
-    combat: z.object({
-        turnMemberId: z.uuid().nullable(),
-        lastAttack: attackResultSchema.nullable(),
-        phase: z.enum(MATCH_TURN_PHASE),
-        round: z.int().positive(),
-        conqueredThisTurn: z.boolean(),
-    }).nullable(),
     winner: z.object({
         memberId: z.uuid(),
-        mission: matchMissionSchema,
+        mission: missionSchema,
         attackRevision: revisionSchema.nullable(),
     }).nullable(),
-}) satisfies z.ZodType<MatchOpening>;
-
-export const defendTheAttackMatchViewSchema = matchOpeningSchema.extend({
     cards: z.object({
         stockCount: z.int().nonnegative().max(TERRITORY_DECK_CARD_IDS.length),
         hand: z.array(deckCardIdSchema).max(TERRITORY_DECK_CARD_IDS.length),
     }),
+    mission: missionSchema.nullable(),
 }) satisfies z.ZodType<DefendTheAttackMatchView>;
 
 const matchRequestSchema = z.object({

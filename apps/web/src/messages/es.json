@@ -60,7 +60,7 @@
     "Catalog": {
         "description": "Catálogo de Ludora, una plataforma de juegos de mesa en desarrollo.",
         "games": {
-            "territorial-conquest": {
+            "defend-the-attack": {
                 "description": "Disputa territorios por turnos en un mapa mundial. Los dados deciden los combates.",
                 "title": "Defiende El Ataque"
             },
@@ -153,19 +153,6 @@
             "endTurnConfirmTitle": "¿Seguro que quieres finalizar el turno?",
             "endTurnWithoutConquest": "No has conquistado ningún territorio en este turno.",
             "endTurnWithoutMovement": "No has movido ejércitos en este turno.",
-            "errors": {
-                "MATCH_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
-                "MATCH_ATTACK_PHASE_REQUIRED": "La fase de ataque de este turno ya terminó.",
-                "MATCH_CARD_EXCHANGE_INVALID": "Elige tres cartas de tu mano con figuras todas iguales o todas distintas.",
-                "MATCH_CARD_EXCHANGE_USED": "Ya canjeaste cartas en este turno.",
-                "MATCH_MOVEMENT_INVALID": "Mueve ejércitos por una ruta de territorios propios y deja al menos uno en el origen.",
-                "MATCH_MOVEMENT_PHASE_REQUIRED": "Entra en la fase de movimiento para trasladar ejércitos.",
-                "MATCH_REINFORCEMENT_INVALID": "Coloca todos los refuerzos en tus propios territorios. Cada bono de continente debe colocarse en ese continente.",
-                "MATCH_REINFORCEMENT_PHASE_REQUIRED": "Coloca los refuerzos al inicio de tu turno.",
-                "MATCH_REINFORCEMENTS_REQUIRED": "Confirma tus refuerzos antes de continuar.",
-                "MATCH_STATE_CHANGED": "El tablero cambió. Revísalo e inténtalo de nuevo.",
-                "MATCH_TURN_REQUIRED": "Espera a que llegue tu turno."
-            },
             "lastAttack": "Último ataque",
             "losses": "{count, plural, =0 {Sin bajas} one {# ejército perdido} other {# ejércitos perdidos}}",
             "movementChooseTarget": "Selecciona un territorio conectado para mover un ejército.",
@@ -215,12 +202,26 @@
             "label": "Eliminado",
             "title": "Quedaste eliminado"
         },
+        "errors": {
+            "DEFEND_THE_ATTACK_ATTACK_INVALID": "Elige un territorio enemigo vecino y un origen con al menos dos ejércitos.",
+            "DEFEND_THE_ATTACK_ATTACK_STEP_REQUIRED": "La fase de ataque de este turno ya terminó.",
+            "DEFEND_THE_ATTACK_CARD_EXCHANGE_INVALID": "Elige tres cartas de tu mano con figuras todas iguales o todas distintas.",
+            "DEFEND_THE_ATTACK_CARD_EXCHANGE_USED": "Ya canjeaste cartas en este turno.",
+            "DEFEND_THE_ATTACK_COLOR_LOCKED": "Tu color ya está reservado.",
+            "DEFEND_THE_ATTACK_COLOR_TAKEN": "Otro jugador tomó este color. Elige uno que esté disponible.",
+            "DEFEND_THE_ATTACK_MOVEMENT_INVALID": "Mueve ejércitos por una ruta de territorios propios y deja al menos uno en el origen.",
+            "DEFEND_THE_ATTACK_MOVEMENT_STEP_REQUIRED": "Entra en la fase de movimiento para trasladar ejércitos.",
+            "DEFEND_THE_ATTACK_REINFORCEMENTS_REQUIRED": "Confirma tus refuerzos antes de continuar.",
+            "DEFEND_THE_ATTACK_REINFORCEMENT_INVALID": "Coloca todos los refuerzos en tus propios territorios. Cada bono de continente debe colocarse en ese continente.",
+            "DEFEND_THE_ATTACK_REINFORCEMENT_STEP_REQUIRED": "Coloca los refuerzos al inicio de tu turno.",
+            "DEFEND_THE_ATTACK_STATE_CHANGED": "El tablero cambió. Revísalo e inténtalo de nuevo.",
+            "DEFEND_THE_ATTACK_TURN_REQUIRED": "Espera a que llegue tu turno."
+        },
         "label": "Tablero de Defiende El Ataque",
         "missions": {
             "continents": "Conquista por completo {first} y {second}.",
             "continentsWithThird": "Conquista por completo {first}, {second} y un tercer continente a tu elección.",
             "currentObjective": "Objetivo actual",
-            "dealing": "Repartiendo tu misión…",
             "elimination": "Elimina al jugador que usa las fichas de color {color}.",
             "eliminationPlayer": "Elimina a {name} ({color}).",
             "fallback": "Si ese jugador eres tú o alguien más lo elimina, tu objetivo pasa a ser conquistar {count} territorios.",
@@ -702,8 +703,6 @@
             "ROOM_INACTIVE": "La sala se cerró por inactividad.",
             "ROOM_INVITATION_INVALID": "Esta invitación ya no es válida. Pídele un enlace nuevo al anfitrión.",
             "ROOM_KICK_TARGET_INVALID": "Ya no puedes expulsar a ese jugador de la sala.",
-            "ROOM_MATCH_COLOR_LOCKED": "Tu color ya está reservado.",
-            "ROOM_MATCH_COLOR_TAKEN": "Otro jugador tomó este color. Elige uno que esté disponible.",
             "ROOM_MATCH_FINISHED": "La partida terminó.",
             "ROOM_MATCH_IN_PROGRESS": "La partida ya empezó. La sala está cerrada a nuevos jugadores.",
             "ROOM_MEMBERSHIP_CHANGED": "Tu membresía en la sala cambió. Inténtalo de nuevo cuando se actualice la lista de jugadores.",

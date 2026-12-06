@@ -1,4 +1,4 @@
-import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult } from '@ludora/contracts/games/defend-the-attack';
 import { useEffect, useReducer } from 'react';
 
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
@@ -8,7 +8,7 @@ import { FEEDBACK_PHASE, reduceAttackFeedback } from './attack-feedback-reducer'
 
 const ATTACK_RESULT_DURATION_MS = 6 * MILLISECONDS_PER_SECOND;
 
-export function useAttackFeedback(lastAttack: MatchAttackResult | null) {
+export function useAttackFeedback(lastAttack: AttackResult | null) {
   const revision = lastAttack?.revision ?? null;
   const [feedback, dispatch] = useReducer(reduceAttackFeedback, { revision, phase: FEEDBACK_PHASE.hidden });
 

@@ -1,11 +1,11 @@
-import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult } from '@ludora/contracts/games/defend-the-attack';
 
 import type { BoardArtwork } from './board-map-config';
 
 const CONQUERED_TROOP_RING_RADIUS = 12;
 
 type BoardAttackHighlightProps = {
-  attack: MatchAttackResult;
+  attack: AttackResult;
   artwork: BoardArtwork;
   playerColors: Readonly<Record<string, string>>;
 };

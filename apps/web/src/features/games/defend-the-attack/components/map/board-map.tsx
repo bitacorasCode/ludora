@@ -1,6 +1,6 @@
 'use client';
 
-import type { DefendTheAttackTerritoryId, MatchAttackResult, MatchCardExchange, MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult, BoardTerritory,CardExchange, DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 
@@ -17,12 +17,12 @@ import { BoardTroops } from './board-troops';
 type BoardMapProps = {
   ref?: Ref<SVGSVGElement>;
   artwork: BoardArtwork;
-  territories: MatchTerritory[];
+  territories: BoardTerritory[];
   playerColors: Readonly<Record<string, string>>;
   selection: ReturnType<typeof useTerritorySelection>;
   reinforcementTargets: ReadonlySet<DefendTheAttackTerritoryId> | null;
-  attack?: MatchAttackResult | null;
-  exchange?: MatchCardExchange | null;
+  attack?: AttackResult | null;
+  exchange?: CardExchange | null;
   movementRoute?: readonly DefendTheAttackTerritoryId[] | null;
   onAdjustArmies: (territory: DefendTheAttackTerritoryId, delta: 1 | -1) => void;
 };

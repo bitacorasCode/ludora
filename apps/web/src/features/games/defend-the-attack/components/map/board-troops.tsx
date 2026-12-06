@@ -1,4 +1,4 @@
-import { INITIAL_TERRITORY_ARMIES, type MatchTerritory } from '@ludora/contracts/games/defend-the-attack';
+import { type BoardTerritory,INITIAL_TERRITORY_ARMIES } from '@ludora/contracts/games/defend-the-attack';
 
 import type { BoardArtwork } from './board-map-config';
 
@@ -10,7 +10,7 @@ const RIM_WIDTH = 1.8;
 
 type BoardTroopsProps = {
   positions: BoardArtwork['troopPositions'];
-  territories: MatchTerritory[];
+  territories: BoardTerritory[];
   playerColors: Readonly<Record<string, string>>;
 };
 

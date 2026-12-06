@@ -1,6 +1,6 @@
 'use server';
 
-import type { TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
+import type { TerritoryDeckCardId } from '@ludora/contracts/games/defend-the-attack';
 import { DEFEND_THE_ATTACK_MOVE_PATH, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
 
 import type { RoomViewer } from '@/features/rooms/schema';

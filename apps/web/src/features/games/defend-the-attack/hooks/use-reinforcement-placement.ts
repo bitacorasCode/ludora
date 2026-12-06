@@ -1,8 +1,8 @@
 import {
   DEFEND_THE_ATTACK_CONTINENTS,
+  type DefendTheAttackMatchView,
   type DefendTheAttackTerritoryId,
   getRemainingReinforcements,
-  type MatchOpening,
   REINFORCEMENT_SOURCE,
   type ReinforcementPlacement,
 } from '@ludora/contracts/games/defend-the-attack';
@@ -22,7 +22,7 @@ function countPlacements(territoryIds: readonly DefendTheAttackTerritoryId[]) {
 }
 
 export function useReinforcementPlacement(
-  { territories, revision, reinforcements, lastExchange }: Pick<MatchOpening, 'territories' | 'revision' | 'reinforcements' | 'lastExchange'>,
+  { territories, revision, reinforcements, lastExchange }: Pick<DefendTheAttackMatchView, 'territories' | 'revision' | 'reinforcements' | 'lastExchange'>,
   activeMemberId: string | null,
   isSubmitting: boolean,
   submit: (placements: ReinforcementPlacement[]) => void,

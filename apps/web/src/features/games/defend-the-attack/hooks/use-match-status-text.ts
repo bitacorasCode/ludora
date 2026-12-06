@@ -1,4 +1,4 @@
-import { REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_MATCH_PHASE, DEFEND_THE_ATTACK_TURN_STEP, REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import type { MatchSeatPlayer } from '../components/match/match-seat';
@@ -10,8 +10,7 @@ type TerritorySelectionStatus = { hasOrigin: boolean; hasTargets: boolean };
 
 type MatchStatusTextOptions = {
   match: Pick<ReturnType<typeof useMatchState>,
-    'opening' | 'memberId' | 'viewerMission' | 'canPlace' | 'canAttack' | 'canMove' | 'canChooseColor'
-    | 'isReinforcementPhase' | 'isMovementPhase'>;
+    'match' | 'memberId' | 'canPlace' | 'canAttack' | 'canMove' | 'canChooseColor'>;
   players: readonly MatchSeatPlayer[];
   placement: Pick<ReturnType<typeof useReinforcementPlacement>, 'remaining' | 'total' | 'onlyContinentBonusesRemain' | 'remainingSources'>;
   attack: TerritorySelectionStatus;
@@ -25,24 +24,21 @@ export function useMatchStatusText({
 }: MatchStatusTextOptions) {
   const openingText = useTranslations('DefendTheAttack.opening');
   const combatText = useTranslations('DefendTheAttack.combat');
-  const missions = useTranslations('DefendTheAttack.missions');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
   const continents = useTranslations('DefendTheAttack.continents');
   const victory = useTranslations('DefendTheAttack.victory');
   const describeMission = useMatchMissionText(players);
-  const {
-    opening, memberId, viewerMission, canPlace, canAttack, canMove, canChooseColor, isReinforcementPhase, isMovementPhase,
-  } = match;
-  const placementId = isReinforcementPhase ? opening.combat?.turnMemberId : opening.initialPlacementMemberId;
-  const placementPlayer = players.find((player) => player.memberId === placementId);
+  const { match: state, memberId, canPlace, canAttack, canMove, canChooseColor } = match;
+  const { turn } = state;
+  const turnPlayer = players.find((player) => player.memberId === turn?.memberId);
 
-  const winningAttackIsRolling = isRolling && opening.winner?.attackRevision === opening.combat?.lastAttack?.revision;
-  if (opening.winner && !winningAttackIsRolling) {
-    const winner = players.find((player) => player.memberId === opening.winner?.memberId);
-    const status = opening.winner.memberId === memberId
+  const winningAttackIsRolling = isRolling && state.winner?.attackRevision === state.lastAttack?.revision;
+  if (state.winner && !winningAttackIsRolling) {
+    const winner = players.find((player) => player.memberId === state.winner?.memberId);
+    const status = state.winner.memberId === memberId
       ? victory('youWon')
       : victory('otherWon', { name: winner?.name ?? '' });
-    return { status, statusDetail: victory('mission', { mission: describeMission(opening.winner.mission) }), isVictory: true as const };
+    return { status, statusDetail: victory('mission', { mission: describeMission(state.winner.mission) }), isVictory: true as const };
   }
 
   function getMovementStatus(playerName: string) {
@@ -52,10 +48,9 @@ export function useMatchStatusText({
   }
 
   function getCombatStatus() {
-    const combatPlayer = players.find((player) => player.memberId === opening.combat?.turnMemberId);
-    if (!combatPlayer) return combatText('noOpponents');
-    if (isMovementPhase) return getMovementStatus(combatPlayer.name);
-    if (!canAttack) return combatText('otherTurn', { name: combatPlayer.name });
+    if (!turnPlayer) return combatText('noOpponents');
+    if (turn?.step === DEFEND_THE_ATTACK_TURN_STEP.movement) return getMovementStatus(turnPlayer.name);
+    if (!canAttack) return combatText('otherTurn', { name: turnPlayer.name });
     if (!attack.hasOrigin) return combatText('chooseOrigin');
     return combatText(attack.hasTargets ? 'chooseTarget' : 'noTargets');
   }
@@ -66,16 +61,17 @@ export function useMatchStatusText({
       const message = placement.onlyContinentBonusesRemain ? 'remainingRestricted' : 'remaining';
       return reinforcement(message, { remaining: placement.remaining, total: placement.total });
     }
-    if (placementPlayer && opening.reinforcements) {
-      return reinforcement('otherTurn', { name: placementPlayer.name, count: opening.reinforcements.total });
+    if (turnPlayer && state.reinforcements) {
+      return reinforcement('otherTurn', { name: turnPlayer.name, count: state.reinforcements.total });
     }
-    if (opening.combat) return getCombatStatus();
+    if (state.phase === DEFEND_THE_ATTACK_MATCH_PHASE.turns || state.phase === DEFEND_THE_ATTACK_MATCH_PHASE.finished) {
+      return getCombatStatus();
+    }
     if (isChoosingColors) return openingText(canChooseColor ? 'chooseColor' : 'waitingForColors');
-    if (!viewerMission && opening.eligibleMemberIds.includes(memberId)) return missions('dealing');
-    return openingText(opening.round > 1 ? 'tie' : 'prompt');
+    return openingText(state.openingRoll.round > 1 ? 'tie' : 'prompt');
   }
 
-  const sources = canPlace ? placement.remainingSources : opening.reinforcements?.sources;
+  const sources = canPlace ? placement.remainingSources : state.reinforcements?.sources;
   const statusDetail = isRolling ? undefined : sources
     ?.filter(({ armies }) => armies > 0)
     .map((source) => source.kind === REINFORCEMENT_SOURCE.continent

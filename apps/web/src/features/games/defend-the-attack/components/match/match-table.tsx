@@ -1,6 +1,6 @@
 import './match-table.css';
 
-import type { MatchAttackResult } from '@ludora/contracts/games/defend-the-attack';
+import type { AttackResult } from '@ludora/contracts/games/defend-the-attack';
 import type { ReactNode, Ref } from 'react';
 
 import { MatchStatus } from '@/features/games/components/match';
@@ -21,7 +21,7 @@ type MatchTableProps = {
   statusDetail?: string;
   statusRef: Ref<HTMLParagraphElement>;
   board: ReactNode;
-  reviewedAttack: MatchAttackResult | null;
+  reviewedAttack: AttackResult | null;
   onDismissAttackReview: () => void;
   diceRoll: ReactNode;
   expandedBonuses: ReactNode;

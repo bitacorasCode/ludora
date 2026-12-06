@@ -60,7 +60,7 @@
     "Catalog": {
         "description": "Game catalog for Ludora, an online board game platform in development.",
         "games": {
-            "territorial-conquest": {
+            "defend-the-attack": {
                 "description": "Take turns competing for territories on a world map. Dice resolve battles.",
                 "title": "Defend The Attack"
             },
@@ -153,19 +153,6 @@
             "endTurnConfirmTitle": "Are you sure you want to end your turn?",
             "endTurnWithoutConquest": "You haven't conquered any territories this turn.",
             "endTurnWithoutMovement": "You haven't moved any armies this turn.",
-            "errors": {
-                "MATCH_ATTACK_INVALID": "Choose a neighboring enemy territory and an origin with at least two armies.",
-                "MATCH_ATTACK_PHASE_REQUIRED": "The attack phase has ended for this turn.",
-                "MATCH_CARD_EXCHANGE_INVALID": "Choose three cards from your hand with all matching or all different symbols.",
-                "MATCH_CARD_EXCHANGE_USED": "You already exchanged cards this turn.",
-                "MATCH_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
-                "MATCH_MOVEMENT_PHASE_REQUIRED": "Enter the movement phase before moving armies.",
-                "MATCH_REINFORCEMENT_INVALID": "Place all reinforcements in your own territories. Each continent bonus must stay within its continent.",
-                "MATCH_REINFORCEMENT_PHASE_REQUIRED": "Place reinforcements at the start of your turn.",
-                "MATCH_REINFORCEMENTS_REQUIRED": "Confirm your reinforcements before continuing.",
-                "MATCH_STATE_CHANGED": "The board changed. Review it and try again.",
-                "MATCH_TURN_REQUIRED": "Wait until it's your turn."
-            },
             "lastAttack": "Last attack",
             "losses": "{count, plural, =0 {No armies lost} one {# army lost} other {# armies lost}}",
             "movementChooseTarget": "Select a reachable territory to move one army.",
@@ -215,12 +202,26 @@
             "label": "Eliminated",
             "title": "You were eliminated"
         },
+        "errors": {
+            "DEFEND_THE_ATTACK_ATTACK_INVALID": "Choose a neighboring enemy territory and an origin with at least two armies.",
+            "DEFEND_THE_ATTACK_ATTACK_STEP_REQUIRED": "The attack phase has ended for this turn.",
+            "DEFEND_THE_ATTACK_CARD_EXCHANGE_INVALID": "Choose three cards from your hand with all matching or all different symbols.",
+            "DEFEND_THE_ATTACK_CARD_EXCHANGE_USED": "You already exchanged cards this turn.",
+            "DEFEND_THE_ATTACK_COLOR_LOCKED": "Your color is already reserved.",
+            "DEFEND_THE_ATTACK_COLOR_TAKEN": "Another player took this color. Choose an available color.",
+            "DEFEND_THE_ATTACK_MOVEMENT_INVALID": "Move armies along a route you own and leave at least one army at the origin.",
+            "DEFEND_THE_ATTACK_MOVEMENT_STEP_REQUIRED": "Enter the movement phase before moving armies.",
+            "DEFEND_THE_ATTACK_REINFORCEMENTS_REQUIRED": "Confirm your reinforcements before continuing.",
+            "DEFEND_THE_ATTACK_REINFORCEMENT_INVALID": "Place all reinforcements in your own territories. Each continent bonus must stay within its continent.",
+            "DEFEND_THE_ATTACK_REINFORCEMENT_STEP_REQUIRED": "Place reinforcements at the start of your turn.",
+            "DEFEND_THE_ATTACK_STATE_CHANGED": "The board changed. Review it and try again.",
+            "DEFEND_THE_ATTACK_TURN_REQUIRED": "Wait until it's your turn."
+        },
         "label": "Defend The Attack board",
         "missions": {
             "continents": "Conquer all of {first} and {second}.",
             "continentsWithThird": "Conquer all of {first} and {second}, plus one other continent of your choice.",
             "currentObjective": "Current objective",
-            "dealing": "Dealing your mission…",
             "elimination": "Eliminate the player using the {color} pieces.",
             "eliminationPlayer": "Eliminate {name} ({color}).",
             "fallback": "If that player is you or someone else eliminates them, your objective becomes conquering {count} territories.",
@@ -702,8 +703,6 @@
             "ROOM_INACTIVE": "The room closed due to inactivity.",
             "ROOM_INVITATION_INVALID": "This invitation is no longer valid. Ask the host for a new link.",
             "ROOM_KICK_TARGET_INVALID": "That player can no longer be removed from the room.",
-            "ROOM_MATCH_COLOR_LOCKED": "Your color is already reserved.",
-            "ROOM_MATCH_COLOR_TAKEN": "Another player took this color. Choose an available color.",
             "ROOM_MATCH_FINISHED": "The match has finished.",
             "ROOM_MATCH_IN_PROGRESS": "The match has already started. The room is closed to new players.",
             "ROOM_MEMBERSHIP_CHANGED": "Your room membership has changed. Try again once the player list updates.",

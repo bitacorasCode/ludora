@@ -1,4 +1,4 @@
-import { DEFEND_THE_ATTACK_TERRITORY_IDS } from '../games/defend-the-attack.js';
+import { DEFEND_THE_ATTACK_TERRITORY_IDS } from './map.js';
 
 export const TERRITORY_CARD_SYMBOL = Object.freeze({ circle: 'circle', square: 'square', triangle: 'triangle' });
 
@@ -66,4 +66,18 @@ export function isValidTerritoryCardSet(cards) {
     const symbols = cards.filter(isTerritoryCard).map((card) => TERRITORY_CARD_SYMBOLS[card]);
     const distinctSymbols = new Set(symbols).size;
     return distinctSymbols === 1 || distinctSymbols === symbols.length;
+}
+
+export const CARD_EXCHANGE_REWARDS = Object.freeze([4, 6, 8, 10, 12, 15, 20]);
+export const CARD_EXCHANGE_REWARD_INCREASE = 5;
+const CARD_EXCHANGE_TERRITORY_ARMIES = 2;
+
+export function getCardExchangeArmies(completedExchanges) {
+    const extraExchanges = completedExchanges - CARD_EXCHANGE_REWARDS.length + 1;
+    return CARD_EXCHANGE_REWARDS[completedExchanges] ?? CARD_EXCHANGE_REWARDS.at(-1) + extraExchanges * CARD_EXCHANGE_REWARD_INCREASE;
+}
+
+export function getCardExchangeTerritoryBonuses(cards, territories, memberId) {
+    return territories.filter((territory) => territory.memberId === memberId && cards.includes(territory.territoryId))
+        .map(({ territoryId }) => ({ territoryId, armies: CARD_EXCHANGE_TERRITORY_ARMIES }));
 }

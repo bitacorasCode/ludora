@@ -1,8 +1,19 @@
 'use client';
 
-import { isValidTerritoryCardSet, TERRITORY_CARD_SET_SIZE, type TerritoryDeckCardId } from '@ludora/contracts/cards/territory';
 import { DEFEND_THE_ATTACK_GAME_ID } from '@ludora/contracts/games';
-import { type DefendTheAttackMatchView, MATCH_TURN_PHASE, type MatchArmyMove, type MatchAttackSelection, type MatchPlayerColor, REINFORCEMENT_SOURCE, type ReinforcementPlacement } from '@ludora/contracts/games/defend-the-attack';
+import {
+  type ArmyMove,
+  type AttackSelection,
+  DEFEND_THE_ATTACK_MATCH_PHASE,
+  DEFEND_THE_ATTACK_TURN_STEP,
+  type DefendTheAttackColor,
+  type DefendTheAttackMatchView,
+  isValidTerritoryCardSet,
+  REINFORCEMENT_SOURCE,
+  type ReinforcementPlacement,
+  TERRITORY_CARD_SET_SIZE,
+  type TerritoryDeckCardId,
+} from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -18,44 +29,44 @@ import type { DefendTheAttackRoom } from '../types';
 export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) {
   const t = useTranslations('DefendTheAttack.opening');
   const combat = useTranslations('DefendTheAttack.combat');
-  const combatErrors = useTranslations('DefendTheAttack.combat.errors');
+  const errors = useTranslations('DefendTheAttack.errors');
   const reinforcement = useTranslations('DefendTheAttack.reinforcements');
-  const roomErrors = useTranslations('Rooms.errors');
-  const [localOpening, setLocalOpening] = useState<DefendTheAttackMatchView | null>(null);
+  const [localMatch, setLocalMatch] = useState<DefendTheAttackMatchView | null>(null);
   const [drawnCard, setDrawnCard] = useState<TerritoryDeckCardId | null>(null);
   const room = useRoomRoster(roomId, initialRoom);
-  const { state: synced, viewerMission } = room.match?.gameId === DEFEND_THE_ATTACK_GAME_ID ? room.match : initialRoom.match;
-  const opening = localOpening && localOpening.revision > synced.revision ? localOpening : synced;
+  const synced = room.match?.gameId === DEFEND_THE_ATTACK_GAME_ID ? room.match.state : initialRoom.match.state;
+  const match = localMatch && localMatch.revision > synced.revision ? localMatch : synced;
   const { viewer: { memberId } } = room;
-  const canChooseColor = opening.players.some((player) => player.memberId === memberId && player.color === null);
-  const canRoll = viewerMission !== null && opening.eligibleMemberIds.includes(memberId)
-    && !opening.rolls.some((roll) => roll.memberId === memberId && roll.round === opening.round);
-  const isCombatTurn = opening.combat?.turnMemberId === memberId;
-  const isReinforcementPhase = opening.combat?.phase === MATCH_TURN_PHASE.reinforcements;
-  const isMovementPhase = opening.combat?.phase === MATCH_TURN_PHASE.movement;
-  const canPlace = opening.initialPlacementMemberId === memberId || (isCombatTurn && isReinforcementPhase);
-  const canMove = isCombatTurn && isMovementPhase;
-  const canAttack = isCombatTurn && opening.combat?.phase === MATCH_TURN_PHASE.attack;
-  const alreadyExchanged = opening.reinforcements?.sources.some(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
-  const canExchangeCards = isCombatTurn && isReinforcementPhase && !alreadyExchanged && opening.cards.hand.length >= TERRITORY_CARD_SET_SIZE;
+  const { phase, turn, openingRoll } = match;
+  const isViewerTurn = turn?.memberId === memberId;
+  const canChooseColor = phase === DEFEND_THE_ATTACK_MATCH_PHASE.colors
+    && match.players.some((player) => player.memberId === memberId && player.color === null);
+  const canRoll = phase === DEFEND_THE_ATTACK_MATCH_PHASE.openingRoll && openingRoll.eligibleMemberIds.includes(memberId)
+    && !openingRoll.rolls.some((roll) => roll.memberId === memberId && roll.round === openingRoll.round);
+  const canPlace = isViewerTurn && turn.step === DEFEND_THE_ATTACK_TURN_STEP.reinforcements;
+  const canAttack = isViewerTurn && turn.step === DEFEND_THE_ATTACK_TURN_STEP.attack;
+  const canMove = isViewerTurn && turn.step === DEFEND_THE_ATTACK_TURN_STEP.movement;
+  const alreadyExchanged = match.reinforcements?.sources.some(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
+  const canExchangeCards = canPlace && phase === DEFEND_THE_ATTACK_MATCH_PHASE.turns && !alreadyExchanged
+    && match.cards.hand.length >= TERRITORY_CARD_SET_SIZE;
   const { submit, isPending: isSubmitting } = useProtectedSubmission({
-    title: canPlace ? reinforcement('error') : opening.combat ? combat('actionError') : t(canChooseColor ? 'colorError' : 'rollError'),
-    featureErrors: opening.combat || canPlace ? combatErrors : roomErrors,
+    title: canPlace ? reinforcement('error') : turn ? combat('actionError') : t(canChooseColor ? 'colorError' : 'rollError'),
+    featureErrors: errors,
     lockSession: !room.viewer.isGuest,
   });
 
   function submitMove(
     operation: () => Promise<ActionResult<DefendTheAttackMatchView>>,
-    onResolved?: (nextOpening: DefendTheAttackMatchView) => void,
+    onResolved?: (nextMatch: DefendTheAttackMatchView) => void,
   ) {
-    submit(operation, (nextOpening) => {
-      setLocalOpening(nextOpening);
-      onResolved?.(nextOpening);
+    submit(operation, (nextMatch) => {
+      setLocalMatch(nextMatch);
+      onResolved?.(nextMatch);
     });
   }
 
-  function chooseColor(color: MatchPlayerColor) {
-    if (!canChooseColor || opening.players.some((player) => player.color === color)) return;
+  function chooseColor(color: DefendTheAttackColor) {
+    if (!canChooseColor || match.players.some((player) => player.color === color)) return;
 
     submitMove(() => chooseMatchColor(roomId, initialRoom.activeMatchId, color, room.viewer));
   }
@@ -63,38 +74,38 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
   function roll() {
     if (!canRoll) return;
 
-    submitMove(() => rollOpeningDie(roomId, initialRoom.activeMatchId, opening.round, room.viewer));
+    submitMove(() => rollOpeningDie(roomId, initialRoom.activeMatchId, openingRoll.round, room.viewer));
   }
 
   function confirmPlacement(placements: ReinforcementPlacement[]) {
     if (!canPlace) return;
 
-    submitMove(() => confirmReinforcements(roomId, initialRoom.activeMatchId, opening.revision, placements, room.viewer));
+    submitMove(() => confirmReinforcements(roomId, initialRoom.activeMatchId, match.revision, placements, room.viewer));
   }
 
   function exchangeCards(cardIds: readonly TerritoryDeckCardId[], onResolved: () => void) {
     if (!canExchangeCards || !isValidTerritoryCardSet(cardIds)) return;
 
-    submitMove(() => exchangeTerritoryCards(roomId, initialRoom.activeMatchId, opening.revision, cardIds, room.viewer), onResolved);
+    submitMove(() => exchangeTerritoryCards(roomId, initialRoom.activeMatchId, match.revision, cardIds, room.viewer), onResolved);
   }
 
-  function confirmAttack(selection: MatchAttackSelection, onResolved: () => void) {
+  function confirmAttack(selection: AttackSelection, onResolved: () => void) {
     if (!canAttack) return;
 
-    submitMove(() => attackTerritory(roomId, initialRoom.activeMatchId, opening.revision, selection, room.viewer), onResolved);
+    submitMove(() => attackTerritory(roomId, initialRoom.activeMatchId, match.revision, selection, room.viewer), onResolved);
   }
 
   function beginMovement(onResolved: () => void) {
     if (!canAttack) return;
 
-    submitMove(() => startArmyMovement(roomId, initialRoom.activeMatchId, opening.revision, room.viewer), onResolved);
+    submitMove(() => startArmyMovement(roomId, initialRoom.activeMatchId, match.revision, room.viewer), onResolved);
   }
 
-  function endTurn(moves: readonly MatchArmyMove[] = []) {
+  function endTurn(moves: readonly ArmyMove[] = []) {
     if (!canAttack && !canMove) return;
 
-    submitMove(() => finishCombatTurn(roomId, initialRoom.activeMatchId, opening.revision, moves, room.viewer), (nextOpening) => {
-      if (nextOpening.cards.hand.length > opening.cards.hand.length) setDrawnCard(nextOpening.cards.hand.at(-1) ?? null);
+    submitMove(() => finishCombatTurn(roomId, initialRoom.activeMatchId, match.revision, moves, room.viewer), (nextMatch) => {
+      if (nextMatch.cards.hand.length > match.cards.hand.length) setDrawnCard(nextMatch.cards.hand.at(-1) ?? null);
     });
   }
 
@@ -103,8 +114,8 @@ export function useMatchState(roomId: string, initialRoom: DefendTheAttackRoom) 
   }
 
   return {
-    opening, memberId, viewerMission, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, isSubmitting,
-    canAttack, canMove, isReinforcementPhase, isMovementPhase, chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
+    match, memberId, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, isSubmitting,
+    canAttack, canMove, chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
     canExchangeCards, exchangeCards,
   };
 }

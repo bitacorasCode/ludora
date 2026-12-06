@@ -12,17 +12,13 @@
             "types": "./cards/english.d.ts",
             "import": "./cards/english.js"
         },
-        "./cards/territory": {
-            "types": "./cards/territory.d.ts",
-            "import": "./cards/territory.js"
-        },
         "./games": {
             "types": "./games/index.d.ts",
             "import": "./games/index.js"
         },
         "./games/defend-the-attack": {
-            "types": "./games/defend-the-attack.d.ts",
-            "import": "./games/defend-the-attack.js"
+            "types": "./games/defend-the-attack/index.d.ts",
+            "import": "./games/defend-the-attack/index.js"
         },
         "./games/thousand": {
             "types": "./games/thousand.d.ts",
