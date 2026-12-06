@@ -8,6 +8,8 @@ import {
 } from '@ludora/contracts/games/thousand';
 import { z } from 'zod';
 
+import { matchRequestSchema, matchTurnRequestSchema } from '@/features/games/schema';
+
 import { englishCardSchema } from '../cards/english/schema';
 
 const revisionSchema = z.int().nonnegative();
@@ -47,36 +49,27 @@ export const thousandMatchViewSchema = z.object({
     drawnCardIds: z.array(cardIdSchema),
 }) satisfies z.ZodType<ThousandMatchView>;
 
-const matchRequestSchema = z.object({
-    roomId: z.uuid(),
-    matchId: z.uuid(),
-});
-
-const turnRequestSchema = matchRequestSchema.extend({
-    expectedRevision: revisionSchema,
-});
-
 export const firstPlayerDrawRequestSchema = matchRequestSchema.extend({
     round: roundSchema,
 });
 
-export const drawCardsRequestSchema = turnRequestSchema.extend({
+export const drawCardsRequestSchema = matchTurnRequestSchema.extend({
     source: z.enum(THOUSAND_DRAW_SOURCE),
 });
 
-export const discardCardRequestSchema = turnRequestSchema.extend({
+export const discardCardRequestSchema = matchTurnRequestSchema.extend({
     cardId: cardIdSchema,
 });
 
-export const initialMeldRequestSchema = turnRequestSchema.extend({
+export const initialMeldRequestSchema = matchTurnRequestSchema.extend({
     groups: z.array(z.array(cardIdSchema).length(THOUSAND_MIN_GROUP_SIZE)).length(THOUSAND_INITIAL_MELD_GROUP_COUNT),
 });
 
-export const layDownGroupRequestSchema = turnRequestSchema.extend({
+export const layDownGroupRequestSchema = matchTurnRequestSchema.extend({
     cardIds: z.array(cardIdSchema).min(THOUSAND_MIN_GROUP_SIZE),
 });
 
-export const addToMeldRequestSchema = turnRequestSchema.extend({
+export const addToMeldRequestSchema = matchTurnRequestSchema.extend({
     meldId: z.string().min(1),
     cardIds: z.array(cardIdSchema).min(1),
 });

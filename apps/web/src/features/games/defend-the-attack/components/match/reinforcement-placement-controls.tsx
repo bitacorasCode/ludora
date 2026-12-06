@@ -1,18 +1,20 @@
 import { useTranslations } from 'next-intl';
 
+import { ActionButton } from '@/components/buttons';
 import { Button } from '@/components/ui';
 
 type ReinforcementPlacementControlsProps = {
   remaining: number;
   canUndo: boolean;
   isSubmitting: boolean;
+  isConfirming: boolean;
   undo: () => void;
   confirm: () => void;
   reviewLastAttack?: () => void;
 };
 
 export function ReinforcementPlacementControls({
-  remaining, canUndo, isSubmitting, undo, confirm, reviewLastAttack,
+  remaining, canUndo, isSubmitting, isConfirming, undo, confirm, reviewLastAttack,
 }: ReinforcementPlacementControlsProps) {
   const t = useTranslations('DefendTheAttack');
 
@@ -24,9 +26,10 @@ export function ReinforcementPlacementControls({
           {t('combat.lastAttack')}
         </Button>
       )}
-      <Button type='button' disabled={remaining !== 0 || isSubmitting} onClick={confirm}>
-        {t(isSubmitting ? 'reinforcements.confirming' : 'reinforcements.confirm')}
-      </Button>
+      <ActionButton isPending={isConfirming} pendingText={t('reinforcements.confirming')}
+        disabled={remaining !== 0 || isSubmitting} onClick={confirm}>
+        {t('reinforcements.confirm')}
+      </ActionButton>
     </div>
   );
 }

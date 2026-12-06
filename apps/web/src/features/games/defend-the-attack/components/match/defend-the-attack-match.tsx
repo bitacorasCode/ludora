@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  DEFEND_THE_ATTACK_MATCH_PHASE,
   DEFEND_THE_ATTACK_TURN_STEP,
   getActiveMission,
   getCardExchangeArmies,
@@ -9,21 +8,23 @@ import {
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
-import { Button } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
 import { cn } from '@/lib/utils';
 
 import { useArmyMovement } from '../../hooks/use-army-movement';
 import { useAttackFeedback } from '../../hooks/use-attack-feedback';
 import { useCardExchangeFeedback } from '../../hooks/use-card-exchange-feedback';
+import { useDefendTheAttackMatch } from '../../hooks/use-defend-the-attack-match';
 import { useMatchAttack } from '../../hooks/use-match-attack';
 import { useMatchBoardView } from '../../hooks/use-match-board-view';
 import { useMatchElimination } from '../../hooks/use-match-elimination';
 import { useMatchSeatPlayers } from '../../hooks/use-match-seat-players';
-import { useMatchState } from '../../hooks/use-match-state';
 import { useMatchStatusText } from '../../hooks/use-match-status-text';
 import { useReinforcementPlacement } from '../../hooks/use-reinforcement-placement';
 import { useTerritorySelection } from '../../hooks/use-territory-selection';
+import { DEFEND_THE_ATTACK_STAGE } from '../../stage';
 import type { DefendTheAttackRoom } from '../../types';
+import { createViewerMoves } from '../../viewer-moves';
 import { BoardViewport } from '../board-viewport';
 import { ContinentBonuses } from '../continent-bonuses';
 import { BoardMap } from '../map/board-map';
@@ -57,32 +58,31 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
   const boardRef = useRef<SVGSVGElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const [victoryDismissed, setVictoryDismissed] = useState(false);
-  const game = useMatchState(roomId, room);
-  const {
-    match, memberId, drawnCard, dismissDraw, canChooseColor, canPlace, canRoll, canAttack, canMove, isSubmitting,
-    chooseColor, confirmPlacement, roll, confirmAttack, beginMovement, endTurn,
-    canExchangeCards, exchangeCards,
-  } = game;
+  const { match, memberId, stage, pending, drawnCard, dismissDrawnCard, moves } = useDefendTheAttackMatch(roomId, room);
+  const canPlace = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement;
+  const canAttack = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerAttack;
+  const canMove = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerMovement;
   const selection = useTerritorySelection();
   const feedback = useAttackFeedback(match.lastAttack);
-  const actionsDisabled = isSubmitting || feedback.isRolling;
+  const actionsDisabled = pending.isSubmitting || feedback.isRolling;
   const placement = useReinforcementPlacement(match, canPlace ? memberId : null,
-    actionsDisabled, confirmPlacement);
+    actionsDisabled, moves.placeReinforcements);
   const attack = useMatchAttack({
-    match, memberId, isCombatTurn: canAttack && !feedback.isRolling, isSubmitting: actionsDisabled, selection, onConfirm: confirmAttack,
+    match, memberId, isCombatTurn: canAttack && !feedback.isRolling, isSubmitting: actionsDisabled, selection, onConfirm: moves.attack,
   });
   const movement = useArmyMovement({ match, memberId, canMove, isSubmitting: actionsDisabled, selection });
+  const viewerMoves = createViewerMoves(moves, { clearSelection: selection.clearSelection, movement });
   const { width, height } = artwork.frame;
   const previousTerritories = feedback.isRolling ? feedback.liveAttack?.previousTerritories : undefined;
   const currentTerritories = canMove ? movement.territories : placement.displayedTerritories;
   const boardTerritories = previousTerritories
     ? currentTerritories.map((territory) => previousTerritories.find(({ territoryId }) => territoryId === territory.territoryId) ?? territory)
     : currentTerritories;
-  const { players, playerColors, claimedColors, isChoosingColors } = useMatchSeatPlayers(match, boardTerritories);
+  const { players, playerColors, claimedColors } = useMatchSeatPlayers(match, boardTerritories);
   const elimination = useMatchElimination({ match, memberId, players, feedback });
   const exchangeFeedback = useCardExchangeFeedback(match.lastExchange, players);
   const { status, statusDetail, isVictory } = useMatchStatusText({
-    match: game, players, placement, attack, movement, isChoosingColors, isRolling: feedback.isRolling,
+    stage, match, memberId, players, placement, attack, movement, isRolling: feedback.isRolling,
   });
   const winningDiceAreVisible = feedback.liveAttack !== null && feedback.liveAttack.revision === match.winner?.attackRevision;
   const showVictoryDialog = isVictory && !winningDiceAreVisible && !victoryDismissed;
@@ -90,7 +90,6 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
   const boardStatusDetail = isVictory && elimination.announcement
     ? [statusDetail, elimination.announcement].join(' · ')
     : statusDetail;
-  const conqueredTerritory = match.turn?.conqueredThisTurn === true;
 
   function dismissVictory() {
     setVictoryDismissed(true);
@@ -101,14 +100,6 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
 
     event.preventDefault();
     statusRef.current.focus({ preventScroll: true });
-  }
-
-  function startMovement() {
-    beginMovement(selection.clearSelection);
-  }
-
-  function finishTurn() {
-    endTurn(movement.hasChanges ? movement.moves : []);
   }
 
   function undoArmyChange() {
@@ -127,24 +118,34 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
   }
 
   function renderViewerControls() {
-    if (canPlace) return <ReinforcementPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
-      isSubmitting={actionsDisabled} undo={undoArmyChange} confirm={placement.confirm}
-      reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
-    if (canMove) return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={actionsDisabled} undo={undoArmyChange}
-      reviewLastAttack={feedback.hasResult ? feedback.review : undefined} />;
-    if (match.phase === DEFEND_THE_ATTACK_MATCH_PHASE.turns || match.phase === DEFEND_THE_ATTACK_MATCH_PHASE.finished) {
-      return <MatchCombatControls isExpanded={isExpanded} isCombatTurn={canAttack} isSubmitting={actionsDisabled}
-        hasAttackResult={feedback.hasResult} conqueredTerritory={conqueredTerritory} onBeginMovement={startMovement}
-        onViewLastAttack={feedback.review} />;
-    }
-    if (canChooseColor) return <MatchColorPicker claimedColors={claimedColors} isSubmitting={isSubmitting} onChoose={chooseColor} />;
-    if (!canRoll) return null;
+    const reviewLastAttack = feedback.hasResult ? feedback.review : undefined;
 
-    return (
-      <Button type='button' size='lg' onClick={roll} disabled={isSubmitting}>
-        {t(isSubmitting ? 'rolling' : 'roll')}
-      </Button>
-    );
+    switch (stage.kind) {
+      case DEFEND_THE_ATTACK_STAGE.chooseColor:
+        return <MatchColorPicker claimedColors={claimedColors} isSubmitting={pending.isSubmitting} onChoose={viewerMoves.chooseColor} />;
+      case DEFEND_THE_ATTACK_STAGE.waitingForColors:
+        return null;
+      case DEFEND_THE_ATTACK_STAGE.openingRoll:
+        return stage.canRoll && (
+          <ActionButton size='lg' isPending={pending.isRollingOpeningDie} pendingText={t('rolling')} onClick={viewerMoves.rollOpeningDie}>
+            {t('roll')}
+          </ActionButton>
+        );
+      case DEFEND_THE_ATTACK_STAGE.viewerPlacement:
+        return <ReinforcementPlacementControls remaining={placement.remaining} canUndo={placement.canUndo}
+          isSubmitting={actionsDisabled} isConfirming={pending.isPlacingReinforcements} undo={undoArmyChange}
+          confirm={placement.confirm} reviewLastAttack={reviewLastAttack} />;
+      case DEFEND_THE_ATTACK_STAGE.viewerMovement:
+        return <MatchMovementControls canUndo={movement.canUndo} isSubmitting={actionsDisabled} undo={undoArmyChange}
+          reviewLastAttack={reviewLastAttack} />;
+      case DEFEND_THE_ATTACK_STAGE.viewerAttack:
+      case DEFEND_THE_ATTACK_STAGE.otherPlacement:
+      case DEFEND_THE_ATTACK_STAGE.otherTurn:
+      case DEFEND_THE_ATTACK_STAGE.finished:
+        return <MatchCombatControls isExpanded={isExpanded} isCombatTurn={canAttack} isSubmitting={actionsDisabled}
+          hasAttackResult={feedback.hasResult} conqueredTerritory={canAttack && stage.conqueredThisTurn}
+          onBeginMovement={viewerMoves.startMovement} onViewLastAttack={feedback.review} />;
+    }
   }
 
   const boardSelection = canMove ? movement.boardSelection : attack.boardSelection;
@@ -179,32 +180,33 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
   );
   const viewerControls = renderViewerControls();
   const endTurnControl = (canAttack || canMove) && (
-    <MatchEndTurnButton movedArmies={movement.hasChanges} isMovementPhase={canMove} conqueredTerritory={conqueredTerritory}
-      isSubmitting={actionsDisabled} onFinish={finishTurn} />
+    <MatchEndTurnButton movedArmies={movement.hasChanges} isMovementPhase={canMove} conqueredTerritory={stage.conqueredThisTurn}
+      isSubmitting={actionsDisabled} isEndingTurn={pending.isEndingTurn} onFinish={viewerMoves.endTurn} />
   );
   const diceRoll = feedback.liveAttack && (
     <BoardDiceRoll key={feedback.liveAttack.revision} attack={feedback.liveAttack}
       isRolling={feedback.isRolling} playerColors={playerColors} />
   );
-  const showMissionInitially = canRoll && !match.openingRoll.rolls.some((roll) => roll.memberId === memberId);
+  const showMissionInitially = stage.kind === DEFEND_THE_ATTACK_STAGE.openingRoll && stage.canRoll
+    && !match.openingRoll.rolls.some((roll) => roll.memberId === memberId);
   const completedMission = match.winner?.memberId === memberId && !feedback.isRolling ? match.winner.mission : null;
   const assignedMission = match.mission;
   const currentMission = assignedMission && (completedMission ?? getActiveMission(assignedMission, memberId, boardTerritories));
-  const missionControl = assignedMission && currentMission && !isChoosingColors && (
+  const missionControl = assignedMission && currentMission && (
     <MatchMissionNotice key={memberId} assignedMission={assignedMission} currentMission={currentMission}
       players={players} showInitially={showMissionInitially} />
   );
   const exchangeCount = players.find((player) => player.memberId === memberId)?.exchangeCount ?? 0;
-  const cardExchange = canExchangeCards ? {
-    armies: getCardExchangeArmies(exchangeCount), isPending: isSubmitting, memberId,
-    territories: match.territories, submit: exchangeCards,
+  const cardExchange = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement && stage.canExchangeCards ? {
+    armies: getCardExchangeArmies(exchangeCount), isPending: pending.isExchangingCards, memberId,
+    territories: match.territories, submit: moves.exchangeCards,
   } : null;
   const viewerTools = !showVictoryDialog && !elimination.showDialog && (
     <div className='flex flex-wrap items-center gap-2'>
       {missionControl}
       <div className='flex items-center gap-2'>
         <MatchCards hand={match.cards.hand} stockCount={match.cards.stockCount} artwork={artwork.territories}
-          drawnCard={match.winner ? null : drawnCard} onDismissDraw={dismissDraw} exchange={cardExchange} />
+          drawnCard={match.winner ? null : drawnCard} onDismissDraw={dismissDrawnCard} exchange={cardExchange} />
         <CardExchangeInfo exchangeCount={exchangeCount} />
       </div>
     </div>
@@ -236,7 +238,8 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
       />
       <p role='status' className='sr-only'>{exchangeFeedback?.announcement}</p>
       {attack.preview && (
-        <MatchAttackDialog attack={attack.preview} players={players} isSubmitting={isSubmitting}
+        <MatchAttackDialog attack={attack.preview} players={players} isSubmitting={pending.isSubmitting}
+          isAttacking={pending.isAttacking}
           onConfirm={attack.confirmAttack} onDismiss={attack.dismissDialog}
           onCloseAutoFocus={showTerritories ? restoreTerritoryFocus : undefined} />
       )}

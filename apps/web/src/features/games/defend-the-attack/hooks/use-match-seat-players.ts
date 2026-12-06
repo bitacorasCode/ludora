@@ -40,5 +40,5 @@ export function useMatchSeatPlayers(match: DefendTheAttackMatchView, visibleTerr
   const playerColors = Object.fromEntries(players.flatMap(({ memberId, color }) => color ? [[memberId, color]] : []));
   const claimedColors = new Set(match.players.flatMap(({ color }) => color ? [color] : []));
 
-  return { players, playerColors, claimedColors, isChoosingColors: claimedColors.size < players.length };
+  return { players, playerColors, claimedColors };
 }

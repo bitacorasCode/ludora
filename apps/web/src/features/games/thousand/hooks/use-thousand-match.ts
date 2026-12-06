@@ -33,6 +33,8 @@ export function useThousandMatch(roomId: string, initialRoom: ThousandRoom) {
   const synced = (room.match?.gameId === THOUSAND_GAME_ID ? room.match : initialRoom.match).state;
   const match = localMatch && localMatch.revision > synced.revision ? localMatch : synced;
   const { viewer } = room;
+  const matchRef = { roomId, matchId: initialRoom.activeMatchId };
+  const turnRef = { ...matchRef, expectedRevision: match.revision };
   const { memberId } = viewer;
   const turnState = getThousandTurnState(match, memberId);
   const { canDrawForFirstPlayer, canDraw, isPlayStep, canLayDownInitial, canExtend } = turnState;
@@ -59,42 +61,42 @@ export function useThousandMatch(roomId: string, initialRoom: ThousandRoom) {
     if (!canDrawForFirstPlayer) return;
 
     submitMove({ move: THOUSAND_MOVE.firstPlayerDraw },
-      () => drawForFirstPlayer(roomId, initialRoom.activeMatchId, match.firstPlayerDraw.round, viewer));
+      () => drawForFirstPlayer({ ...matchRef, round: match.firstPlayerDraw.round }, viewer));
   }
 
   function draw(source: ThousandDrawSource) {
     if (!canDraw) return;
 
     submitMove({ move: THOUSAND_MOVE.draw, source },
-      () => drawThousandCards(roomId, initialRoom.activeMatchId, match.revision, source, viewer));
+      () => drawThousandCards({ ...turnRef, source }, viewer));
   }
 
   function discard(cardId: string, onDone: () => void) {
     if (!isPlayStep) return;
 
     submitMove({ move: THOUSAND_MOVE.discard },
-      () => discardThousandCard(roomId, initialRoom.activeMatchId, match.revision, cardId, viewer), onDone);
+      () => discardThousandCard({ ...turnRef, cardId }, viewer), onDone);
   }
 
   function layDownInitial(groups: string[][], onDone: () => void) {
     if (!canLayDownInitial) return;
 
     submitMove({ move: THOUSAND_MOVE.layDownInitial },
-      () => layDownInitialThousandMeld(roomId, initialRoom.activeMatchId, match.revision, groups, viewer), onDone);
+      () => layDownInitialThousandMeld({ ...turnRef, groups }, viewer), onDone);
   }
 
   function layDownGroup(cardIds: string[], onDone: () => void) {
     if (!canExtend) return;
 
     submitMove({ move: THOUSAND_MOVE.layDownGroup },
-      () => layDownThousandGroup(roomId, initialRoom.activeMatchId, match.revision, cardIds, viewer), onDone);
+      () => layDownThousandGroup({ ...turnRef, cardIds }, viewer), onDone);
   }
 
   function addToMeld(meldId: string, cardIds: string[], onDone: () => void) {
     if (!canExtend) return;
 
     submitMove({ move: THOUSAND_MOVE.addToMeld, meldId },
-      () => addToThousandMeld(roomId, initialRoom.activeMatchId, match.revision, meldId, cardIds, viewer), onDone);
+      () => addToThousandMeld({ ...turnRef, meldId, cardIds }, viewer), onDone);
   }
 
   return {

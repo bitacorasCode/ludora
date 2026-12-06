@@ -19,6 +19,8 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import { z } from 'zod';
 
+import { matchRequestSchema, matchTurnRequestSchema } from '@/features/games/schema';
+
 const territoryIdSchema = z.enum(DEFEND_THE_ATTACK_TERRITORY_IDS);
 const playerColorSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_COLORS) as DefendTheAttackColor[]);
 const continentIdSchema = z.enum(Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[]);
@@ -114,34 +116,24 @@ export const defendTheAttackMatchViewSchema = z.object({
     mission: missionSchema.nullable(),
 }) satisfies z.ZodType<DefendTheAttackMatchView>;
 
-const matchRequestSchema = z.object({
-    roomId: z.uuid(),
-    matchId: z.uuid(),
-});
-
-export const turnRequestSchema = matchRequestSchema.extend({
-    expectedRevision: revisionSchema,
-});
-
-export const attackRequestSchema = turnRequestSchema.extend(territoryPairSchema.shape);
-
-export const endTurnRequestSchema = turnRequestSchema.extend({
-    moves: z.array(territoryPairSchema.extend({ armies: z.int().positive() })),
-});
-
-export const openingColorSchema = matchRequestSchema.extend({
+export const chooseColorRequestSchema = matchRequestSchema.extend({
     color: playerColorSchema,
 });
 
-export const openingRollSchema = matchRequestSchema.extend({
+export const rollOpeningDieRequestSchema = matchRequestSchema.extend({
     round: z.int().positive(),
 });
 
-export const reinforcementPlacementSchema = turnRequestSchema.extend({
-    placements: z.array(territoryArmiesSchema)
-        .min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
+export const placeReinforcementsRequestSchema = matchTurnRequestSchema.extend({
+    placements: z.array(territoryArmiesSchema).min(1).max(DEFEND_THE_ATTACK_TERRITORY_IDS.length),
 });
 
-export const cardExchangeSchema = turnRequestSchema.extend({
+export const exchangeCardsRequestSchema = matchTurnRequestSchema.extend({
     cardIds: z.array(deckCardIdSchema).length(TERRITORY_CARD_SET_SIZE),
+});
+
+export const attackRequestSchema = matchTurnRequestSchema.extend(territoryPairSchema.shape);
+
+export const endTurnRequestSchema = matchTurnRequestSchema.extend({
+    moves: z.array(territoryPairSchema.extend({ armies: z.int().positive() })),
 });

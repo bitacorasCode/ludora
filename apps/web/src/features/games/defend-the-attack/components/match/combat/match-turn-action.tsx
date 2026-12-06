@@ -1,16 +1,20 @@
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, useRef, useState } from 'react';
 
+import { ActionButton } from '@/components/buttons';
 import { ConfirmationDialog } from '@/components/overlays';
-import { Button } from '@/components/ui';
+import type { Button } from '@/components/ui';
 
 type MatchTurnActionProps = Pick<ComponentProps<typeof Button>, 'variant' | 'className' | 'disabled'> & {
   label: string;
+  /** True while the action's request runs. */
+  isPending?: boolean;
+  pendingLabel?: string;
   confirm?: { title: string; description: string; actionLabel: string };
   onAction: () => void;
 };
 
-export function MatchTurnAction({ label, confirm, onAction, ...button }: MatchTurnActionProps) {
+export function MatchTurnAction({ label, isPending = false, pendingLabel, confirm, onAction, ...button }: MatchTurnActionProps) {
   const actions = useTranslations('Common.actions');
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -27,7 +31,9 @@ export function MatchTurnAction({ label, confirm, onAction, ...button }: MatchTu
 
   return (
     <>
-      <Button ref={trigger} type='button' onClick={requestAction} {...button}>{label}</Button>
+      <ActionButton ref={trigger} isPending={isPending} pendingText={pendingLabel} onClick={requestAction} {...button}>
+        {label}
+      </ActionButton>
       {confirm && (
         <ConfirmationDialog open={open} onOpenChange={setOpen} title={confirm.title}
           description={confirm.description} confirmText={confirm.actionLabel} cancelText={actions('cancel')}

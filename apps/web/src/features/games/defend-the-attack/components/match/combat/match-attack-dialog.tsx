@@ -3,6 +3,7 @@
 import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
+import { ActionButton } from '@/components/buttons';
 import { ContentDialog } from '@/components/overlays';
 import { Button } from '@/components/ui';
 
@@ -13,12 +14,15 @@ type MatchAttackDialogProps = {
   attack: AttackPreview;
   players: MatchSeatPlayer[];
   isSubmitting: boolean;
+  isAttacking: boolean;
   onConfirm: () => void;
   onDismiss: () => void;
   onCloseAutoFocus?: (event: Event) => void;
 };
 
-export function MatchAttackDialog({ attack, players, isSubmitting, onConfirm, onDismiss, onCloseAutoFocus }: MatchAttackDialogProps) {
+export function MatchAttackDialog({
+  attack, players, isSubmitting, isAttacking, onConfirm, onDismiss, onCloseAutoFocus,
+}: MatchAttackDialogProps) {
   const t = useTranslations('DefendTheAttack.combat');
   const territories = useTranslations('DefendTheAttack.territories');
   const actions = useTranslations('Common.actions');
@@ -65,9 +69,9 @@ export function MatchAttackDialog({ attack, players, isSubmitting, onConfirm, on
         <Button type='button' variant='outline' onClick={onDismiss} disabled={isSubmitting}>
           {actions('cancel')}
         </Button>
-        <Button type='button' onClick={onConfirm} disabled={isSubmitting}>
-          {t(isSubmitting ? 'rolling' : 'confirm')}
-        </Button>
+        <ActionButton isPending={isAttacking} pendingText={t('rolling')} disabled={isSubmitting} onClick={onConfirm}>
+          {t('confirm')}
+        </ActionButton>
       </div>
     </ContentDialog>
   );
