@@ -281,6 +281,8 @@ the same URL. The stream:
 - sends `match.updated` events with `{ matchId, revision }` and the revision as
   the event ID, never match state; each player then reads their own view;
 - allows five open streams per member and is rate limited per client IP.
+- closes every open stream when the API shuts down, so the HTTP server can stop
+  and clients reconnect to the next instance.
 
 Automated coverage of the notification, the listener's reconnection, ticket
 issuance and verification, and the stream's filtering, membership checks, and

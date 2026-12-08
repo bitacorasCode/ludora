@@ -1,6 +1,6 @@
 import { EVENT_PING_INTERVAL_MS, EVENT_TYPE, type MatchUpdatedEvent } from '@ludora/contracts/events';
-import { HttpException, HttpStatus, Injectable, type MessageEvent } from '@nestjs/common';
-import { concatMap, filter, finalize, interval, map, merge, type Observable, share, takeUntil, takeWhile } from 'rxjs';
+import { HttpException, HttpStatus, Injectable, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
+import { concatMap, filter, finalize, interval, map, merge, type Observable, share, Subject, takeUntil, takeWhile } from 'rxjs';
 
 import { MatchEventsListener } from '../games/shared/match-events.listener.js';
 import { RoomsService } from '../rooms/rooms.service.js';
@@ -10,8 +10,9 @@ import { EventTicketService } from './event-ticket.service.js';
 const MAX_STREAMS_PER_MEMBER = 5;
 
 @Injectable()
-export class EventStreamService {
+export class EventStreamService implements OnModuleDestroy {
     private readonly openStreams = new Map<string, number>();
+    private readonly shutdown = new Subject<void>();
 
     constructor(
         private readonly tickets: EventTicketService,
@@ -44,9 +45,15 @@ export class EventStreamService {
         );
 
         return merge(matchUpdates, pings).pipe(
-            takeUntil(membershipLost),
+            takeUntil(merge(membershipLost, this.shutdown)),
             finalize(() => this.releaseStream(memberId)),
         );
+    }
+
+    // An open stream never ends on its own, so the HTTP server would wait for it forever on shutdown.
+    onModuleDestroy() {
+        this.shutdown.next();
+        this.shutdown.complete();
     }
 
     private releaseStream(memberId: string) {
