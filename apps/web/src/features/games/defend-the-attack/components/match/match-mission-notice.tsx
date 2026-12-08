@@ -1,6 +1,6 @@
 'use client';
 
-import { DEFEND_THE_ATTACK_MISSION_KIND, type DefendTheAttackMission } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_MISSION_KIND } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -8,16 +8,16 @@ import { ContentDialog, ContentDialogClose } from '@/components/overlays';
 import { Button } from '@/components/ui';
 
 import { useMatchMissionText } from '../../hooks/use-match-mission-text';
+import type { ViewerMission } from '../../viewer-mission';
 import type { MatchSeatPlayer } from './match-seat';
 
 type MatchMissionNoticeProps = {
-  assignedMission: DefendTheAttackMission;
-  currentMission: DefendTheAttackMission;
+  mission: ViewerMission;
   players: readonly MatchSeatPlayer[];
-  showInitially: boolean;
 };
 
-export function MatchMissionNotice({ assignedMission, currentMission, players, showInitially }: MatchMissionNoticeProps) {
+export function MatchMissionNotice({ mission, players }: MatchMissionNoticeProps) {
+  const { assigned: assignedMission, current: currentMission, showInitially } = mission;
   const t = useTranslations('DefendTheAttack.missions');
   const describeMission = useMatchMissionText(players);
   const actions = useTranslations('Common.actions');
