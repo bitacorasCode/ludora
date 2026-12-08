@@ -13,6 +13,7 @@ import { API_ERROR_CODES, HTTP_STATUS } from '@/lib/api/constants';
 import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 
 import { loadRoomRoster } from '../client/load-room-roster';
+import { isSameRoomDetails } from '../room-changes';
 import type { RoomDetails } from '../schema';
 
 const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
@@ -66,7 +67,11 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
           return;
         }
 
-        setUpdate({ initialRoster, roster });
+        // Keeping the current object when nothing changed spares the match screen a re-render.
+        setUpdate((current) => {
+          const known = current?.initialRoster === initialRoster ? current.roster : initialRoster;
+          return isSameRoomDetails(known, roster) ? current : { initialRoster, roster };
+        });
       }
 
       if (result?.status === OPERATION_STATUS.error) {
