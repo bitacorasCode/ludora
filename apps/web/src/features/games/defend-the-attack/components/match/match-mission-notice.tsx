@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ContentDialog, ContentDialogClose } from '@/components/overlays';
 import { Button } from '@/components/ui';
 
-import { useMatchMissionText } from '../../hooks/use-match-mission-text';
+import { useMatchMissionText } from '../../hooks/match/use-match-mission-text';
 import type { ViewerMission } from '../../viewer-mission';
 import type { MatchSeatPlayer } from './match-seat';
 

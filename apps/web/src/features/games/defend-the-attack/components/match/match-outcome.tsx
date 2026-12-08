@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import type { RefObject } from 'react';
 
-import { MATCH_OUTCOME, type MatchOutcomeDialog as MatchOutcomeDialogState } from '../../hooks/use-match-outcome';
+import { MATCH_OUTCOME, type MatchOutcomeDialog as MatchOutcomeDialogState } from '../../hooks/match/use-match-outcome';
 import { MatchOutcomeDialog } from './match-outcome-dialog';
 
 type MatchOutcomeProps = {

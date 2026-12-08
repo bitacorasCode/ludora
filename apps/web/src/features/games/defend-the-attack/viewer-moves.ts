@@ -1,6 +1,6 @@
 import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
 
-import type { BoardInteraction } from './hooks/use-board-interaction';
+import type { BoardInteraction } from './hooks/board/use-board-interaction';
 import type { useDefendTheAttackMatch } from './hooks/use-defend-the-attack-match';
 
 type MatchMoves = ReturnType<typeof useDefendTheAttackMatch>['moves'];

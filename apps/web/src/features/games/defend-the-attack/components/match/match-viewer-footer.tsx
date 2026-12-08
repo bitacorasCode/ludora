@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { OpeningSeatDie } from '../opening/opening-seat-die';
 import { MatchSeat, type MatchSeatPlayer } from './match-seat';
-import { OpeningSeatDie } from './opening-seat-die';
 
 type MatchViewerFooterProps = {
   viewer?: MatchSeatPlayer;

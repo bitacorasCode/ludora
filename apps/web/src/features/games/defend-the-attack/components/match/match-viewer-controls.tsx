@@ -3,14 +3,14 @@ import { useTranslations } from 'next-intl';
 
 import { ActionButton } from '@/components/buttons';
 
-import type { BoardInteraction } from '../../hooks/use-board-interaction';
+import type { BoardInteraction } from '../../hooks/board/use-board-interaction';
 import type { DefendTheAttackPendingState } from '../../moves';
 import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage } from '../../stage';
 import type { DefendTheAttackViewerMoves } from '../../viewer-moves';
-import { MatchCombatControls } from './combat/match-combat-controls';
-import { MatchMovementControls } from './combat/match-movement-controls';
-import { MatchColorPicker } from './match-color-picker';
-import { ReinforcementPlacementControls } from './reinforcement-placement-controls';
+import { MatchColorPicker } from '../opening/match-color-picker';
+import { MatchCombatControls } from '../turn/match-combat-controls';
+import { MatchMovementControls } from '../turn/match-movement-controls';
+import { ReinforcementPlacementControls } from '../turn/reinforcement-placement-controls';
 
 type MatchViewerControlsProps = {
   stage: DefendTheAttackStage;

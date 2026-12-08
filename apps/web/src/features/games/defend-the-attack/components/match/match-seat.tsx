@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { PlayerChip } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
-import { OpeningSeatDie } from './opening-seat-die';
+import { OpeningSeatDie } from '../opening/opening-seat-die';
 import { PlayerColorDot } from './player-color-dot';
 
 export type MatchSeatPlayer = {

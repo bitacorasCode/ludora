@@ -2,19 +2,19 @@
 
 import { getCardExchangeArmies } from '@ludora/contracts/games/defend-the-attack';
 
-import type { CardExchangeOptions } from '../components/match/cards/match-card-hand';
+import type { CardExchangeOptions } from '../components/cards/match-card-hand';
 import { findPlayer, getMatchSeats } from '../components/match/match-seats';
 import { DEFEND_THE_ATTACK_STAGE } from '../stage';
 import type { DefendTheAttackRoom } from '../types';
 import { getViewerMission } from '../viewer-mission';
 import { createViewerMoves } from '../viewer-moves';
-import { useBoardInteraction } from './use-board-interaction';
-import { useCardExchangeFeedback } from './use-card-exchange-feedback';
+import { useBoardInteraction } from './board/use-board-interaction';
+import { useMatchBoardView } from './board/use-match-board-view';
+import { useMatchOutcome } from './match/use-match-outcome';
+import { useMatchSeatPlayers } from './match/use-match-seat-players';
+import { useMatchStatusText } from './match/use-match-status-text';
+import { useCardExchangeFeedback } from './turn/use-card-exchange-feedback';
 import { useDefendTheAttackMatch } from './use-defend-the-attack-match';
-import { useMatchBoardView } from './use-match-board-view';
-import { useMatchOutcome } from './use-match-outcome';
-import { useMatchSeatPlayers } from './use-match-seat-players';
-import { useMatchStatusText } from './use-match-status-text';
 
 /**
  * Everything the match screen needs: the synced match and its stage, what the viewer is
