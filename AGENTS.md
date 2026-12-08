@@ -124,8 +124,14 @@
   return a per-viewer view.
 - Apply each move through `MatchStateService.applyMove` with the game's
   `MatchGame` (`gameId`, `isFinished`, `toView`). It locks the room, rejects
-  finished matches, stores the result, and records the finish. Game rules
-  check `expectedRevision` and the turn.
+  finished matches, stores the result, records the finish, and notifies the
+  room's event stream. Game rules check `expectedRevision` and the turn. Keep
+  every state change on this path and raise `revision` with each one; clients
+  rely on the notice and the revision to refresh.
+- Events only say what changed (IDs and revision), never state or hidden
+  information; each player reads their own view afterwards. `GET /events` is
+  the only route browsers call directly; keep every other route behind the
+  internal request guard.
 - Keep `features/rooms` game-agnostic. Put a game's server actions and API
   calls in its feature. Each action sends its move through a helper in
   `<game>/server/` that calls `sendValidatedMatchMove`, which validates the

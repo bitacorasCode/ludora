@@ -61,6 +61,7 @@ is not automatically the API configuration.
 | `INTERNAL_API_SECRET`       | Exactly 64 hexadecimal characters, matching the web server's value. Authenticates forwarded client-IP metadata. |
 | `EMAIL_VERIFICATION_SECRET` | Independent 64-character hexadecimal secret used to derive and hash verification codes.                         |
 | `PASSWORD_RESET_URL`        | Trusted web reset-page URL without a query or fragment. Locally: `http://localhost:3000/reset-password`.        |
+| `WEB_ORIGIN`                | Origin of the web app, the only one allowed to open `GET /events` from a browser. Required in production; defaults to `http://localhost:3000` elsewhere. |
 | `MAIL_PROVIDER`             | Required provider selector: `smtp` for Mailpit or `resend` for real delivery. Independent of `NODE_ENV`.          |
 | `SMTP_HOST`                 | SMTP host; local Mailpit uses `127.0.0.1`.                                                                      |
 | `SMTP_PORT`                 | SMTP port; local Mailpit uses `1025`.                                                                           |
@@ -172,6 +173,9 @@ There is no global URL prefix. Bodies are JSON. Protected routes require
 | `POST` | `/rooms/:roomId/leave/guest` | Internal. Removes the guest membership using `memberId` and `guestCredential` (`200`).                             |
 | `POST` | `/rooms/:roomId/presence`    | Records a heartbeat for the authenticated `memberId` and returns `{ accepted: true }` (`200`).                       |
 | `POST` | `/rooms/:roomId/presence/guest` | Internal. Records a heartbeat for `memberId` using its `guestCredential` (`200`).                                  |
+| `POST` | `/rooms/:roomId/events/ticket` | Issues a one-hour ticket for the authenticated `memberId` to open the event stream. Returns `{ ticket, expiresAt }` (`200`). |
+| `POST` | `/rooms/:roomId/events/ticket/guest` | Internal. Issues the same ticket using the guest's `guestCredential` (`200`). |
+| `GET`  | `/events?ticket=` | Browser-facing event stream (`text/event-stream`) for the ticket's room. See [Match events](#match-events). |
 | `POST` | `/rooms/:roomId/host`        | The current host can transfer ownership using `memberId` and a registered `targetMemberId` in the same room (`200`). |
 | `POST` | `/rooms/:roomId/kick`        | The current host can remove and block a member using `memberId` and `targetMemberId` (`200`).                          |
 | `POST` | `/rooms/:roomId/invite/rotate` | The current host can replace the invitation link using `memberId` and the current `inviteCode` (`200`).                    |
@@ -257,6 +261,30 @@ references against the guest credential. Room reads accept an optional
 `matchId` query parameter. Authorized viewers receive `410 Gone` with a
 specific error code for a closed room. Finished matches stay readable so
 players can review the result.
+
+### Match events
+
+Every accepted move runs `pg_notify('match_updates', { roomId, matchId, revision })`
+inside its transaction, so PostgreSQL delivers the notice only when the move
+commits. `MatchEventsListener` holds one dedicated `pg` connection with `LISTEN`
+and reconnects with backoff; notices sent while it is disconnected are lost, and
+clients catch up from the match revision.
+
+The browser opens `GET /events?ticket=…` directly on the API. Next issues the
+ticket through the internal ticket routes after the API checks the membership.
+The ticket is a JWT with its own audience (`ludora-events`), carries only
+`roomId` and `memberId`, and lasts one hour so `EventSource` can reconnect with
+the same URL. The stream:
+
+- rechecks the membership on connection and on a `ping` every 25 seconds, and
+  closes once the member leaves or is removed;
+- sends `match.updated` events with `{ matchId, revision }` and the revision as
+  the event ID, never match state; each player then reads their own view;
+- allows five open streams per member and is rate limited per client IP.
+
+Automated coverage of the notification, the listener's reconnection, ticket
+issuance and verification, and the stream's filtering, membership checks, and
+CORS is deferred until requested.
 
 Each game's moves live under `/rooms/:roomId/match/<gameId>`, so games never
 share a route. Each `room_matches` row records its `game_id`, and its `state`
@@ -496,9 +524,11 @@ unique-constraint conflicts into `409` responses, distinguishing nickname and em
 `InternalRequestGuard` is registered globally with `APP_GUARD`. Every route
 rejects requests without the internal secret with `403 Forbidden` and
 `INTERNAL_REQUEST_UNTRUSTED`, so only the Next server can call the API. A route
-opts out with `@AllowDirectAccess()`; today only `GET /health` does, for the
-platform health check. Global guards run before controller guards, so untrusted
-requests are rejected before rate-limit writes or session lookups.
+opts out with `@AllowDirectAccess()`; today `GET /health` does, for the
+platform health check, and `GET /events`, which browsers open with a ticket.
+CORS is enabled only for `/events` and only for `WEB_ORIGIN`. Global guards run
+before controller guards, so untrusted requests are rejected before rate-limit
+writes or session lookups.
 
 Authentication, profile, and room controllers apply `RateLimitGuard`. Policies are defined
 in `src/config/rate-limit.ts`; a `429` response includes `RATE_LIMIT_EXCEEDED` and
@@ -651,7 +681,10 @@ Ludora runs the API and PostgreSQL on Render and Next on Vercel. Set
 both services share a region and account. Keep production credentials on their
 respective hosts. Set `PASSWORD_RESET_URL` to the public HTTPS reset route.
 Both hosts need the same `INTERNAL_API_SECRET`. JWT and verification secrets
-stay with Nest. [Render Postgres connection options](https://render.com/docs/postgresql-creating-connecting#connect-to-your-database)
+stay with Nest. Set `WEB_ORIGIN` to the public web origin; browsers connect to
+the API directly only for the event stream. `LISTEN` needs a direct database
+connection, which Render's internal URL provides; a transaction-mode pooler would
+break it. [Render Postgres connection options](https://render.com/docs/postgresql-creating-connecting#connect-to-your-database)
 
 The service settings are declared in the root [`render.yaml`](../../render.yaml)
 Blueprint: the `ludora-api` web service in Ohio with its build and start commands,

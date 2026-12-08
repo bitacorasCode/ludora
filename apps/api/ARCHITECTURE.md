@@ -77,6 +77,21 @@ To add a game, register its catalog entry and module and wire its service in
 `RoomMatchesService`. Describe its state with a `MatchGame` and keep its action
 endpoints and rules in the new game module.
 
+`MatchStateService.applyMove` also emits a `match_updates` notification inside
+the move's transaction, so every game publishes changes without extra code.
+`MatchEventsListener`, exported by `MatchStateModule`, keeps a dedicated `pg`
+connection with `LISTEN`; Prisma's pooled connections cannot hold a subscription.
+
+`EventsModule` owns the browser-facing event stream. `EventTicketService` signs
+room tickets with `JwtService` under its own audience, `EventsController` issues
+them through internal routes after `RoomsService.assertMember`, and
+`EventStreamService` turns listener notices for the ticket's room into
+server-sent events. `GET /events` is the only route browsers call directly, so it
+is the only one with `@AllowDirectAccess()` besides `/health`, and `main.ts`
+limits CORS to it. Events never carry match state: they tell players to read
+their own view through the usual authenticated routes. Chat and lobby events can
+join the same stream later.
+
 Automated coverage of module wiring and the composed room and match responses
 is deferred until requested.
 

@@ -428,7 +428,19 @@ allows a guest to reload a room with the same membership.
 The lobby loads an initial roster on the server. While the lobby is visible,
 the browser fetches the roster every eight seconds and updates the list in
 place. Polling pauses in a hidden tab and resumes when the tab becomes visible.
-The roster endpoint checks room membership on each request.
+The roster endpoint checks room membership on each request. Responses that match
+the current room, including the match revision, keep the current state, so an
+unchanged poll does not re-render the page.
+
+During a match the browser also opens the API's event stream. The
+`connectRoomEvents` Server Action asks the API for a ticket and returns the
+stream URL, built from `API_URL`, so the browser needs no extra configuration.
+Each `match.updated` event, and each (re)connection, triggers an immediate room
+read; updates that arrive during a read queue a single extra read. While the
+stream is connected, polling slows to every 30 seconds as a safety net; when it
+drops, the room is read at once and polling returns to every two seconds. A
+refused stream, such as one with an expired ticket, requests a new URL with
+backoff. Automated coverage of the stream client is deferred until requested.
 
 The lobby sends a presence heartbeat every 30 seconds and when the tab becomes
 visible. Presence is separate from roster polling and continues in a hidden tab
@@ -541,7 +553,7 @@ An attack that also decides the winner shows the final result dialog.
 **Territory view** provides searchable territory details, a continent filter,
 and keyboard-operable controls for reinforcements, attacks, and movement.
 It shares the same turn controls and rules as the map. Board and turn updates
-continue polling while the match is visible. Automated coverage of combat,
+arrive through the room's event stream, with polling as a fallback. Automated coverage of combat,
 start-of-turn reinforcement, continent bonuses, card draws and exchanges, movement, and
 mission victory is deferred until requested, along with full screen-reader
 coverage of the territory view.
@@ -570,8 +582,8 @@ started. Afterwards
 the viewer's groups take that place, and players can lay down a selected group
 or use **Add here** on any group on the table that the selection fits. A turn
 ends by discarding one selected card. The match announces the winner when
-someone runs out of cards. The table refreshes through the same room polling as
-the board game. Automated Thousand coverage is deferred until requested.
+someone runs out of cards. The table refreshes through the same event stream and
+polling fallback as the board game. Automated Thousand coverage is deferred until requested.
 
 Card games share their table pieces through `features/games/cards`: card backs,
 piles, hidden hands, pressable cards, card selection, and the deal animation,

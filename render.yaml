@@ -50,6 +50,9 @@ services:
         sync: false
       - key: PASSWORD_RESET_URL
         sync: false
+      # Public origin of the web app, the only origin allowed to open the event stream.
+      - key: WEB_ORIGIN
+        sync: false
       - key: MAIL_PROVIDER
         sync: false
       - key: MAIL_FROM
