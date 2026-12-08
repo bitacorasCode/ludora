@@ -25,12 +25,12 @@ export function MatchDie({ value, compact = false, className, borderColor }: Mat
 
   return (
     <div role='img' aria-label={t('dieResult', { value })}
-      className={cn('grid grid-cols-3 grid-rows-3 place-items-center border border-[#cbd8d1] bg-[#f7f5f0] shadow-sm',
+      className={cn('grid grid-cols-3 grid-rows-3 place-items-center border border-defend-board-die-border bg-defend-board-paper shadow-sm',
         compact ? 'size-6 rounded-md p-0.5' : 'size-10 rounded-lg p-1.5', className)}
       style={borderColor ? { borderColor } : undefined}>
       {DIE_GRID.map((cell) => (
         <span key={cell} className={DIE_PIPS[value].includes(cell)
-          ? cn('rounded-full bg-[#17272d]', compact ? 'size-1' : 'size-1.5')
+          ? cn('rounded-full bg-defend-board-ink', compact ? 'size-1' : 'size-1.5')
           : undefined} />
       ))}
     </div>

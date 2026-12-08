@@ -1,6 +1,5 @@
 'use client';
 
-import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import { ActionButton } from '@/components/buttons';
@@ -8,7 +7,10 @@ import { ContentDialog } from '@/components/overlays';
 import { Button } from '@/components/ui';
 
 import type { AttackPreview } from '../../../hooks/use-match-attack';
+import { useTerritoryName } from '../../../hooks/use-territory-name';
 import type { MatchSeatPlayer } from '../match-seat';
+import { findPlayer } from '../match-seats';
+import { PlayerColorDot } from '../player-color-dot';
 
 type MatchAttackDialogProps = {
   attack: AttackPreview;
@@ -24,15 +26,11 @@ export function MatchAttackDialog({
   attack, players, isSubmitting, isAttacking, onConfirm, onDismiss, onCloseAutoFocus,
 }: MatchAttackDialogProps) {
   const t = useTranslations('DefendTheAttack.combat');
-  const territories = useTranslations('DefendTheAttack.territories');
+  const territoryName = useTerritoryName();
   const actions = useTranslations('Common.actions');
 
-  function territoryName(id: DefendTheAttackTerritoryId) {
-    return territories(id).replaceAll('\n', ' ');
-  }
-
-  const attacker = players.find(({ memberId }) => memberId === attack.attacker.memberId);
-  const defender = players.find(({ memberId }) => memberId === attack.defender.memberId);
+  const attacker = findPlayer(players, attack.attacker.memberId);
+  const defender = findPlayer(players, attack.defender.memberId);
   const sides = [
     { label: t('attacker'), territory: territoryName(attack.fromTerritoryId), player: attacker, side: attack.attacker },
     { label: t('defender'), territory: territoryName(attack.toTerritoryId), player: defender, side: attack.defender },
@@ -52,8 +50,7 @@ export function MatchAttackDialog({
           <div key={side.memberId} className='grid gap-2 p-3 min-[360px]:grid-cols-[minmax(0,1fr)_auto] min-[360px]:items-center'>
             <div className='min-w-0 space-y-1'>
               <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-                <span aria-hidden='true' className='size-2.5 shrink-0 rounded-full border border-foreground/20'
-                  style={{ backgroundColor: player?.color ?? undefined }} />
+                <PlayerColorDot color={player?.color} />
                 <span className='min-w-0 wrap-break-word'>{t('sideLabel', { role: label, name: player?.name ?? '' })}</span>
               </div>
               <p className='text-sm font-semibold'>{territory}</p>

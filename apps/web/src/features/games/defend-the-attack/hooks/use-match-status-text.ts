@@ -2,6 +2,7 @@ import { DEFEND_THE_ATTACK_TURN_STEP, type DefendTheAttackMatchView, REINFORCEME
 import { useTranslations } from 'next-intl';
 
 import type { MatchSeatPlayer } from '../components/match/match-seat';
+import { findPlayer } from '../components/match/match-seats';
 import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage } from '../stage';
 import { useMatchMissionText } from './use-match-mission-text';
 import type { useReinforcementPlacement } from './use-reinforcement-placement';
@@ -31,7 +32,7 @@ export function useMatchStatusText({
   const describeMission = useMatchMissionText(players);
 
   function findName(playerId: string) {
-    return players.find((player) => player.memberId === playerId)?.name ?? '';
+    return findPlayer(players, playerId)?.name ?? '';
   }
 
   const winner = stage.kind === DEFEND_THE_ATTACK_STAGE.finished ? stage.winner : null;

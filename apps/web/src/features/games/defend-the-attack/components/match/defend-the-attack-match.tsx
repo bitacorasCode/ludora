@@ -49,6 +49,7 @@ export function DefendTheAttackMatch({ roomId, room, artwork }: DefendTheAttackM
           playerColors={seats.playerColors} exchange={exchangeFeedback} />
         <MatchViewerFooter
           viewer={seats.viewer}
+          isExpanded={isExpanded}
           controls={<MatchViewerControls stage={stage} pending={pending} board={board} claimedColors={seats.claimedColors}
             isExpanded={isExpanded} moves={moves} />}
           tools={!outcome.isDialogOpen && (

@@ -17,12 +17,13 @@ type MatchStatusAreaProps = {
 export function MatchStatusArea({ statusRef, status, statusDetail, isExpanded, showTerritories, children }: MatchStatusAreaProps) {
   return (
     <div className={cn(
-      'match-table-status',
       'pointer-events-none z-10 col-span-full flex w-[calc(100%-1rem)] flex-col items-center gap-2 self-end justify-self-center lg:col-span-1 lg:col-start-2',
+      showTerritories ? 'row-[status]' : 'row-[board]',
       !isExpanded && !showTerritories && 'mb-2',
     )}>
       {children}
-      <MatchStatus ref={statusRef} tabIndex={-1} className='match-table-status-text'>
+      <MatchStatus ref={statusRef} tabIndex={-1}
+        className='short-landscape:group-data-[attack-review]/board:group-data-[board-expanded]/board:max-w-(--attack-review-width)'>
         <span className='block'>{status}</span>
         {statusDetail && <span className='block text-xs text-muted-foreground'>{statusDetail}</span>}
       </MatchStatus>

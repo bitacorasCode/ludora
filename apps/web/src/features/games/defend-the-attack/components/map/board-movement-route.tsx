@@ -1,6 +1,6 @@
 import type { DefendTheAttackTerritoryId } from '@ludora/contracts/games/defend-the-attack';
 
-import { type BoardArtwork, NEIGHBOR_STROKE } from './board-map-config';
+import { BOARD_COLORS, type BoardArtwork, NEIGHBOR_STROKE } from './board-map-config';
 
 const ROUTE_ENDPOINT_RADIUS = 15;
 
@@ -27,7 +27,7 @@ export function BoardMovementRoute({ route, artwork }: BoardMovementRouteProps) 
     <g aria-hidden='true' fill='none' pointerEvents='none' strokeLinecap='round'>
       {segments.map(({ to, sea, path }) => (
         <g key={to}>
-          <path d={path} stroke='#f7f5f0' strokeWidth={6} vectorEffect='non-scaling-stroke' />
+          <path d={path} stroke={BOARD_COLORS.paper} strokeWidth={6} vectorEffect='non-scaling-stroke' />
           <path d={path} stroke={NEIGHBOR_STROKE} strokeWidth={2.5}
             strokeDasharray={sea ? '4 4' : undefined} vectorEffect='non-scaling-stroke' />
         </g>

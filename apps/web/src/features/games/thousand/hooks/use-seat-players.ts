@@ -1,7 +1,8 @@
 'use client';
 
 import { THOUSAND_MATCH_PHASE, type ThousandMatchView } from '@ludora/contracts/games/thousand';
-import { useTranslations } from 'next-intl';
+
+import { useMemberName } from '@/features/rooms/hooks/use-member-name';
 
 import type { ThousandSeatPlayer } from '../types';
 
@@ -10,7 +11,7 @@ import type { ThousandSeatPlayer } from '../types';
  * seats keep their first-player cards and only the winner's stays bright.
  */
 export function useSeatPlayers(match: ThousandMatchView, isRevealingFirstPlayer: boolean): ThousandSeatPlayer[] {
-  const guests = useTranslations('Rooms.members');
+  const memberName = useMemberName();
   const { firstPlayerDraw, dealerId, turn } = match;
   const isDrawingFirstPlayer = match.phase === THOUSAND_MATCH_PHASE.firstPlayerDraw || isRevealingFirstPlayer;
 
@@ -21,9 +22,7 @@ export function useSeatPlayers(match: ThousandMatchView, isRevealingFirstPlayer:
 
     return {
       memberId: player.memberId,
-      name: player.guestNumber === null
-        ? player.name ?? guests('guest')
-        : guests('guestAlias', { number: player.guestNumber }),
+      name: memberName(player),
       handCount: player.handCount,
       isDealer: player.memberId === dealerId,
       isTurn: player.memberId === turn?.memberId,

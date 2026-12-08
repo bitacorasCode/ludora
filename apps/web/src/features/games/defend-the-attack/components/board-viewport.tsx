@@ -33,16 +33,16 @@ export function BoardViewport({
     : `${zoom * 100}%`;
   const frameClasses = isExpanded ? 'relative h-full' : 'grid min-w-0 gap-2 lg:contents';
   const viewportClasses = cn(
-    'match-table-map relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-[#edf0eb] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+    'relative min-h-64 w-full min-w-0 overflow-auto rounded-2xl border border-border bg-defend-board-sea outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
     isExpanded
       ? 'h-full min-h-0 rounded-none border-0 [container-type:size] [--board-overlay-space:0px] landscape:[--board-overlay-space:8rem] lg:landscape:[--board-overlay-space:6rem]'
-      : bonuses && 'max-sm:min-h-96',
+      : cn(bonuses && 'max-sm:min-h-96', 'max-lg:group-data-[attack-review]/board:min-h-112'),
     canZoomOut && 'cursor-grab overscroll-contain active:cursor-grabbing',
   );
   const headingClasses = isExpanded
     ? 'pointer-events-none absolute inset-x-2 top-2 z-20 sm:inset-x-4'
-    : 'pointer-events-none relative z-10 match-table-viewport-controls lg:col-start-2 lg:self-end';
-  const viewportFrame = isExpanded ? 'relative h-full' : 'match-table-viewport relative min-w-0 lg:col-start-2';
+    : 'pointer-events-none relative z-10 lg:col-start-2 lg:row-[opponents] lg:self-end';
+  const viewportFrame = isExpanded ? 'relative h-full' : 'relative min-w-0 lg:col-start-2 lg:row-[board]';
   const contentClasses = cn('mx-auto grid min-h-full content-center', bonuses && 'max-sm:pb-48');
 
   function toggleExpand() {
@@ -79,7 +79,14 @@ export function BoardViewport({
             <div ref={mapRef} className='select-none'>{children}</div>
           </div>
         </div>
-        {bonuses && <div className='match-table-viewport-bonuses pointer-events-none absolute start-2 bottom-16 z-10 sm:bottom-10'>{bonuses}</div>}
+        {bonuses && (
+          <div className={cn(
+            'pointer-events-none absolute start-2 bottom-16 z-10 text-defend-board-accent defend-board-halo sm:bottom-10',
+            'max-lg:group-data-[attack-review]/board:top-2 max-lg:group-data-[attack-review]/board:bottom-auto',
+          )}>
+            {bonuses}
+          </div>
+        )}
       </div>
     </div>
   );

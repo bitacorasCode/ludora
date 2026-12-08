@@ -2,6 +2,7 @@ import { DEFEND_THE_ATTACK_MISSION_KIND, type DefendTheAttackMission,INITIAL_TER
 import { useTranslations } from 'next-intl';
 
 import type { MatchSeatPlayer } from '../components/match/match-seat';
+import { findPlayer } from '../components/match/match-seats';
 
 export function useMatchMissionText(players: readonly MatchSeatPlayer[]) {
   const t = useTranslations('DefendTheAttack.missions');
@@ -18,7 +19,7 @@ export function useMatchMissionText(players: readonly MatchSeatPlayer[]) {
       }
       case DEFEND_THE_ATTACK_MISSION_KIND.elimination: {
         const color = colors(mission.targetColor);
-        const player = players.find(({ memberId }) => memberId === mission.targetMemberId);
+        const player = findPlayer(players, mission.targetMemberId);
         return player ? t('eliminationPlayer', { name: player.name, color }) : t('elimination', { color });
       }
       case DEFEND_THE_ATTACK_MISSION_KIND.territories:

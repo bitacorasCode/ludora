@@ -1,7 +1,7 @@
 import { DEFEND_THE_ATTACK_CONTINENTS } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
-import type { BoardArtwork } from './board-map-config';
+import { BOARD_COLORS,type BoardArtwork } from './board-map-config';
 
 const territories = Object.values(DEFEND_THE_ATTACK_CONTINENTS).flat();
 const LABEL_LINE_HEIGHT = 16;
@@ -19,10 +19,10 @@ export function BoardTerritoryLabels({ artwork }: BoardTerritoryLabelsProps) {
 
   return (
     <>
-      <g fill='none' stroke='#627574' strokeWidth={1.15}>
+      <g fill='none' stroke={BOARD_COLORS.leader} strokeWidth={1.15}>
         {artwork.labelLeaders.map((path) => <path key={path} d={path} />)}
       </g>
-      <g fill='#17272d' fontWeight={650} paintOrder='stroke' stroke='#f7f5f0' strokeLinejoin='round'>
+      <g fill={BOARD_COLORS.ink} fontWeight={650} paintOrder='stroke' stroke={BOARD_COLORS.paper} strokeLinejoin='round'>
         {territories.map((territory) => {
           const { x, y, anchor } = artwork.territoryLabels[territory];
 

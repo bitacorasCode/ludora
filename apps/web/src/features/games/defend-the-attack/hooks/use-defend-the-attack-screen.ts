@@ -3,7 +3,7 @@
 import { getCardExchangeArmies } from '@ludora/contracts/games/defend-the-attack';
 
 import type { CardExchangeOptions } from '../components/match/cards/match-card-hand';
-import { getMatchSeats } from '../components/match/match-seats';
+import { findPlayer, getMatchSeats } from '../components/match/match-seats';
 import { DEFEND_THE_ATTACK_STAGE } from '../stage';
 import type { DefendTheAttackRoom } from '../types';
 import { getViewerMission } from '../viewer-mission';
@@ -31,7 +31,7 @@ export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRo
   const outcome = useMatchOutcome({ match, memberId, players, feedback, status });
   const exchangeFeedback = useCardExchangeFeedback(match.lastExchange, players);
   const viewerMoves = createViewerMoves(moves, { board, focusTerritory: view.focusTerritory });
-  const exchangeCount = players.find((player) => player.memberId === memberId)?.exchangeCount ?? 0;
+  const exchangeCount = findPlayer(players, memberId)?.exchangeCount ?? 0;
   const exchange: CardExchangeOptions | null = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement && stage.canExchangeCards
     ? {
       armies: getCardExchangeArmies(exchangeCount),

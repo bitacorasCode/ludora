@@ -10,8 +10,10 @@ import { type ReactNode, type RefObject, useEffect, useId, useState } from 'reac
 
 import { Input, NativeSelect } from '@/components/ui';
 
+import { useTerritoryName } from '../../hooks/use-territory-name';
 import { BoardHeading } from '../board-heading';
 import type { MatchSeatPlayer } from '../match/match-seat';
+import { findPlayer } from '../match/match-seats';
 import { type TerritoryTurn, TerritoryTurnActions } from './territory-turn-actions';
 
 const continents = Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[];
@@ -29,7 +31,7 @@ type TerritoryViewProps = {
 export function TerritoryView({ territories, players, memberId, turn, territorySelect, onShowMap, bonuses }: TerritoryViewProps) {
   const t = useTranslations('DefendTheAttack.territoryView');
   const continentsText = useTranslations('DefendTheAttack.continents');
-  const territoriesText = useTranslations('DefendTheAttack.territories');
+  const name = useTerritoryName();
   const combatText = useTranslations('DefendTheAttack.combat');
   const format = useFormatter();
   const id = useId();
@@ -48,15 +50,11 @@ export function TerritoryView({ territories, players, memberId, turn, territoryS
     territorySelect.current?.focus();
   }, [territorySelect]);
 
-  function name(territoryId: DefendTheAttackTerritoryId) {
-    return territoriesText(territoryId).replaceAll('\n', ' ');
-  }
-
   function describeTerritory(territoryId: DefendTheAttackTerritoryId) {
     const entry = territories.find((item) => item.territoryId === territoryId);
     if (!entry) return name(territoryId);
 
-    const owner = players.find((player) => player.memberId === entry.memberId)?.name ?? t('unknownOwner');
+    const owner = findPlayer(players, entry.memberId)?.name ?? t('unknownOwner');
     return t('territoryDetails', {
       name: name(territoryId), owner, armies: combatText('armyCount', { count: entry.armies }),
     });

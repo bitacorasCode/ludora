@@ -27,7 +27,7 @@ export function TerritoryCardFace({ name, label, symbols, outline }: TerritoryCa
     )}>
       <span className='wrap-break-word w-full text-center font-heading text-sm leading-tight font-semibold'>{name}</span>
       {outline && <TerritoryCardOutline path={outline.path} fill={outline.fill} />}
-      <div aria-hidden='true' className='flex items-center justify-center gap-1 text-[#0f5961]'>
+      <div aria-hidden='true' className='flex items-center justify-center gap-1 text-defend-board-accent'>
         {symbols.map((symbol) => (
           <svg key={symbol} viewBox='0 0 24 24' className='size-6' fill='none'
             stroke='currentColor' strokeWidth={1.8} strokeLinejoin='round'>

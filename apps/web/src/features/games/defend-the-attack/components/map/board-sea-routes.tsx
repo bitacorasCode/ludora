@@ -3,7 +3,7 @@ import {
   type DefendTheAttackTerritoryId,
 } from '@ludora/contracts/games/defend-the-attack';
 
-import { type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE } from './board-map-config';
+import { BOARD_COLORS, type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE } from './board-map-config';
 
 type BoardSeaRoutesProps = {
   artwork: Pick<BoardArtwork, 'routes' | 'routeAnchors' | 'wrapMarkers'>;
@@ -15,7 +15,7 @@ export function BoardSeaRoutes({ artwork, selected }: BoardSeaRoutesProps) {
 
   return (
     <>
-      <g fill='none' stroke='#31545a' strokeWidth={2.15} strokeDasharray='6 5' strokeLinecap='round'>
+      <g fill='none' stroke={BOARD_COLORS.route} strokeWidth={2.15} strokeDasharray='6 5' strokeLinecap='round'>
         {DEFEND_THE_ATTACK_SEA_CONNECTIONS.map(([from, to]) => {
           const id = `route-${from}-${to}`;
           const isHighlighted = selected === from || selected === to;
@@ -29,15 +29,15 @@ export function BoardSeaRoutes({ artwork, selected }: BoardSeaRoutesProps) {
           );
         })}
       </g>
-      <g fill='#f7f5f0' stroke='#31545a' strokeWidth={1.25}>
+      <g fill={BOARD_COLORS.paper} stroke={BOARD_COLORS.route} strokeWidth={1.25}>
         {artwork.routeAnchors.map(({ x, y }, index) => (
           <circle key={index} cx={x} cy={y} r={2.7} />
         ))}
       </g>
       {artwork.wrapMarkers.map(({ x, y, label }) => (
         <g key={`${label}-${x}`}>
-          <circle cx={x} cy={y} r={11} fill='#f7f5f0' stroke='#31545a' strokeWidth={1.3} />
-          <text x={x} y={y} fill='#17272d' fontSize={13} fontWeight={700}
+          <circle cx={x} cy={y} r={11} fill={BOARD_COLORS.paper} stroke={BOARD_COLORS.route} strokeWidth={1.3} />
+          <text x={x} y={y} fill={BOARD_COLORS.ink} fontSize={13} fontWeight={700}
             textAnchor='middle' dominantBaseline='central'>
             {label}
           </text>

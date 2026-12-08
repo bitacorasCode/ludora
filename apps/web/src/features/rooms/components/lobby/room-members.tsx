@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { BodyText, SectionTitle } from '@/components/typography';
 import { Card, CardContent, CardHeader } from '@/components/ui';
 
+import { useMemberName } from '../../hooks/use-member-name';
 import type { RoomRoster } from '../../schema';
 import { KickRoomMemberButton } from './host/kick-room-member-button';
 
@@ -14,6 +15,7 @@ type RoomMembersProps = {
 
 export function RoomMembers({ roster: { capacity, members }, isPending, onRemoveMember }: RoomMembersProps) {
   const t = useTranslations('Rooms.members');
+  const memberName = useMemberName();
 
   return (
     <Card>
@@ -26,9 +28,7 @@ export function RoomMembers({ roster: { capacity, members }, isPending, onRemove
       <CardContent>
         <ul className='divide-y divide-border'>
           {members.map((member) => {
-            const displayName = member.guestNumber === null
-              ? member.name ?? t('guest')
-              : t('guestAlias', { number: member.guestNumber });
+            const displayName = memberName(member);
 
             return (
               <li

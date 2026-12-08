@@ -7,10 +7,9 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
-import { type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE } from './board-map-config';
+import { type BoardArtwork, MUTED_OPACITY, NEIGHBOR_STROKE, SELECTION_STROKE } from './board-map-config';
 
 const continents = Object.keys(DEFEND_THE_ATTACK_CONTINENTS) as DefendTheAttackContinentId[];
-const SELECTION_STROKE = '#17272d';
 const ISLANDS_WITH_LARGER_TARGETS = ['new-zealand', 'solomon-islands'] as const;
 const ISLAND_HIT_STROKE_WIDTH = 32;
 const ISLAND_MARKER_HIT_RADIUS = 25;
@@ -84,7 +83,7 @@ export function BoardTerritories({
             tabIndex={0}
             aria-label={territoryName(territory)}
             aria-pressed={isSelected}
-            className='cursor-pointer outline-none focus-visible:[stroke:#17272d] focus-visible:[stroke-width:4]'
+            className='cursor-pointer outline-none focus-visible:stroke-defend-board-ink focus-visible:[stroke-width:4]'
             onClick={(event) => handleClick(event, territory)}
             onContextMenu={(event) => handleContextMenu(event, territory)}
             onKeyDown={(event) => handleKeyDown(event, territory)}

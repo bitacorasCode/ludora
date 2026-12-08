@@ -6,8 +6,11 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
+import { useTerritoryName } from '../../../hooks/use-territory-name';
 import { MatchDie } from '../match-die';
 import type { MatchSeatPlayer } from '../match-seat';
+import { findPlayer } from '../match-seats';
+import { PlayerColorDot } from '../player-color-dot';
 
 type MatchAttackTrayProps = {
   attack: AttackResult | null;
@@ -18,11 +21,11 @@ type MatchAttackTrayProps = {
 
 export function MatchAttackTray({ attack, memberId, players, onDismiss }: MatchAttackTrayProps) {
   const t = useTranslations('DefendTheAttack.combat');
-  const territories = useTranslations('DefendTheAttack.territories');
+  const territoryName = useTerritoryName();
   const actions = useTranslations('Common.actions');
-  const attacker = players.find((player) => player.memberId === attack?.attacker.memberId);
-  const defender = players.find((player) => player.memberId === attack?.defender.memberId);
-  const target = attack ? territories(attack.toTerritoryId).replaceAll('\n', ' ') : '';
+  const attacker = findPlayer(players, attack?.attacker.memberId);
+  const defender = findPlayer(players, attack?.defender.memberId);
+  const target = attack ? territoryName(attack.toTerritoryId) : '';
   const summary = attack && t(memberId === attack.defender.memberId ? 'defenderSummary' : 'attackSummary', {
     name: attacker?.name ?? '',
     territory: target,
@@ -41,7 +44,10 @@ export function MatchAttackTray({ attack, memberId, players, onDismiss }: MatchA
       {attack && (
         <section key={attack.revision} aria-label={t('resultTitle')}
           className={cn(
-            'match-table-attack-tray w-full max-w-72 rounded-xl border bg-card px-3 pt-2 pb-3 text-card-foreground shadow-lg lg:max-w-xs',
+            'w-full max-w-72 rounded-xl border bg-card px-3 pt-2 pb-3 text-card-foreground shadow-lg lg:max-w-xs',
+            'short-landscape:group-data-[board-expanded]/board:pointer-events-auto short-landscape:group-data-[board-expanded]/board:max-h-[28dvh]',
+            'short-landscape:group-data-[board-expanded]/board:max-w-(--attack-review-width) short-landscape:group-data-[board-expanded]/board:overflow-y-auto',
+            'short-landscape:group-data-[board-expanded]/board:overscroll-contain',
             'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200',
           )}>
           <div className='flex items-start gap-2'>
@@ -56,8 +62,7 @@ export function MatchAttackTray({ attack, memberId, players, onDismiss }: MatchA
               <div key={side.memberId} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5'>
                 <div className='min-w-0'>
                   <p className='flex items-center gap-1.5 text-xs font-medium'>
-                    <span aria-hidden='true' className='size-2.5 shrink-0 rounded-full border border-foreground/20'
-                      style={{ backgroundColor: player?.color ?? undefined }} />
+                    <PlayerColorDot color={player?.color} />
                     <span className='truncate' title={player?.name}>{t('sideLabel', { role, name: player?.name ?? '' })}</span>
                   </p>
                   <p className='ps-4 text-xs text-muted-foreground'>{t('losses', { count: side.losses })}</p>

@@ -5,6 +5,7 @@ import { PlayerChip } from '@/features/games/components/match';
 import { cn } from '@/lib/utils';
 
 import { OpeningSeatDie } from './opening-seat-die';
+import { PlayerColorDot } from './player-color-dot';
 
 export type MatchSeatPlayer = {
   memberId: string;
@@ -29,11 +30,7 @@ export function MatchSeat({ player, position = 'far', className }: MatchSeatProp
   const chipWidth = isViewer ? 'max-w-44 sm:max-w-56' : 'max-w-36';
   const isEliminated = player.territoryCount === 0;
   const territoryLabel = player.territoryCount === null ? null : t('territoryCount', { count: player.territoryCount });
-  const colorMarker = (
-    <span role={player.color ? 'img' : undefined} aria-label={player.colorName ?? undefined}
-      className='size-3 shrink-0 rounded-full border border-foreground/20'
-      style={{ backgroundColor: player.color ?? undefined }} />
-  );
+  const colorMarker = <PlayerColorDot color={player.color} label={player.colorName} size='md' />;
 
   return (
     <div className={cn('grid min-w-0 justify-items-center', className)}>

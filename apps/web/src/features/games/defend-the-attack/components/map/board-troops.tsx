@@ -1,6 +1,6 @@
 import { type BoardTerritory,INITIAL_TERRITORY_ARMIES } from '@ludora/contracts/games/defend-the-attack';
 
-import type { BoardArtwork } from './board-map-config';
+import { BOARD_COLORS,type BoardArtwork } from './board-map-config';
 
 const SINGLE_TROOP_RADIUS = 7;
 const NUMBERED_TROOP_RADIUS = 11;
@@ -26,12 +26,12 @@ export function BoardTroops({ positions, territories, playerColors }: BoardTroop
 
         return (
           <g key={territoryId}>
-            <circle cx={x} cy={y} r={radius + RIM_WIDTH} fill='#253b40' />
+            <circle cx={x} cy={y} r={radius + RIM_WIDTH} fill={BOARD_COLORS.troopRim} />
             <circle cx={x} cy={y} r={radius}
-              fill={playerColors[memberId]} stroke='#f7f5f0' strokeWidth={RIM_WIDTH} />
+              fill={playerColors[memberId]} stroke={BOARD_COLORS.paper} strokeWidth={RIM_WIDTH} />
             {hasLabel && (
               <text x={x} y={y} dy='.35em' textAnchor='middle' fontSize={fontSize} fontWeight={750}
-                fill='#f7f5f0' stroke='#17272d' strokeWidth={1.5} paintOrder='stroke'>{label}</text>
+                fill={BOARD_COLORS.paper} stroke={BOARD_COLORS.ink} strokeWidth={1.5} paintOrder='stroke'>{label}</text>
             )}
           </g>
         );

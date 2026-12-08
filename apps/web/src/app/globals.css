@@ -1,8 +1,16 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '../features/games/defend-the-attack/board-theme.css';
 
 @custom-variant dark (&:is(.dark *));
+
+/* Phones and small tablets held sideways, where the expanded board has little height. */
+@custom-variant short-landscape {
+  @media (width < 64rem) and (height < 30rem) and (orientation: landscape) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

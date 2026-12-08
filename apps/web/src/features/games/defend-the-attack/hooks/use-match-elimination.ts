@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { MatchSeatPlayer } from '../components/match/match-seat';
+import { findPlayer } from '../components/match/match-seats';
 import type { useAttackFeedback } from './use-attack-feedback';
 
 type MatchEliminationOptions = {
@@ -21,7 +22,7 @@ export function useMatchElimination({ match, memberId, players, feedback }: Matc
   const defeated = revealedAttack?.conquered
     ? players.find((player) => player.memberId === revealedAttack.defender.memberId && player.territoryCount === 0)
     : undefined;
-  const viewer = players.find((player) => player.memberId === memberId);
+  const viewer = findPlayer(players, memberId);
   const isViewerEliminated = viewer?.territoryCount === 0;
 
   function dismiss() {

@@ -56,6 +56,13 @@
   `apps/web/src/app/globals.css` before composing new Tailwind elements. Use
   `ActionButton` for buttons that start a request. When a pattern repeats and
   no shared component covers it, add one there instead of copying classes.
+- Style with Tailwind and theme tokens, not hex values or per-feature CSS
+  files. Tokens that only one feature uses live in that feature's theme file
+  (such as `defend-the-attack/board-theme.css` with the fixed `defend-board-*`
+  palette) and are imported from `globals.css`, the only stylesheet Tailwind
+  reads tokens from. SVG attributes read tokens through a palette constant
+  (`var(--color-…)`). Keep CSS files for keyframes or selectors Tailwind
+  cannot express.
 - Prefer guard clauses and early returns for distinct outcomes. Keep the
   success path and error handling easy to follow, and minimize nested
   conditionals. Extract a function or component when it has a clear

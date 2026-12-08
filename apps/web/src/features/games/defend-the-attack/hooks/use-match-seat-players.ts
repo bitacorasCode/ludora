@@ -6,11 +6,13 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
+import { useMemberName } from '@/features/rooms/hooks/use-member-name';
+
 import type { MatchSeatPlayer } from '../components/match/match-seat';
 
 export function useMatchSeatPlayers(match: DefendTheAttackMatchView, visibleTerritories: readonly BoardTerritory[]) {
   const colors = useTranslations('DefendTheAttack.opening.colors');
-  const guests = useTranslations('Rooms.members');
+  const memberName = useMemberName();
   const territoryCounts = new Map<string, number>();
 
   for (const { memberId } of visibleTerritories) {
@@ -22,9 +24,7 @@ export function useMatchSeatPlayers(match: DefendTheAttackMatchView, visibleTerr
     || match.phase === DEFEND_THE_ATTACK_MATCH_PHASE.initialPlacement;
   const players: MatchSeatPlayer[] = match.players.map((player) => {
     const roll = showsOpeningRolls ? openingRoll.rolls.find((entry) => entry.memberId === player.memberId) : undefined;
-    const name = player.guestNumber === null
-      ? player.name ?? guests('guest')
-      : guests('guestAlias', { number: player.guestNumber });
+    const name = memberName(player);
 
     return {
       memberId: player.memberId,

@@ -7,6 +7,7 @@ import { CardButton } from '@/features/games/cards/components/card-button';
 import { useCardSelection } from '@/features/games/cards/hooks/use-card-selection';
 import { cn } from '@/lib/utils';
 
+import { useTerritoryName } from '../../../hooks/use-territory-name';
 import type { BoardArtwork } from '../../map/board-map-config';
 import { MatchTerritoryCard } from './match-territory-card';
 
@@ -28,7 +29,7 @@ type MatchCardHandProps = {
 export function MatchCardHand({ hand, artwork, exchange, onExchanged }: MatchCardHandProps) {
   const cards = useTranslations('DefendTheAttack.cards');
   const t = useTranslations('DefendTheAttack.cardExchange');
-  const territories = useTranslations('DefendTheAttack.territories');
+  const territoryName = useTerritoryName();
   const selection = useCardSelection(hand.map((id) => ({ id })));
   const selected = selection.selected.map(({ id }) => id);
   const selectionFull = selected.length === TERRITORY_CARD_SET_SIZE;
@@ -72,7 +73,7 @@ export function MatchCardHand({ hand, artwork, exchange, onExchanged }: MatchCar
                 <p className='font-medium'>{t('automatic')}</p>
                 <ul role='list' className='flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground'>
                   {bonuses.map(({ territoryId, armies }) => (
-                    <li key={territoryId}>{t('territoryBonus', { territory: territories(territoryId).replaceAll('\n', ' '), armies })}</li>
+                    <li key={territoryId}>{t('territoryBonus', { territory: territoryName(territoryId), armies })}</li>
                   ))}
                 </ul>
               </div>

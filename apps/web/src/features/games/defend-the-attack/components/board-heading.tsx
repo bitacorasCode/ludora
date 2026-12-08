@@ -27,7 +27,7 @@ export function BoardHeading({ onToggleView, showTerritories = false, className,
   return (
     <header className={cn('flex min-w-0 items-start justify-between gap-x-2', className)}>
       <div className='pointer-events-auto relative min-w-0 sm:flex sm:min-h-10 sm:items-center sm:gap-3 sm:group-data-[board-expanded]/board:min-h-12'>
-        <PageTitle className='match-table-title min-w-0 py-1 text-base leading-tight sm:text-xl'>
+        <PageTitle className='min-w-0 py-1 text-base leading-tight group-data-[board-expanded]/board:text-defend-board-accent sm:text-xl'>
           {catalog('title')}
         </PageTitle>
         <Button ref={viewTrigger} type='button' variant='ghost' size='sm'

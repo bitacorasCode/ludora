@@ -4,10 +4,11 @@ import type { AttackResult, BoardTerritory,CardExchange, DefendTheAttackTerritor
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent, Ref } from 'react';
 
+import { useTerritoryName } from '../../hooks/use-territory-name';
 import type { useTerritorySelection } from '../../hooks/use-territory-selection';
 import { BoardAttackHighlight } from './board-attack-highlight';
 import { BoardExchangeBonuses } from './board-exchange-bonuses';
-import type { BoardArtwork } from './board-map-config';
+import { BOARD_COLORS,type BoardArtwork } from './board-map-config';
 import { BoardMovementRoute } from './board-movement-route';
 import { BoardSeaRoutes } from './board-sea-routes';
 import { BoardTerritories } from './board-territories';
@@ -31,13 +32,10 @@ export function BoardMap({
   ref, artwork, territories, playerColors, selection, reinforcementTargets, attack, exchange, movementRoute, onAdjustArmies,
 }: BoardMapProps) {
   const t = useTranslations('DefendTheAttack');
+  const territoryName = useTerritoryName();
   const { selected, neighbors, selectTerritory, setSelected, clearSelection } = selection;
   const { x, y, width, height } = artwork.frame;
   const isMoving = movementRoute !== undefined;
-
-  function territoryName(territory: DefendTheAttackTerritoryId) {
-    return t(`territories.${territory}`).replaceAll('\n', ' ');
-  }
 
   function clearOnBackground(event: MouseEvent<SVGSVGElement>) {
     if (event.target === event.currentTarget) clearSelection();
@@ -76,7 +74,7 @@ export function BoardMap({
         onClick={clearOnBackground}
         onKeyDown={clearOnEscape}
       >
-        <g aria-hidden='true' pointerEvents='none' fill='none' stroke='#d9e2da' strokeWidth={0.8}>
+        <g aria-hidden='true' pointerEvents='none' fill='none' stroke={BOARD_COLORS.grid} strokeWidth={0.8}>
           {artwork.grid.map((points) => <polyline key={points} points={points} />)}
         </g>
         <BoardTerritories
@@ -90,7 +88,7 @@ export function BoardMap({
           reinforcementTargets={reinforcementTargets}
         />
         <g aria-hidden='true' pointerEvents='none'>
-          <g fill='#54696a' fontSize={14} letterSpacing='.18em' textAnchor='middle' className='uppercase'>
+          <g fill={BOARD_COLORS.label} fontSize={14} letterSpacing='.18em' textAnchor='middle' className='uppercase'>
             {Object.entries(artwork.oceans).map(([id, position]) => (
               <text key={id} {...position}>{t(`oceans.${id}`)}</text>
             ))}
