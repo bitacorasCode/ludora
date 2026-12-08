@@ -10,7 +10,9 @@ import { RoomsService } from '../../rooms/rooms.service.js';
 import type { MatchMemberDto } from './match-requests.js';
 import { RoomMatchRepository } from './room-match.repository.js';
 
-export type MatchGame<TState extends object, TView> = {
+type RevisionedState = { revision: number };
+
+export type MatchGame<TState extends RevisionedState, TView> = {
     gameId: GameId;
     isFinished: (state: TState) => boolean;
     /** The state as one member may see it, without other players' hidden information. */
@@ -25,13 +27,13 @@ export class MatchStateService {
         private readonly matches: RoomMatchRepository,
     ) {}
 
-    async create<TState extends object, TView>(
+    async create<TState extends RevisionedState, TView>(
         game: MatchGame<TState, TView>, roomId: string, matchId: string, state: TState, tx: Prisma.TransactionClient,
     ) {
         await this.matches.create(game.gameId, roomId, matchId, state, tx);
     }
 
-    async findView<TState extends object, TView>(game: MatchGame<TState, TView>, roomId: string, matchId: string, memberId: string) {
+    async findView<TState extends RevisionedState, TView>(game: MatchGame<TState, TView>, roomId: string, matchId: string, memberId: string) {
         const state = await this.matches.findState<TState>(game.gameId, roomId, matchId);
 
         return state ? game.toView(state, memberId) : null;
@@ -41,7 +43,7 @@ export class MatchStateService {
      * Applies one move under the room lock and returns the acting member's view.
      * A move that returns the same state object changes nothing.
      */
-    applyMove<TState extends object, TView>(
+    applyMove<TState extends RevisionedState, TView>(
         game: MatchGame<TState, TView>,
         roomId: string,
         identity: RoomMemberIdentity,
@@ -60,6 +62,7 @@ export class MatchStateService {
             const next = move(state);
             if (next !== state) {
                 await this.matches.updateState(room.id, member.matchId, next, tx);
+                await this.matches.notifyUpdate({ roomId: room.id, matchId: member.matchId, revision: next.revision }, tx);
 
                 if (game.isFinished(next)) await this.rooms.finishMatch(room.id, member.matchId, tx);
             }
