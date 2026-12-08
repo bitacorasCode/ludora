@@ -2,7 +2,7 @@
 
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { APP_ROUTES, getRoomMatchPath } from '@/config/routes';
@@ -15,6 +15,7 @@ import { MILLISECONDS_PER_SECOND } from '@/lib/time';
 import { loadRoomRoster } from '../client/load-room-roster';
 import { isSameRoomDetails } from '../room-changes';
 import type { RoomDetails } from '../schema';
+import { useRoomEvents } from './use-room-events';
 
 const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
@@ -30,11 +31,30 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const router = useRouter();
   const { execute } = useProtectedRequest();
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
+  const refreshNow = useRef<() => void>(undefined);
+
+  useRoomEvents({
+    roomId,
+    viewer: initialRoster.viewer,
+    isEnabled: Boolean(initialRoster.activeMatchId),
+    onChange: () => refreshNow.current?.(),
+  });
 
   useEffect(() => {
     let timer: number | undefined;
     let request: AbortController | undefined;
     let retryAtMs = 0;
+    let isRefreshQueued = false;
+
+    // Updates that arrive during a read queue one more read, so a burst costs at most two.
+    refreshNow.current = () => {
+      if (request) {
+        isRefreshQueued = true;
+        return;
+      }
+      window.clearTimeout(timer);
+      void poll();
+    };
 
     function stopPolling() {
       window.clearTimeout(timer);
@@ -95,7 +115,8 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         }
       }
 
-      schedule();
+      schedule(isRefreshQueued ? 0 : undefined);
+      isRefreshQueued = false;
     }
 
     function onVisibilityChange() {
@@ -107,6 +128,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      refreshNow.current = undefined;
       stopPolling();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };

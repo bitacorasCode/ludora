@@ -1,10 +1,12 @@
 import 'server-only';
 
+import { EVENT_STREAM_PATH } from '@ludora/contracts/events';
 import { type GameId, getGuestMovePath } from '@ludora/contracts/games';
 import type { z } from 'zod';
 
 import { isAuthenticationError, OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib/api';
+import { getApiBaseUrl } from '@/lib/api/config';
 import { parseApiResponse } from '@/lib/api/parse-api-response';
 import { getRefreshToken } from '@/lib/session';
 
@@ -119,8 +121,15 @@ export function recordRoomPresence(roomId: string, viewer: RoomViewer, signal: A
     return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/presence`, {}, viewer, roomMutationSchema, signal);
 }
 
-export function requestEventTicket(roomId: string, viewer: RoomViewer) {
-    return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/events/ticket`, {}, viewer, eventTicketSchema);
+/** The browser connects to the stream directly, so the URL carries the ticket that stands in for the session. */
+export async function openEventStream(roomId: string, viewer: RoomViewer) {
+    const result = await postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/events/ticket`, {}, viewer, eventTicketSchema);
+    if (result.status !== OPERATION_STATUS.success) return result;
+
+    const url = new URL(EVENT_STREAM_PATH, getApiBaseUrl());
+    url.searchParams.set('ticket', result.data.ticket);
+
+    return { status: OPERATION_STATUS.success, data: { url: url.toString() } } as const;
 }
 
 export async function assignRoomHost(roomId: string, memberId: string, targetMemberId: string) {
