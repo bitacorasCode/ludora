@@ -1,7 +1,7 @@
 'use client';
 
 import { EVENT_TYPE } from '@ludora/contracts/events';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import { useProtectedRequest } from '@/hooks';
 import { OPERATION_STATUS } from '@/lib/actions';
@@ -21,9 +21,11 @@ type RoomEventsOptions = {
   onChange: () => void;
 };
 
+/** Returns whether the stream is connected, so polling can slow down while it delivers updates. */
 export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled, onChange }: RoomEventsOptions) {
   const { execute } = useProtectedRequest();
   const notifyChange = useEffectEvent(onChange);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
     if (!isEnabled) return;
@@ -50,12 +52,14 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
       source = stream;
       stream.addEventListener('open', () => {
         retryDelayMs = RECONNECT_MIN_DELAY_MS;
+        setIsConnected(true);
         notifyChange();
       });
       stream.addEventListener(EVENT_TYPE.matchUpdated, () => notifyChange());
       // The browser retries dropped connections on its own; a closed stream means the server
       // refused it, for example because the ticket expired, so it needs a new URL.
       stream.addEventListener('error', () => {
+        setIsConnected(false);
         if (stream.readyState !== EventSource.CLOSED) return;
 
         stream.close();
@@ -69,6 +73,9 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
       isStopped = true;
       window.clearTimeout(retryTimer);
       source?.close();
+      setIsConnected(false);
     };
   }, [execute, isEnabled, isGuest, memberId, roomId]);
+
+  return isConnected;
 }

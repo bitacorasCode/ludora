@@ -19,6 +19,8 @@ import { useRoomEvents } from './use-room-events';
 
 const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
+// With the event stream connected, polling only covers updates the stream might miss.
+const MATCH_STREAM_POLL_INTERVAL_MS = 30 * MILLISECONDS_PER_SECOND;
 
 type RosterUpdate = {
   initialRoster: RoomDetails;
@@ -32,13 +34,22 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const { execute } = useProtectedRequest();
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
   const refreshNow = useRef<() => void>(undefined);
+  const matchPollIntervalMs = useRef(MATCH_POLL_INTERVAL_MS);
+  const wasStreamConnected = useRef(false);
 
-  useRoomEvents({
+  const isStreamConnected = useRoomEvents({
     roomId,
     viewer: initialRoster.viewer,
     isEnabled: Boolean(initialRoster.activeMatchId),
     onChange: () => refreshNow.current?.(),
   });
+
+  useEffect(() => {
+    matchPollIntervalMs.current = isStreamConnected ? MATCH_STREAM_POLL_INTERVAL_MS : MATCH_POLL_INTERVAL_MS;
+    // A dropped stream may have missed updates, and the next read restores the faster pace.
+    if (wasStreamConnected.current && !isStreamConnected) refreshNow.current?.();
+    wasStreamConnected.current = isStreamConnected;
+  }, [isStreamConnected]);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -61,7 +72,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       request?.abort();
     }
 
-    function schedule(delayMs = initialRoster.activeMatchId ? MATCH_POLL_INTERVAL_MS : ROSTER_POLL_INTERVAL_MS) {
+    function schedule(delayMs = initialRoster.activeMatchId ? matchPollIntervalMs.current : ROSTER_POLL_INTERVAL_MS) {
       const waitMs = Math.max(delayMs, retryAtMs - Date.now());
       timer = window.setTimeout(() => { void poll(); }, waitMs);
     }
