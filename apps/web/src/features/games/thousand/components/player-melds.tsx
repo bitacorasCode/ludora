@@ -12,7 +12,6 @@ type PlayerMeldsProps = {
   controls: MeldAddControls;
 };
 
-/** The groups one player has laid down, or nothing before they lay down. */
 export function PlayerMelds({ memberId, name, melds, controls }: PlayerMeldsProps) {
   const t = useTranslations('Thousand.melds');
   const own = melds.filter((meld) => meld.memberId === memberId);

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { ActiveRoomMatch } from '../../schema';
 import { RoomMatchPresence } from './room-match-presence';
 
-/** Keeps the seat alive and shows the active game, which renders its own title. */
+/** Keeps the seat alive. Each game renders its own title. */
 export function RoomMatchPageContent({ roomId, room }: { roomId: string; room: ActiveRoomMatch }) {
   const { match } = room;
 

@@ -21,7 +21,6 @@ function getPlayStatusKey({ isFirstLap, hasLaidDown, laidDownThisTurn }: PlaySta
   return laidDownThisTurn ? 'laidDownDiscard' : 'extendOrDiscard';
 }
 
-/** Says what the match is waiting for, or who won once it ends. */
 export function ThousandStatus({ stage, viewerId, lastDraw, findName }: ThousandStatusProps) {
   const t = useTranslations('Thousand');
 

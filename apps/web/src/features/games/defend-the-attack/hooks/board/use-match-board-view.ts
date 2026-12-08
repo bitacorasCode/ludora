@@ -6,7 +6,6 @@ type BoardView = (typeof BOARD_VIEW)[keyof typeof BOARD_VIEW];
 
 export type MatchBoardView = ReturnType<typeof useMatchBoardView>;
 
-/** Whether the board shows the map, the expanded map, or the territory list, and where focus returns between them. */
 export function useMatchBoardView() {
   const [view, setView] = useState<BoardView>(BOARD_VIEW.map);
   const isExpanded = view === BOARD_VIEW.expanded;

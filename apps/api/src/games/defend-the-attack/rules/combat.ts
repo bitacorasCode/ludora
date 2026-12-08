@@ -9,6 +9,7 @@ import {
 } from '@ludora/contracts/games/defend-the-attack';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
+import { captureHand } from './cards.js';
 import { rollDie } from './dice.js';
 import type { DefendTheAttackMatchState } from './match-state.js';
 import { requireCurrentTurn, requireReinforcementsPlaced } from './turns.js';
@@ -59,11 +60,13 @@ export function resolveAttack(
             : { ...target, armies: target.armies - defenderLosses };
     });
     const revision = state.revision + 1;
+    const defenderEliminated = conquered && territories.every((territory) => territory.memberId !== target.memberId);
 
     return {
         ...state,
         revision,
         territories,
+        cards: defenderEliminated ? captureHand(state.cards, target.memberId, memberId) : state.cards,
         turn: { ...turn, conqueredThisTurn: turn.conqueredThisTurn || conquered },
         lastAttack: {
             previousTerritories: [origin, target],

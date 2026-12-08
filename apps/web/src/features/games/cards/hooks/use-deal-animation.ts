@@ -11,9 +11,7 @@ type DealAnimationOptions = {
   /** Member IDs in the order they receive cards, one card at a time. */
   dealingOrder: readonly string[];
   cardsPerHand: number;
-  /** True once the server has dealt the hands. */
   isDealt: boolean;
-  /** Pause before the first card leaves, such as to let players see what happened before the deal. */
   startDelayMs?: number;
 };
 
@@ -69,7 +67,6 @@ export function useDealAnimation({ dealingOrder, cardsPerHand, isDealt, startDel
 
   return {
     isDealing,
-    /** True during `startDelayMs`, before any card leaves. */
     isWaitingToStart: isDealing && !started,
     flights,
     undealtCount: isDealing ? total - launched : 0,

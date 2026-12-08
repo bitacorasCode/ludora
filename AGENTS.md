@@ -31,6 +31,11 @@
   cleanup, such as `discardSelected()`.
 - Keep refactors focused and preserve existing behavior unless the task calls
   for a change.
+- Comment only complex blocks or lines that names and code cannot explain:
+  business rules, invariants, the meaning of special values such as `null`,
+  the reason for a decision, or a workaround. Do not restate names, types,
+  props, or what the code already says, and keep comments to one short
+  sentence when possible.
 
 # Code organization
 

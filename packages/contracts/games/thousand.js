@@ -1,6 +1,5 @@
 import { ENGLISH_ACE_RANK, ENGLISH_RANKS, isEnglishJoker, isEnglishRedCard } from '../cards/english.js';
 
-// Two English decks, each with two jokers.
 export const THOUSAND_DECK_COUNT = 2;
 export const THOUSAND_JOKERS_PER_DECK = 2;
 export const THOUSAND_HAND_SIZE = 12;
@@ -36,7 +35,6 @@ export const THOUSAND_DRAW_SOURCE = Object.freeze({
     discardPile: 'discard-pile',
 });
 
-/** Move paths under the game's match route, `rooms/:roomId/match/thousand`. */
 export const THOUSAND_MOVE_PATH = Object.freeze({
     firstPlayerDraw: 'first-player',
     draw: 'draw',

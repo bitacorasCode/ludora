@@ -1,7 +1,6 @@
 /** `xs` is for small backs, such as other players' hands; `sm` for cards on the table; `md` for the viewer's hand. */
 export type CardSize = 'xs' | 'sm' | 'md';
 
-/** Sizes that show a readable face. */
 export type CardFaceSize = Exclude<CardSize, 'xs'>;
 
 export const CARD_SIZE_CLASSES = {

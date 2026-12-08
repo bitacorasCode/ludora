@@ -17,7 +17,6 @@ import { ThousandTableCenter } from './thousand-table-center';
 import { ViewerMeldArea } from './viewer-meld-area';
 import { ViewerSeat } from './viewer-seat';
 
-/** Lays out the table: status, opponents, piles beside the viewer's groups, and the viewer's dock. */
 export function ThousandMatch({ roomId, room }: { roomId: string; room: ThousandRoom }) {
   const t = useTranslations('Thousand');
   const catalog = useTranslations('Catalog.games.thousand');

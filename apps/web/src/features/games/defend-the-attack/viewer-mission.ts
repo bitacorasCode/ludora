@@ -1,4 +1,9 @@
-import { type BoardTerritory, type DefendTheAttackMatchView, getActiveMission } from '@ludora/contracts/games/defend-the-attack';
+import {
+  type BoardTerritory,
+  DEFEND_THE_ATTACK_VICTORY_KIND,
+  type DefendTheAttackMatchView,
+  getActiveMission,
+} from '@ludora/contracts/games/defend-the-attack';
 
 import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage } from './stage';
 
@@ -11,15 +16,15 @@ type ViewerMissionOptions = {
   isRolling: boolean;
 };
 
-/**
- * The viewer's secret mission and the objective that currently applies to it. The
- * mission opens on its own before the viewer's first opening roll.
- */
+/** The mission opens on its own before the viewer's first opening roll. */
 export function getViewerMission({ match, memberId, stage, territories, isRolling }: ViewerMissionOptions) {
   const assigned = match.mission;
   if (!assigned) return null;
 
-  const completed = match.winner?.memberId === memberId && !isRolling ? match.winner.mission : null;
+  const { winner } = match;
+  const completed = winner?.memberId === memberId && winner.kind === DEFEND_THE_ATTACK_VICTORY_KIND.mission && !isRolling
+    ? winner.mission
+    : null;
   const hasRolled = match.openingRoll.rolls.some((roll) => roll.memberId === memberId);
 
   return {

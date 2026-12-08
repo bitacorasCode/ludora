@@ -64,7 +64,6 @@ export const roomDetailsSchema = roomRosterSchema.extend({
 export type RoomReference = z.infer<typeof roomReferenceSchema>;
 export type RoomDetails = z.infer<typeof roomDetailsSchema>;
 export type RoomMatchView = z.infer<typeof roomMatchViewSchema>;
-/** A room with an active match, optionally narrowed to one game. */
 export type ActiveRoomMatch<TGameId extends GameId = GameId> = Omit<RoomDetails, 'activeMatchId' | 'match'> & {
     activeMatchId: string;
     match: Extract<RoomMatchView, { gameId: TGameId }>;

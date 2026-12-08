@@ -8,7 +8,6 @@ export const MIN_TERRITORY_ARMIES: 1;
 export const MIN_ARMIES_TO_ATTACK: 2;
 export const CONQUEST_TRANSFER_ARMIES: 1;
 
-/** A territory on the board with its owner and armies. */
 export type BoardTerritory = {
     territoryId: DefendTheAttackTerritoryId;
     memberId: string;

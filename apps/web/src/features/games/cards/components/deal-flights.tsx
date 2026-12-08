@@ -10,7 +10,6 @@ type DealFlightsProps = {
   onArrive: (index: number) => void;
 };
 
-/** Every card currently in the air during a deal. */
 export function DealFlights({ flights, tableRef, onArrive }: DealFlightsProps) {
   return flights.map((flight) => (
     <DealtCardFlight key={flight.index} index={flight.index} memberId={flight.memberId}

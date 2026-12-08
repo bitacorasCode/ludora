@@ -22,7 +22,6 @@ type MeldDraftProps = {
   onLayDown: () => void;
 };
 
-/** Three slots where the viewer prepares the trios for their first lay-down. */
 export function MeldDraft({
   draft, problems, canMoveSelectionTo, onMoveSelectionTo, onReturnToHand, blockedReason, isReady, isSubmitting,
   isLayingDown, onLayDown,

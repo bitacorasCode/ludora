@@ -30,7 +30,9 @@ import { DEFEND_THE_ATTACK_MOVE, type DefendTheAttackMove, getDefendTheAttackPen
 import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage, getDefendTheAttackStage } from '../stage';
 import type { DefendTheAttackRoom } from '../types';
 
-/** The error toast's title for a move made in `stage`. */
+/** `fromMemberId` is null for a card drawn from the stock. */
+export type ReceivedCards = { cards: TerritoryDeckCardId[]; fromMemberId: string | null };
+
 function getErrorTitleKey(stage: DefendTheAttackStage) {
   switch (stage.kind) {
     case DEFEND_THE_ATTACK_STAGE.chooseColor:
@@ -44,15 +46,12 @@ function getErrorTitleKey(stage: DefendTheAttackStage) {
   }
 }
 
-/**
- * Keeps the polled match in sync with the viewer's own moves and submits one move at a
- * time. Moves that need cleanup take the callback to run once the server accepts them.
- */
+/** Submits one move at a time. Moves that need cleanup take a callback that runs once the server accepts them. */
 export function useDefendTheAttackMatch(roomId: string, initialRoom: DefendTheAttackRoom) {
   const t = useTranslations('DefendTheAttack');
   const errors = useTranslations('DefendTheAttack.errors');
   const [localMatch, setLocalMatch] = useState<DefendTheAttackMatchView | null>(null);
-  const [drawnCard, setDrawnCard] = useState<TerritoryDeckCardId | null>(null);
+  const [receivedCards, setReceivedCards] = useState<ReceivedCards | null>(null);
   const [lastMove, setLastMove] = useState<DefendTheAttackMove | null>(null);
   const room = useRoomRoster(roomId, initialRoom);
   const synced = room.match?.gameId === DEFEND_THE_ATTACK_GAME_ID ? room.match.state : initialRoom.match.state;
@@ -108,10 +107,19 @@ export function useDefendTheAttackMatch(roomId: string, initialRoom: DefendTheAt
     submitMove(DEFEND_THE_ATTACK_MOVE.exchangeCards, () => exchangeTerritoryCards({ ...turnRef, cardIds: [...cardIds] }, viewer), onDone);
   }
 
+  function showReceivedCards(next: DefendTheAttackMatchView, fromMemberId: string | null) {
+    const cards = next.cards.hand.filter((card) => !match.cards.hand.includes(card));
+    if (cards.length) setReceivedCards({ cards, fromMemberId });
+  }
+
   function attack(selection: AttackSelection, onDone: () => void) {
     if (stage.kind !== DEFEND_THE_ATTACK_STAGE.viewerAttack) return;
 
-    submitMove(DEFEND_THE_ATTACK_MOVE.attack, () => attackTerritory({ ...turnRef, ...selection }, viewer), onDone);
+    // Eliminating a player hands over all of their cards.
+    submitMove(DEFEND_THE_ATTACK_MOVE.attack, () => attackTerritory({ ...turnRef, ...selection }, viewer), (next) => {
+      onDone();
+      showReceivedCards(next, next.lastAttack?.defender.memberId ?? null);
+    });
   }
 
   function startMovement(onDone: () => void) {
@@ -124,12 +132,12 @@ export function useDefendTheAttackMatch(roomId: string, initialRoom: DefendTheAt
     if (stage.kind !== DEFEND_THE_ATTACK_STAGE.viewerAttack && stage.kind !== DEFEND_THE_ATTACK_STAGE.viewerMovement) return;
 
     submitMove(DEFEND_THE_ATTACK_MOVE.endTurn, () => finishTurn({ ...turnRef, moves: [...moves] }, viewer), (next) => {
-      if (next.cards.hand.length > match.cards.hand.length) setDrawnCard(next.cards.hand.at(-1) ?? null);
+      showReceivedCards(next, null);
     });
   }
 
-  function dismissDrawnCard() {
-    setDrawnCard(null);
+  function dismissReceivedCards() {
+    setReceivedCards(null);
   }
 
   return {
@@ -137,8 +145,8 @@ export function useDefendTheAttackMatch(roomId: string, initialRoom: DefendTheAt
     memberId,
     stage,
     pending,
-    drawnCard,
-    dismissDrawnCard,
+    receivedCards,
+    dismissReceivedCards,
     moves: { chooseColor, rollOpeningDie, placeReinforcements, exchangeCards, attack, startMovement, endTurn },
   };
 }

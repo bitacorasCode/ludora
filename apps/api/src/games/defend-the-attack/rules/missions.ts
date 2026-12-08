@@ -2,6 +2,7 @@ import {
     DEFEND_THE_ATTACK_CONTINENTS,
     DEFEND_THE_ATTACK_MATCH_PHASE,
     DEFEND_THE_ATTACK_MISSION_KIND,
+    DEFEND_THE_ATTACK_VICTORY_KIND,
     type DefendTheAttackMission,
     type DefendTheAttackPlayer,
     type DefendTheAttackSharedState,
@@ -30,7 +31,6 @@ const BASE_MISSIONS: readonly DefendTheAttackMission[] = [
     { kind: DEFEND_THE_ATTACK_MISSION_KIND.continents, continents: ['asia', 'south-america'], needsThirdContinent: false },
 ];
 
-/** Deals one secret mission to each player, keyed by member ID. */
 export function dealMissions(players: readonly DefendTheAttackPlayer[]): Record<string, DefendTheAttackMission> {
     const eliminationMissions = players.flatMap<DefendTheAttackMission>(({ memberId, color }) => color === null ? [] : [{
         kind: DEFEND_THE_ATTACK_MISSION_KIND.elimination,
@@ -43,9 +43,14 @@ export function dealMissions(players: readonly DefendTheAttackPlayer[]): Record<
     return Object.fromEntries(players.map(({ memberId }, index) => [memberId, deck[index]]));
 }
 
-/** Ends the match when a move completes the acting player's mission or the mission of the player whose turn starts. */
-export function applyMissionVictory(previous: DefendTheAttackMatchState, next: DefendTheAttackMatchState, actorId: string): DefendTheAttackMatchState {
-    const winner = findMissionWinner(previous, next, getMissionCandidates(previous, next, actorId));
+/**
+ * Ends the match when a move completes the acting player's mission or the mission of the
+ * player whose turn starts, or when an attack conquers the whole map. A completed mission
+ * takes precedence, so the winning attack still announces it.
+ */
+export function applyVictory(previous: DefendTheAttackMatchState, next: DefendTheAttackMatchState, actorId: string): DefendTheAttackMatchState {
+    const winner = findMissionWinner(previous, next, getMissionCandidates(previous, next, actorId))
+        ?? findWorldDomination(next, actorId);
     if (!winner) return next;
 
     return { ...next, phase: DEFEND_THE_ATTACK_MATCH_PHASE.finished, winner, reinforcements: null, turn: null };
@@ -86,10 +91,22 @@ function findMissionWinner(
         const eliminatedByCandidateId = resolvedAttack?.attacker.memberId === memberId ? eliminatedDefenderId : null;
         if (!isMissionComplete(next, memberId, activeMission, eliminatedByCandidateId)) continue;
 
-        return { memberId, mission: activeMission, attackRevision: resolvedAttack?.revision ?? null };
+        return {
+            kind: DEFEND_THE_ATTACK_VICTORY_KIND.mission,
+            memberId,
+            mission: activeMission,
+            attackRevision: resolvedAttack?.revision ?? null,
+        };
     }
 
     return null;
+}
+
+function findWorldDomination({ lastAttack, revision, territories }: DefendTheAttackSharedState, actorId: string): DefendTheAttackVictory | null {
+    const conqueredNow = lastAttack?.revision === revision && lastAttack.conquered;
+    if (!conqueredNow || !territories.every(({ memberId }) => memberId === actorId)) return null;
+
+    return { kind: DEFEND_THE_ATTACK_VICTORY_KIND.worldDomination, memberId: actorId, attackRevision: lastAttack.revision };
 }
 
 function isMissionComplete(

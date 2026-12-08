@@ -1,14 +1,11 @@
 import boardArtwork from '../../../board-artwork.json';
 
-/**
- * Paths and positions for the map, labels, routes, and territory cards. Client modules
- * import it, so it ships in a cached script instead of every server-rendered payload.
- */
+/** Client modules import it, so it ships in a cached script instead of every server-rendered payload. */
 export const BOARD_ARTWORK = boardArtwork;
 
 export type BoardArtwork = typeof BOARD_ARTWORK;
 
-/** The `board-*` theme tokens from `globals.css`, for SVG attributes. */
+/** SVG attributes read the `defend-board-*` tokens through var(). */
 export const BOARD_COLORS = {
   paper: 'var(--color-defend-board-paper)',
   ink: 'var(--color-defend-board-ink)',

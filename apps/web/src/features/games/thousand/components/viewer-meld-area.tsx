@@ -21,7 +21,6 @@ type ViewerMeldAreaProps = {
   onLayDown: () => void;
 };
 
-/** Beside the piles: the trios the viewer prepares, then their groups once laid down. */
 export function ViewerMeldArea({
   viewer, melds, meldControls, stage, turnState, selection, pending, onLayDown,
 }: ViewerMeldAreaProps) {

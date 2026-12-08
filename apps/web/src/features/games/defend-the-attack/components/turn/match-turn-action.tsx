@@ -7,7 +7,6 @@ import type { Button } from '@/components/ui';
 
 type MatchTurnActionProps = Pick<ComponentProps<typeof Button>, 'variant' | 'className' | 'disabled'> & {
   label: string;
-  /** True while the action's request runs. */
   isPending?: boolean;
   pendingLabel?: string;
   confirm?: { title: string; description: string; actionLabel: string };

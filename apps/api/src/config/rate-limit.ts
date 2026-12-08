@@ -10,7 +10,6 @@ export const RATE_LIMIT_THROTTLER_NAMES = {
     account: 'account',
 } as const;
 
-/** Counts per account, room guest or client IP, depending on what the request identifies. */
 export const RATE_LIMIT_CONFIG = {
     name: RATE_LIMIT_THROTTLER_NAMES.default,
     ttl: DEFAULT_RATE_LIMIT_WINDOW_MS,
@@ -50,7 +49,6 @@ export const ROOM_RATE_LIMIT_CONFIG = {
         blockDuration: minutes(1),
     },
 } as const satisfies Record<string, ThrottlerOptions>;
-
 
 export const AUTH_RATE_LIMIT_CONFIG = {
     changePassword: {

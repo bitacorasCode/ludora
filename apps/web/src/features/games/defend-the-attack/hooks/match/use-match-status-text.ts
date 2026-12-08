@@ -1,4 +1,4 @@
-import { DEFEND_THE_ATTACK_TURN_STEP, type DefendTheAttackMatchView, REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack';
+import { DEFEND_THE_ATTACK_TURN_STEP, DEFEND_THE_ATTACK_VICTORY_KIND, type DefendTheAttackMatchView, REINFORCEMENT_SOURCE } from '@ludora/contracts/games/defend-the-attack';
 import { useTranslations } from 'next-intl';
 
 import type { MatchSeatPlayer } from '../../components/match/match-seat';
@@ -20,7 +20,7 @@ type MatchStatusTextOptions = {
   isRolling: boolean;
 };
 
-/** Says what the match is waiting for, or who won once the winning dice have settled. */
+/** Shows the winner only once the winning dice have settled. */
 export function useMatchStatusText({
   stage, match, memberId, players, placement, attack, movement, isRolling,
 }: MatchStatusTextOptions) {
@@ -39,7 +39,10 @@ export function useMatchStatusText({
   const winningAttackIsRolling = isRolling && winner?.attackRevision === match.lastAttack?.revision;
   if (winner && !winningAttackIsRolling) {
     const status = winner.memberId === memberId ? victory('youWon') : victory('otherWon', { name: findName(winner.memberId) });
-    return { status, statusDetail: victory('mission', { mission: describeMission(winner.mission) }), isVictory: true as const };
+    const statusDetail = winner.kind === DEFEND_THE_ATTACK_VICTORY_KIND.mission
+      ? victory('mission', { mission: describeMission(winner.mission) })
+      : victory('worldDomination');
+    return { status, statusDetail, isVictory: true as const };
   }
 
   function getSelectionStatus({ hasOrigin, hasTargets }: TerritorySelectionStatus, targetKey: string, noTargetsKey: string) {
@@ -72,7 +75,7 @@ export function useMatchStatusText({
         return combatText(key, { name: findName(stage.playerId) });
       }
       case DEFEND_THE_ATTACK_STAGE.finished:
-        return combatText('noOpponents');
+        return victory('finished');
     }
   }
 

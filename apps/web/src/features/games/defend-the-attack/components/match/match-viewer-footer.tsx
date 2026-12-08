@@ -13,10 +13,7 @@ type MatchViewerFooterProps = {
   endTurnControl: ReactNode;
 };
 
-/**
- * Lays out the viewer's controls and seat, their tools, and the end-turn button. On the
- * table the tools float in the corner; on the expanded board everything shares one bar.
- */
+/** On the table the tools float in the corner; on the expanded board everything shares one bar. */
 export function MatchViewerFooter({ viewer, isExpanded, tools, controls, endTurnControl }: MatchViewerFooterProps) {
   if (!viewer && !tools && !endTurnControl) return null;
 

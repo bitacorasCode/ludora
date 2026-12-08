@@ -13,7 +13,7 @@ import type {
 import { exchangeCards } from './rules/card-exchange.js';
 import { resolveAttack } from './rules/combat.js';
 import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from './rules/match-state.js';
-import { applyMissionVictory } from './rules/missions.js';
+import { applyVictory } from './rules/missions.js';
 import { chooseColor, createDefendTheAttackMatch, recordOpeningRoll } from './rules/opening.js';
 import { recordReinforcementPlacement } from './rules/reinforcement-placement.js';
 import { advanceTurn, startArmyMovement } from './rules/turns.js';
@@ -66,7 +66,7 @@ export class DefendTheAttackService {
         return this.applyMove(roomId, identity, data, (state) => startArmyMovement(state, data.memberId, data.expectedRevision));
     }
 
-    /** Every move can complete a mission, so each one is followed by the victory check. */
+    /** Every move can complete a mission and every attack can conquer the map, so each one is followed by the victory check. */
     private applyMove(
         roomId: string,
         identity: RoomMemberIdentity,
@@ -74,6 +74,6 @@ export class DefendTheAttackService {
         move: (state: DefendTheAttackMatchState) => DefendTheAttackMatchState,
     ) {
         return this.matches.applyMove(DEFEND_THE_ATTACK_MATCH, roomId, identity, data,
-            (state) => applyMissionVictory(state, move(state), data.memberId));
+            (state) => applyVictory(state, move(state), data.memberId));
     }
 }

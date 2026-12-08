@@ -15,7 +15,6 @@ type ThousandSeatProps = {
   player: ThousandSeatPlayer;
   /** Shows the hand from behind; the viewer's own seat shows the faces instead. */
   showHandBacks?: boolean;
-  /** Controls shown beside the player's name, such as the viewer's turn buttons. */
   actions?: ReactNode;
   children?: ReactNode;
 };

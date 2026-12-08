@@ -8,7 +8,6 @@ const CARD_BACK_BORDER_CLASSES = {
   md: 'border-4',
 } as const satisfies Record<CardSize, string>;
 
-/** The back shared by every deck. */
 export function CardBack({ size = 'md', className }: { size?: CardSize; className?: string }) {
   return (
     <span aria-hidden className={cn(

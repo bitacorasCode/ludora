@@ -12,5 +12,4 @@ export const GAME_DEFINITIONS: readonly GameDefinition[];
 export declare function findGameDefinition(gameId: string): GameDefinition | undefined;
 export declare function isGameCompatible(game: GameDefinition, connectedPlayers: number): boolean;
 
-/** The guest variant of a move path, such as `draw/guest`. */
 export declare function getGuestMovePath<TPath extends string>(path: TPath): `${TPath}/guest`;

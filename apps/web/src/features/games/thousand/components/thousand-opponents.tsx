@@ -11,7 +11,6 @@ type ThousandOpponentsProps = {
   meldControls: MeldAddControls;
 };
 
-/** The other players in turn order, each with their hidden hand and laid-down groups. */
 export function ThousandOpponents({ opponents, melds, meldControls }: ThousandOpponentsProps) {
   if (!opponents.length) return null;
 

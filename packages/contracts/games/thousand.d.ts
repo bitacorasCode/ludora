@@ -4,7 +4,6 @@ export const THOUSAND_DECK_COUNT: 2;
 export const THOUSAND_JOKERS_PER_DECK: 2;
 export const THOUSAND_HAND_SIZE: 12;
 
-/** Thousand plays with English cards; the alias keeps game signatures readable. */
 export type ThousandCard = EnglishCard;
 
 export const THOUSAND_MATCH_PHASE: Readonly<{ firstPlayerDraw: 'first-player-draw'; playing: 'playing'; finished: 'finished' }>;
@@ -85,7 +84,6 @@ export type ThousandLastDraw = { memberId: string; source: ThousandDrawSource; c
 /** A group of cards laid down on the table. Any player who has laid down can add to it. */
 export type ThousandMeld = { id: string; memberId: string; cards: ThousandCard[] };
 
-/** What one member may see: their own hand, card counts for everyone else, and the public piles. */
 export type ThousandMatchView = {
     /** `laidDownTurn` is the turn number when the player first laid down, or null. */
     players: (ThousandPlayer & { handCount: number; laidDownTurn: number | null })[];

@@ -14,7 +14,6 @@ const MELD_CARD_OVERLAP_CLASSES = '-ms-6 sm:-ms-7';
 type MeldGroupProps = {
   meld: ThousandMeld;
   isSubmitting: boolean;
-  /** True while the viewer's cards are being added to this group. */
   isAdding: boolean;
   /** Present only when the viewer's selected cards can join this group. */
   onAdd?: () => void;

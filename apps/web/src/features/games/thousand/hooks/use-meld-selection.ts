@@ -16,10 +16,7 @@ function pickCards(hand: readonly ThousandCard[], ids: readonly string[]) {
   return ids.flatMap((id) => hand.find((card) => card.id === id) ?? []);
 }
 
-/**
- * Tracks the cards the viewer selected and the three trios they are preparing
- * for their first lay-down. Cards that leave the hand drop out automatically.
- */
+/** Cards that leave the hand drop out automatically. */
 export function useMeldSelection(hand: readonly ThousandCard[]) {
   const [draftIds, setDraftIds] = useState<string[][]>(EMPTY_DRAFT);
   const draft = draftIds.map((group) => pickCards(hand, group));
@@ -28,7 +25,6 @@ export function useMeldSelection(hand: readonly ThousandCard[]) {
   const { selected, selectedSet, toggle, clearSelection } = useCardSelection(looseCards);
   const draftProblems = draft.map((group) => getThousandGroupProblem(group, THOUSAND_MIN_GROUP_SIZE));
 
-  /** Whether the selection still fits in this draft trio. */
   function canMoveSelectionTo(index: number) {
     return selected.length > 0 && draft[index].length + selected.length <= THOUSAND_MIN_GROUP_SIZE;
   }

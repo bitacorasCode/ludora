@@ -26,11 +26,16 @@ export type DefendTheAttackMission =
         minimumArmies: number;
     };
 
+export const DEFEND_THE_ATTACK_VICTORY_KIND: Readonly<{ mission: 'mission'; worldDomination: 'world-domination' }>;
+
 export type DefendTheAttackVictory = {
     memberId: string;
-    mission: DefendTheAttackMission;
+    /** The attack that decided the match, or null when the mission was completed another way. */
     attackRevision: number | null;
-};
+} & (
+    | { kind: typeof DEFEND_THE_ATTACK_VICTORY_KIND.mission; mission: DefendTheAttackMission }
+    | { kind: typeof DEFEND_THE_ATTACK_VICTORY_KIND.worldDomination }
+);
 
 export function getActiveMission(
     mission: DefendTheAttackMission, memberId: string, territories: readonly BoardTerritory[],

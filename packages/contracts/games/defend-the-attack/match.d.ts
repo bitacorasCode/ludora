@@ -63,7 +63,7 @@ export type OpeningRoll = {
     rolls: OpeningDieRoll[];
 };
 
-/** Whose turn it is. Initial placement uses the same shape with the `reinforcements` step. */
+/** Initial placement uses the same shape with the `reinforcements` step. */
 export type DefendTheAttackTurn = {
     memberId: string;
     step: DefendTheAttackTurnStep;
@@ -88,7 +88,6 @@ export type DefendTheAttackSharedState = {
     winner: DefendTheAttackVictory | null;
 };
 
-/** The match as one player sees it. */
 export type DefendTheAttackMatchView = DefendTheAttackSharedState & {
     cards: { stockCount: number; hand: TerritoryDeckCardId[] };
     mission: DefendTheAttackMission | null;

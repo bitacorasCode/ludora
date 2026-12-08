@@ -6,7 +6,6 @@ import { RateLimitGuard } from '../../common/guards/index.js';
 
 const NO_STORE = ['Cache-Control', 'no-store'] as const;
 
-/** A move sent by a signed-in member. */
 export function MemberMove(path: string) {
     return applyDecorators(
         Post(path),
@@ -16,7 +15,6 @@ export function MemberMove(path: string) {
     );
 }
 
-/** The guest variant of a move, served under `<path>/guest`. Guests prove access with their credential in the body. */
 export function GuestMove(path: string) {
     return applyDecorators(
         Post(getGuestMovePath(path)),

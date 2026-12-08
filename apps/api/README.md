@@ -307,8 +307,11 @@ player.
 Each match shuffles a fixed deck of 42 territory cards and two wild cards at
 creation. Ending a turn with at least one conquest moves the top card into that
 player's hand in the same transaction. When the pile is empty, the turn still
-ends normally. Room reads and move responses expose the stock count and the
-viewer's own hand. The stock order and other hands stay in the stored state.
+ends normally. An attack that conquers a player's last territory moves all of
+that player's cards into the attacker's hand in the same transaction; the
+attacker can exchange them from their next reinforcements, and hands have no
+limit. Room reads and move responses expose the stock count and the viewer's
+own hand. The stock order and other hands stay in the stored state.
 
 During turn reinforcements, a player may exchange one set of three cards with
 matching or different symbols. Wild cards can stand for any symbol. The
@@ -320,13 +323,15 @@ the exchange, army changes, and any resulting mission victory together.
 
 Confirmed attacks, reinforcements, and movement can complete a mission.
 Completing a mission records the winner, the winning objective, and the finish
-time in the same transaction. When another player eliminates a mission's
+time in the same transaction. An attack that conquers the last enemy territory
+also wins: the victory records the completed mission when there is one, and
+`world-domination` otherwise (`winner.kind`). When another player eliminates a mission's
 target, the objective changes to 24 territories. If the holder already has
 24, they win when their next turn starts and before receiving reinforcements.
 Authorized players can reopen the finished board to see the result.
 
 Automated combat, synchronized result reveal, start-of-turn reinforcement,
-continent bonuses, card draws and exchanges, mission victory, active-room discovery, room
+continent bonuses, card draws, captures, and exchanges, mission and world-domination victory, active-room discovery, room
 closure, and movement coverage is deferred until requested.
 
 Thousand (*Mil* in Spanish) is played with two standard decks and four jokers, for two to five

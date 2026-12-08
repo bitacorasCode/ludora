@@ -1,7 +1,6 @@
 /*
- * Defend The Attack board art: the map, troops, dice, and territory cards. The board
- * keeps this light palette in every theme, like printed paper. `static` keeps every
- * variable available to SVG attributes that read them with var().
+ * The board keeps this light palette in every theme, like printed paper. `static` keeps
+ * every variable available to SVG attributes that read them with var().
  *
  * Imported from `app/globals.css`, because Tailwind reads theme tokens and utilities
  * only from its entry stylesheet and the files it imports.
@@ -19,7 +18,6 @@
   --color-defend-board-die-border: #cbd8d1;
 }
 
-/* Keeps dark text readable where it sits directly on the board art. */
 @utility defend-board-halo {
   text-shadow: 0 1px 2px var(--color-defend-board-paper), 0 0 4px var(--color-defend-board-paper);
 }

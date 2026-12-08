@@ -1,5 +1,3 @@
-// Players choose colors, roll for the first player, place their first reinforcements
-// in turn order, and then take turns until someone completes their mission.
 export const DEFEND_THE_ATTACK_MATCH_PHASE = Object.freeze({
     colors: 'colors',
     openingRoll: 'opening-roll',
@@ -40,7 +38,6 @@ export const DEFEND_THE_ATTACK_ERROR_CODES = Object.freeze({
     turnRequired: 'DEFEND_THE_ATTACK_TURN_REQUIRED',
 });
 
-/** Move paths under the game's match route, `rooms/:roomId/match/defend-the-attack`. */
 export const DEFEND_THE_ATTACK_MOVE_PATH = Object.freeze({
     chooseColor: 'color',
     rollOpeningDie: 'roll',

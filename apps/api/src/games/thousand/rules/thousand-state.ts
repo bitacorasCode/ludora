@@ -29,7 +29,6 @@ export type ThousandMatchState = {
     /** Counts every turn of every player, starting at 1 after the deal. */
     turnNumber: number;
     melds: ThousandMeld[];
-    /** Turn number when each player first laid down. */
     laidDownTurns: Record<string, number>;
     winnerId: string | null;
 };

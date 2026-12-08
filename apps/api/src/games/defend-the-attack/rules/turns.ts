@@ -58,7 +58,6 @@ export function startArmyMovement(state: DefendTheAttackMatchState, memberId: st
     return { ...state, revision: state.revision + 1, turn: { ...turn, step: DEFEND_THE_ATTACK_TURN_STEP.movement } };
 }
 
-/** Applies the turn's army moves and passes the turn to the next player who still holds territories. */
 export function advanceTurn(
     state: DefendTheAttackMatchState, memberId: string, expectedRevision: number, moves: readonly ArmyMove[],
 ): DefendTheAttackMatchState {
@@ -92,6 +91,8 @@ export function advanceTurn(
         reinforcements: null,
     };
 
+    // Conquering the last enemy territory already wins the match, so another player always remains.
+    // This only guards against an inconsistent state.
     if (!next) return { ...ended, phase: DEFEND_THE_ATTACK_MATCH_PHASE.finished, turn: null };
 
     const round = nextInRound ? turn.round : turn.round + 1;

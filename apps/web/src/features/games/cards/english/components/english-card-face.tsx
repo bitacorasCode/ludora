@@ -39,7 +39,7 @@ type EnglishCardFaceProps = {
   className?: string;
 };
 
-/** Card face. The visual marks are hidden from assistive technology in favor of the label. */
+/** The visual marks are hidden from assistive technology in favor of the label. */
 export function EnglishCardFace({ card, label, size = 'md', className }: EnglishCardFaceProps) {
   const symbol = isEnglishJoker(card) ? JOKER_SYMBOL : SUIT_SYMBOLS[card.suit];
   const corner = isEnglishJoker(card) ? JOKER_MARK : card.rank;

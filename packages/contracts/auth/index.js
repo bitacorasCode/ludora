@@ -61,10 +61,6 @@ const CONFUSABLE_SCRIPT_PATTERNS = [
     /\p{Script=Cyrillic}/u,
 ];
 
-/**
- * Detects nicknames that combine Latin, Greek or Cyrillic letters, the usual way
- * to imitate another player with lookalike characters.
- */
 export function mixesConfusableScripts(nickname) {
     return CONFUSABLE_SCRIPT_PATTERNS.filter((pattern) => pattern.test(nickname)).length > 1;
 }

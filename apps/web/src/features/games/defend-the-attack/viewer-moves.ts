@@ -12,7 +12,6 @@ type ViewerMoveContext = {
 
 export type DefendTheAttackViewerMoves = ReturnType<typeof createViewerMoves>;
 
-/** The viewer's moves as the buttons describe them, using what is selected or drafted on the board. */
 export function createViewerMoves(moves: MatchMoves, { board, focusTerritory }: ViewerMoveContext) {
   const { selection, movement } = board;
 

@@ -15,11 +15,7 @@ function getGridRows(isExpanded: boolean, showTerritories: boolean) {
   return 'grid-rows-[[top]_auto_[opponents]_auto_[board]_auto_[footer]_auto]';
 }
 
-/**
- * The table's grid: opponents around the board, the status over it, and the viewer's
- * seat below. Regions place themselves on the named rows. Expanding the board fills the
- * screen with the same regions. The `board` group exposes the table's state to them.
- */
+/** Regions place themselves on the named grid rows and read the table's state through the `board` group. */
 export function MatchTable({ isExpanded, showTerritories, hasAttackReview, children }: MatchTableProps) {
   return (
     <div data-board-expanded={isExpanded || undefined} data-territory-view={showTerritories || undefined}

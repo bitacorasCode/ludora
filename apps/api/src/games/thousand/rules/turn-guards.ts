@@ -43,7 +43,6 @@ export function takeFromHand(state: ThousandMatchState, memberId: string, cardId
     };
 }
 
-/** A player who runs out of cards wins and the match ends. */
 export function finishIfHandEmpty(state: ThousandMatchState, memberId: string): ThousandMatchState {
     if (state.hands[memberId].length > 0) return state;
 

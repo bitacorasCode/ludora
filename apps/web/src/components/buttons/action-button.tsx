@@ -9,7 +9,6 @@ type ActionButtonProps = Omit<ComponentProps<typeof Button>, 'asChild'> & {
   pendingText?: ReactNode;
 };
 
-/** A button that starts a request and shows its progress. */
 export function ActionButton({
   isPending,
   pendingText,

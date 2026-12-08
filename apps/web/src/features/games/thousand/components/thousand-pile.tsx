@@ -16,9 +16,7 @@ type ThousandPileProps = {
   isPending: boolean;
   disabled: boolean;
   onDraw: () => void;
-  /** Marks the pile the deal animation throws cards from. */
   isDealSource?: boolean;
-  /** The pile itself. */
   children: ReactNode;
 };
 

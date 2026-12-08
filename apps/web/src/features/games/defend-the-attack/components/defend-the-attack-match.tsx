@@ -23,7 +23,6 @@ type DefendTheAttackMatchProps = {
   room: DefendTheAttackRoom;
 };
 
-/** Lays out the table: opponents, the board with the status over it, the viewer's seat, and the match dialogs. */
 export function DefendTheAttackMatch({ roomId, room }: DefendTheAttackMatchProps) {
   const { memberId, stage, pending, view, board, seats, outcome, exchangeFeedback, mission, cards, moves } = useDefendTheAttackScreen(roomId, room);
   const statusRef = useRef<HTMLParagraphElement>(null);

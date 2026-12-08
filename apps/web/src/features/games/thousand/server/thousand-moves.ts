@@ -12,7 +12,6 @@ import { thousandMatchViewSchema } from '../schema';
 
 type ThousandMoveRequest = { roomId: string; matchId: string };
 
-/** Validates a Thousand move, sends it, and returns the table as the viewer may see it. */
 export function sendThousandMove<TSchema extends z.ZodType<ThousandMoveRequest>>(
     path: ThousandMovePath,
     requestSchema: TSchema,

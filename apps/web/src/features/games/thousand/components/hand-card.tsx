@@ -16,7 +16,6 @@ type HandCardProps = {
   onToggle: (cardId: string) => void;
 };
 
-/** One card in the viewer's hand, pressable to select it while they can play. */
 export function HandCard({ card, isNew, isSelectable, isSelected, onToggle }: HandCardProps) {
   const t = useTranslations('Thousand.hand');
   const { getCardLabel } = useEnglishCardLabel();

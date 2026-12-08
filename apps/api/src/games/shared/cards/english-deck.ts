@@ -27,12 +27,10 @@ function createDeck(deckIndex: number, jokerCount: number): EnglishCard[] {
     return [...standard, ...jokers];
 }
 
-/** Unshuffled English decks, one after the other. */
 export function createEnglishDecks({ deckCount, jokersPerDeck }: EnglishDecksOptions): EnglishCard[] {
     return Array.from({ length: deckCount }, (_, index) => createDeck(index, jokersPerDeck)).flat();
 }
 
-/** Total cards in `createEnglishDecks` with the same options. */
 export function getEnglishDecksSize({ deckCount, jokersPerDeck }: EnglishDecksOptions) {
     return deckCount * (ENGLISH_STANDARD_DECK_SIZE + jokersPerDeck);
 }

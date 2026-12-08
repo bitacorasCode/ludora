@@ -7,6 +7,16 @@ export function createMatchCards(): MatchCards {
     return { stock: shuffle(TERRITORY_DECK_CARD_IDS), hands: {} };
 }
 
+export function captureHand(cards: MatchCards, fromMemberId: string, toMemberId: string): MatchCards {
+    const captured = cards.hands[fromMemberId] ?? [];
+    if (!captured.length) return cards;
+
+    return {
+        ...cards,
+        hands: { ...cards.hands, [toMemberId]: [...(cards.hands[toMemberId] ?? []), ...captured], [fromMemberId]: [] },
+    };
+}
+
 export function drawMatchCard(cards: MatchCards, memberId: string): MatchCards {
     const card = cards.stock.at(-1);
     if (card === undefined) return cards;

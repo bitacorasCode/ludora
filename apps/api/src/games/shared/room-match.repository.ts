@@ -4,7 +4,6 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
-/** Stores each match's complete state as JSON in `room_matches.state`. */
 @Injectable()
 export class RoomMatchRepository {
     constructor(private readonly prisma: PrismaService) {}

@@ -6,6 +6,12 @@ export const DEFEND_THE_ATTACK_MISSION_KIND = Object.freeze({
     territories: 'territories',
 });
 
+// A player who conquers the whole map wins even without completing their mission.
+export const DEFEND_THE_ATTACK_VICTORY_KIND = Object.freeze({
+    mission: 'mission',
+    worldDomination: 'world-domination',
+});
+
 /** An elimination mission becomes a territory mission when its target is the player or is already out. */
 export function getActiveMission(mission, memberId, territories) {
     if (mission.kind !== DEFEND_THE_ATTACK_MISSION_KIND.elimination) return mission;

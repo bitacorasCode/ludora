@@ -24,7 +24,6 @@ type MatchBoardProps = {
   exchange: CardExchange | null;
 };
 
-/** The map, or the accessible territory list, with the continent bonuses beside it. */
 export function MatchBoard({
   view, boardRef, territorySelectRef, mapViewTriggerRef, board, memberId, players, playerColors, exchange,
 }: MatchBoardProps) {

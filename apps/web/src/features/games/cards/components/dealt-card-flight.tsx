@@ -25,7 +25,6 @@ function getCenter(element: Element) {
   return { x: left + width / 2, y: top + height / 2 };
 }
 
-/** One card back thrown from the deal source to a seat. */
 export function DealtCardFlight({ index, memberId, tableRef, onArrive }: DealtCardFlightProps) {
   const cardRef = useRef<HTMLSpanElement>(null);
   const arrive = useEffectEvent(() => onArrive(index));

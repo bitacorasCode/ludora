@@ -121,6 +121,7 @@
             "title": "Exchanges"
         },
         "cards": {
+            "captured": "You received {count, plural, one {# card} other {# cards}} from {name}.",
             "drawn": "You drew a card.",
             "empty": "Conquer at least one territory this turn to draw a card when you end it.",
             "faceLabel": "{name}, {symbols}",
@@ -163,7 +164,6 @@
             "movementReachable": "From {territory} you can reach {targets}.",
             "movementSaving": "Saving…",
             "movementStart": "Move armies",
-            "noOpponents": "No opponents remain on the board.",
             "noTargets": "This territory has no enemy neighbors.",
             "otherTurn": "It's {name}'s turn to attack.",
             "resultTitle": "Attack result",
@@ -342,8 +342,10 @@
         "victory": {
             "backToMap": "Back to map",
             "exit": "Exit",
+            "finished": "The match has finished.",
             "mission": "Mission completed: {mission}",
             "otherWon": "{name} won the match.",
+            "worldDomination": "The whole map was conquered.",
             "youWon": "You won the match."
         }
     },

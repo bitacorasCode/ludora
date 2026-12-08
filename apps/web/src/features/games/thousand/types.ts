@@ -5,7 +5,6 @@ import type { ActiveRoomMatch } from '@/features/rooms/schema';
 
 export type ThousandRoom = ActiveRoomMatch<typeof THOUSAND_GAME_ID>;
 
-/** Display data for one seat at the table. */
 export type ThousandSeatPlayer = {
   memberId: string;
   name: string;

@@ -64,7 +64,6 @@ const PLAYING_STAGES: ReadonlySet<ThousandStage['kind']> = new Set([
   THOUSAND_STAGE.otherTurn,
 ]);
 
-/** True once the deal is over and turns are being played. */
 export function isThousandPlayingStage(stage: ThousandStage) {
   return PLAYING_STAGES.has(stage.kind);
 }

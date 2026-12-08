@@ -2,7 +2,6 @@ import { getThousandGroupProblem, type ThousandCard, type ThousandMeld } from '@
 
 import type { ThousandPendingState } from './moves';
 
-/** How table groups offer the viewer's selected cards a place. */
 export type MeldAddControls = {
   isSubmitting: boolean;
   /** The group receiving the viewer's cards while the request runs. */

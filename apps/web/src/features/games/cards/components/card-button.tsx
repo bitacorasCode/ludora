@@ -7,7 +7,6 @@ type CardButtonProps = Omit<ComponentProps<'button'>, 'type' | 'aria-pressed'> &
   isSelected?: boolean;
 };
 
-/** Makes a card face pressable, such as to select it or to move it back to the hand. */
 export function CardButton({ isSelected, className, ...props }: CardButtonProps) {
   const isToggle = isSelected !== undefined;
 

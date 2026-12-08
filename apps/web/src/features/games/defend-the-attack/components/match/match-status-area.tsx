@@ -13,7 +13,6 @@ type MatchStatusAreaProps = {
   children: ReactNode;
 };
 
-/** The match status over the bottom of the board, with the latest attack above it. */
 export function MatchStatusArea({ statusRef, status, statusDetail, isExpanded, showTerritories, children }: MatchStatusAreaProps) {
   return (
     <div className={cn(

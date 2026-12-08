@@ -7,7 +7,6 @@ import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-
 
 type TurnActionsProps = {
   selected: ThousandCard[];
-  /** Shown once the viewer may lay down new groups this turn. */
   canLayDownGroups: boolean;
   isSelectionGroup: boolean;
   isSubmitting: boolean;
@@ -17,7 +16,7 @@ type TurnActionsProps = {
   onDiscard: () => void;
 };
 
-/** Buttons for the selected cards during the viewer's turn. Discarding ends the turn. */
+/** Discarding ends the turn. */
 export function TurnActions({
   selected, canLayDownGroups, isSelectionGroup, isSubmitting, isLayingDownGroup, isDiscarding, onLayDownGroup, onDiscard,
 }: TurnActionsProps) {

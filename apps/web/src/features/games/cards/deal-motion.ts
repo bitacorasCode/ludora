@@ -7,9 +7,7 @@ export function getDealTargetSelector(memberId: string) {
   return `[data-card-deal-target="${memberId}"]`;
 }
 
-/** Time between two cards leaving the stock. */
 export const DEAL_INTERVAL_MS = 70;
-/** Time each card spends in the air. */
 export const DEAL_FLIGHT_MS = 450;
 /** Small random tilt that makes thrown cards look less mechanical. */
 export const DEAL_MAX_TILT_DEGREES = 18;

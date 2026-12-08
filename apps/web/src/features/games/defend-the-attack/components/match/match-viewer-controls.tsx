@@ -21,7 +21,6 @@ type MatchViewerControlsProps = {
   moves: DefendTheAttackViewerMoves;
 };
 
-/** The viewer's controls for the current stage, shown above their seat. */
 export function MatchViewerControls({ stage, pending, board, claimedColors, isExpanded, moves }: MatchViewerControlsProps) {
   const t = useTranslations('DefendTheAttack.opening');
   const { feedback, placement, movement, isDisabled } = board;

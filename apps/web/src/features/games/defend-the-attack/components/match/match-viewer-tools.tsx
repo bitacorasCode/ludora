@@ -8,14 +8,13 @@ type MatchViewerToolsProps = Pick<DefendTheAttackScreen, 'memberId' | 'mission' 
   players: readonly MatchSeatPlayer[];
 };
 
-/** The viewer's private mission and territory cards, beside their seat. */
 export function MatchViewerTools({ memberId, mission, cards, players }: MatchViewerToolsProps) {
   return (
     <div className='flex flex-wrap items-center gap-2'>
       {mission && <MatchMissionNotice key={memberId} mission={mission} players={players} />}
       <div className='flex items-center gap-2'>
         <MatchCards hand={cards.hand} stockCount={cards.stockCount}
-          drawnCard={cards.drawnCard} onDismissDraw={cards.dismissDrawnCard} exchange={cards.exchange} />
+          received={cards.received} onDismissReceived={cards.dismissReceived} exchange={cards.exchange} />
         <CardExchangeInfo exchangeCount={cards.exchangeCount} />
       </div>
     </div>

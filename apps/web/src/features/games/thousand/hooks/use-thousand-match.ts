@@ -21,10 +21,7 @@ import { getThousandPendingState, type PendingThousandMove, THOUSAND_MOVE } from
 import { getThousandTurnState } from '../turn-state';
 import type { ThousandRoom } from '../types';
 
-/**
- * Keeps the polled match in sync with the viewer's own moves and submits one move at a
- * time. Each move takes the callback to run once the server accepts it.
- */
+/** Submits one move at a time. Each move takes a callback that runs once the server accepts it. */
 export function useThousandMatch(roomId: string, initialRoom: ThousandRoom) {
   const t = useTranslations('Thousand');
   const errors = useTranslations('Thousand.errors');

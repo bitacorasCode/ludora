@@ -124,7 +124,7 @@ for (const [from, to] of [...DEFEND_THE_ATTACK_LAND_CONNECTIONS, ...DEFEND_THE_A
 
 const NO_NEIGHBORS = new Set();
 
-/** The territories connected to `territory` by land or sea. The returned set is shared; do not modify it. */
+/** The returned set is shared; do not modify it. */
 export function getTerritoryNeighbors(territory) {
     return territory === null ? NO_NEIGHBORS : neighborsByTerritory.get(territory);
 }

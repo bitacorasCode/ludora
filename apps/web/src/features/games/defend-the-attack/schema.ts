@@ -6,6 +6,7 @@ import {
     DEFEND_THE_ATTACK_MISSION_KIND,
     DEFEND_THE_ATTACK_TERRITORY_IDS,
     DEFEND_THE_ATTACK_TURN_STEP,
+    DEFEND_THE_ATTACK_VICTORY_KIND,
     type DefendTheAttackColor,
     type DefendTheAttackContinentId,
     type DefendTheAttackMatchView,
@@ -71,6 +72,8 @@ const missionSchema = z.discriminatedUnion('kind', [
     }),
 ]) satisfies z.ZodType<DefendTheAttackMission>;
 
+const victoryBaseSchema = z.object({ memberId: z.uuid(), attackRevision: revisionSchema.nullable() });
+
 export const defendTheAttackMatchViewSchema = z.object({
     phase: z.enum(DEFEND_THE_ATTACK_MATCH_PHASE),
     revision: revisionSchema,
@@ -104,11 +107,10 @@ export const defendTheAttackMatchViewSchema = z.object({
         revision: revisionSchema,
         territoryBonuses: z.array(territoryArmiesSchema).max(TERRITORY_CARD_SET_SIZE),
     }).nullable(),
-    winner: z.object({
-        memberId: z.uuid(),
-        mission: missionSchema,
-        attackRevision: revisionSchema.nullable(),
-    }).nullable(),
+    winner: z.discriminatedUnion('kind', [
+        victoryBaseSchema.extend({ kind: z.literal(DEFEND_THE_ATTACK_VICTORY_KIND.mission), mission: missionSchema }),
+        victoryBaseSchema.extend({ kind: z.literal(DEFEND_THE_ATTACK_VICTORY_KIND.worldDomination) }),
+    ]).nullable(),
     cards: z.object({
         stockCount: z.int().nonnegative().max(TERRITORY_DECK_CARD_IDS.length),
         hand: z.array(deckCardIdSchema).max(TERRITORY_DECK_CARD_IDS.length),

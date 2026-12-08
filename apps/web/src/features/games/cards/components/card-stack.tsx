@@ -20,7 +20,6 @@ type CardStackProps = {
   className?: string;
 };
 
-/** Draws a pile: the top card plus offset edges whose number grows with the pile. */
 export function CardStack({ count, variant, top, size = 'md', className }: CardStackProps) {
   const layers = Math.min(MAX_STACK_LAYERS, Math.ceil(Math.max(0, count - 1) / CARDS_PER_STACK_LAYER));
   const depthPx = layers * STACK_LAYER_OFFSET_PX;

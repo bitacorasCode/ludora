@@ -16,7 +16,6 @@ type ViewerActionsProps = {
   moves: ThousandViewerMoves;
 };
 
-/** Buttons beside the viewer's name: the first-player draw, then the turn's moves. */
 export function ViewerActions({ stage, selection, pending, moves }: ViewerActionsProps) {
   const t = useTranslations('Thousand.firstPlayer');
 

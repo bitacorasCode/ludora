@@ -10,7 +10,6 @@ import { RoomsService } from '../../rooms/rooms.service.js';
 import type { MatchMemberDto } from './match-requests.js';
 import { RoomMatchRepository } from './room-match.repository.js';
 
-/** How the shared match flow reads one game's stored state. */
 export type MatchGame<TState extends object, TView> = {
     gameId: GameId;
     isFinished: (state: TState) => boolean;

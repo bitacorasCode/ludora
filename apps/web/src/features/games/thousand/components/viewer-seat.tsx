@@ -13,11 +13,9 @@ type ViewerSeatProps = {
   selection: MeldSelection;
   pending: ThousandPendingState;
   moves: ThousandViewerMoves;
-  /** Cards from the viewer's latest draw. */
   drawnCardIds: readonly string[];
 };
 
-/** The viewer's seat: their name and buttons, then their hand once it is dealt. */
 export function ViewerSeat({ viewer, stage, selection, pending, moves, drawnCardIds }: ViewerSeatProps) {
   const isPlaying = stage.kind === THOUSAND_STAGE.viewerPlay;
 

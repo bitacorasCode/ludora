@@ -7,10 +7,7 @@ type MatchMoves = ReturnType<typeof useThousandMatch>['moves'];
 
 export type ThousandViewerMoves = ReturnType<typeof createViewerMoves>;
 
-/**
- * The viewer's moves as the buttons describe them: each one uses the selected or
- * drafted cards and clears them once the server accepts the move.
- */
+/** Each move uses the selected or drafted cards and clears them once the server accepts it. */
 export function createViewerMoves(moves: MatchMoves, selection: MeldSelection) {
   const selectedIds = selection.selected.map(({ id }) => id);
 

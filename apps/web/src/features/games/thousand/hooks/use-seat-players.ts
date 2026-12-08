@@ -6,10 +6,7 @@ import { useMemberName } from '@/features/rooms/hooks/use-member-name';
 
 import type { ThousandSeatPlayer } from '../types';
 
-/**
- * Display data for each seat, in the match's turn order. While `isRevealingFirstPlayer`,
- * seats keep their first-player cards and only the winner's stays bright.
- */
+/** While `isRevealingFirstPlayer`, seats keep their first-player cards and only the winner's stays bright. */
 export function useSeatPlayers(match: ThousandMatchView, isRevealingFirstPlayer: boolean): ThousandSeatPlayer[] {
   const memberName = useMemberName();
   const { firstPlayerDraw, dealerId, turn } = match;

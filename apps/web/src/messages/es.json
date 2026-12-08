@@ -121,6 +121,7 @@
             "title": "Canjes"
         },
         "cards": {
+            "captured": "Recibiste {count, plural, one {# carta} other {# cartas}} de {name}.",
             "drawn": "Robaste una carta.",
             "empty": "Conquista al menos un territorio en tu turno para robar una carta al finalizarlo.",
             "faceLabel": "{name}, {symbols}",
@@ -163,7 +164,6 @@
             "movementReachable": "Desde {territory} puedes llegar a {targets}.",
             "movementSaving": "Guardando…",
             "movementStart": "Mover ejércitos",
-            "noOpponents": "No quedan rivales en el tablero.",
             "noTargets": "Este territorio no tiene vecinos enemigos",
             "otherTurn": "Es el turno de {name} de atacar.",
             "resultTitle": "Resultado del ataque",
@@ -342,8 +342,10 @@
         "victory": {
             "backToMap": "Volver al mapa",
             "exit": "Salir",
+            "finished": "La partida terminó.",
             "mission": "Misión cumplida: {mission}",
             "otherWon": "{name} ganó la partida.",
+            "worldDomination": "Todo el mapa fue conquistado.",
             "youWon": "Ganaste la partida."
         }
     },

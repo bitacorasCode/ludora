@@ -20,7 +20,6 @@ const playerChipVariants = cva(
 
 type PlayerChipProps = VariantProps<typeof playerChipVariants> & {
   name: string;
-  /** Highlights the player whose turn it is. */
   isActive?: boolean;
   /** Shown before the name, such as the player's color. */
   marker?: ReactNode;
@@ -29,7 +28,6 @@ type PlayerChipProps = VariantProps<typeof playerChipVariants> & {
   className?: string;
 };
 
-/** A player's name at the match table. */
 export function PlayerChip({ name, isActive = false, marker, size, children, className }: PlayerChipProps) {
   return (
     <div className={cn(playerChipVariants({ size }), isActive && 'border-primary ring-2 ring-primary/30', className)}>

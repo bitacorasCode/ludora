@@ -10,18 +10,16 @@ import { EnglishCardFace } from '../../cards/english/components/english-card-fac
 import { useEnglishCardLabel } from '../../cards/english/hooks/use-english-card-label';
 import { ThousandPile } from './thousand-pile';
 
-
 type ThousandPilesProps = {
   stockCount: number;
   discardPile: ThousandCard[];
   canDraw: boolean;
   isSubmitting: boolean;
-  /** The pile the viewer is drawing from while the request runs. */
   pendingSource: ThousandDrawSource | null;
   onDraw: (source: ThousandDrawSource) => void;
 };
 
-/** The face-down stock and the face-up discard pile, which is always taken whole. */
+/** The discard pile is always taken whole. */
 export function ThousandPiles({ stockCount, discardPile, canDraw, isSubmitting, pendingSource, onDraw }: ThousandPilesProps) {
   const t = useTranslations('Thousand.piles');
   const { getCardLabel } = useEnglishCardLabel();

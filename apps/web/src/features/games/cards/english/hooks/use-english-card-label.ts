@@ -4,7 +4,6 @@ import { type EnglishCard, type EnglishRank, isEnglishJoker } from '@ludora/cont
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 
-/** Spoken names for English cards, such as "Ace of hearts", and for their ranks. */
 export function useEnglishCardLabel() {
   const t = useTranslations('Cards.english');
 

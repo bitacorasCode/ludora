@@ -1,4 +1,3 @@
-// The English (French-suited) deck shared by card games.
 export const ENGLISH_SUITS = Object.freeze(['clubs', 'diamonds', 'hearts', 'spades']);
 
 // Ascending order, with the ace above the king.

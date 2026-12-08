@@ -5,7 +5,6 @@ export const gameIdSchema = z.custom<GameId>(
     (value) => typeof value === 'string' && findGameDefinition(value) !== undefined,
 );
 
-/** Identifies the room and match a move targets. */
 export const matchRequestSchema = z.object({
     roomId: z.uuid(),
     matchId: z.uuid(),

@@ -7,7 +7,6 @@ import {
   TERRITORY_CARD_SET_SIZE,
 } from '@ludora/contracts/games/defend-the-attack';
 
-/** Where the match stands for the viewer: what they can do now, or whom they are waiting for. */
 export const DEFEND_THE_ATTACK_STAGE = {
   chooseColor: 'choose-color',
   waitingForColors: 'waiting-for-colors',
@@ -33,7 +32,7 @@ export type DefendTheAttackStage =
     playerId: string;
     step: typeof DEFEND_THE_ATTACK_TURN_STEP.attack | typeof DEFEND_THE_ATTACK_TURN_STEP.movement;
   }
-  /** `winner` is null when the last player standing had no mission left to complete. */
+  /** `winner` is only null if the stored match is inconsistent. */
   | { kind: typeof DEFEND_THE_ATTACK_STAGE.finished; winner: DefendTheAttackVictory | null };
 
 export type DefendTheAttackStageKind = DefendTheAttackStage['kind'];

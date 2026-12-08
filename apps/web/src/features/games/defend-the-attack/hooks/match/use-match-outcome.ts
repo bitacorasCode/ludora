@@ -20,11 +20,7 @@ type MatchOutcomeOptions = {
   status: ReturnType<typeof useMatchStatusText>;
 };
 
-/**
- * The board's status line and the dialog that announces a victory or the viewer's
- * elimination. Each dialog waits for the deciding dice to settle and stays closed
- * once dismissed.
- */
+/** Each dialog waits for the deciding dice to settle and stays closed once dismissed. */
 export function useMatchOutcome({ match, memberId, players, feedback, status }: MatchOutcomeOptions) {
   const elimination = useMatchElimination({ match, memberId, players, feedback });
   const [victoryDismissed, setVictoryDismissed] = useState(false);

@@ -12,13 +12,12 @@ type MeldDraftSlotProps = {
   number: number;
   cards: ThousandCard[];
   problem: ThousandGroupProblem | null;
-  /** Whether the selected cards fit in this trio. */
   canPlace: boolean;
   onPlace: () => void;
   onReturnToHand: (cardId: string) => void;
 };
 
-/** One trio being prepared. Its first empty place receives the selected cards. */
+/** Its first empty place receives the selected cards. */
 export function MeldDraftSlot({ number, cards, problem, canPlace, onPlace, onReturnToHand }: MeldDraftSlotProps) {
   const t = useTranslations('Thousand.draft');
   const { getCardLabel } = useEnglishCardLabel();

@@ -7,7 +7,6 @@ type PlayerColorDotProps = {
   size?: 'sm' | 'md';
 };
 
-/** A player's army color, shown beside their name. */
 export function PlayerColorDot({ color, label, size = 'sm' }: PlayerColorDotProps) {
   const isLabeled = Boolean(color && label);
 

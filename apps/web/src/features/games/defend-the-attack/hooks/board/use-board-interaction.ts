@@ -20,11 +20,7 @@ type BoardInteractionOptions = {
 
 export type BoardInteraction = ReturnType<typeof useBoardInteraction>;
 
-/**
- * What the viewer is doing on the board in the current stage: drafting reinforcements,
- * choosing an attack, or moving armies. While attack dice roll, the board shows the
- * territories as they were before the attack and accepts no input.
- */
+/** While attack dice roll, the board shows the territories as they were before the attack and accepts no input. */
 export function useBoardInteraction({ match, memberId, stage, pending, moves }: BoardInteractionOptions) {
   const canPlace = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement;
   const canAttack = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerAttack;
@@ -72,7 +68,6 @@ export function useBoardInteraction({ match, memberId, stage, pending, moves }: 
     selection: boardSelection,
     movementRoute: canMove ? movement.route : undefined,
     territoryTurn: getTerritoryTurn(),
-    /** Undoes the last reinforcement or army move in the current draft. */
     undo: canMove ? movement.undo : placement.undo,
   };
 }

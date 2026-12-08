@@ -8,10 +8,6 @@ import { useMeldSelection } from './use-meld-selection';
 import { useThousandMatch } from './use-thousand-match';
 import { useThousandTable } from './use-thousand-table';
 
-/**
- * Everything the match screen needs: the synced match, what the table shows, the
- * viewer's selection, the current stage, and the moves the buttons trigger.
- */
 export function useThousandScreen(roomId: string, room: ThousandRoom) {
   const { match, memberId, turnState, pending, moves } = useThousandMatch(roomId, room);
   const table = useThousandTable(match, memberId);

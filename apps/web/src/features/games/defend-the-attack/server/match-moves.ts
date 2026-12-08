@@ -12,7 +12,6 @@ import { defendTheAttackMatchViewSchema } from '../schema';
 
 type DefendTheAttackMoveRequest = { roomId: string; matchId: string };
 
-/** Validates a Defend The Attack move, sends it, and returns the updated board. */
 export function sendDefendTheAttackMove<TSchema extends z.ZodType<DefendTheAttackMoveRequest>>(
     path: DefendTheAttackMovePath,
     requestSchema: TSchema,

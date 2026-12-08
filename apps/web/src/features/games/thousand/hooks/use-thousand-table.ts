@@ -16,7 +16,6 @@ export function useThousandTable(match: ThousandMatchView, memberId: string) {
     .map((player) => ({ ...player, handCount: deal.getDealtCount(player.memberId) ?? player.handCount }));
   const viewerIndex = players.findIndex((player) => player.memberId === memberId);
   const viewer = players[viewerIndex];
-  // Opponents follow turn order, starting with the player after the viewer.
   const opponents = viewer ? [...players.slice(viewerIndex + 1), ...players.slice(0, viewerIndex)] : players;
 
   function findName(id: string | null | undefined) {

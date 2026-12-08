@@ -509,8 +509,10 @@ the same animation at each player's seat.
 **My cards** opens the player's private hand and shows how many cards remain
 in the draw pile. Territory cards use the same outlines as the board, with
 fixed circles, squares, or triangles. A turn with at least one conquest earns
-one card when the player ends it and the pile has cards left. The card opens
-in a dialog and remains available in **My cards**.
+one card when the player ends it and the pile has cards left. Eliminating a
+player takes all of their cards. Received cards open in a dialog, after any
+attack dice settle, that names the eliminated player, and remain available in
+**My cards**.
 
 During turn reinforcements, select three cards in **My cards** to preview an
 optional exchange. The preview separates armies to place anywhere you own from
@@ -528,7 +530,8 @@ displays the route. **Undo** reverses the latest move.
 **End turn**, at the bottom right of the board, asks for confirmation in the
 movement phase if the draft contains no effective movement. It commits the
 draft and hands play to the next player who owns territory. The board announces
-a mission victory after any winning attack dice settle. A result dialog then
+a mission victory, or a victory by conquering the whole map, after any winning
+attack dice settle. A result dialog then
 lets each player return to the final board or exit to the games catalog. The
 left side of the board lists the continent bonuses in descending order.
 After the dice settle, losing the last territory announces the elimination

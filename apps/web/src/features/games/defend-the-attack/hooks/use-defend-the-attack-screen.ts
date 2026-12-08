@@ -16,13 +16,8 @@ import { useMatchStatusText } from './match/use-match-status-text';
 import { useCardExchangeFeedback } from './turn/use-card-exchange-feedback';
 import { useDefendTheAttackMatch } from './use-defend-the-attack-match';
 
-/**
- * Everything the match screen needs: the synced match and its stage, what the viewer is
- * doing on the board, the seats, the status line and outcome, and the moves the
- * controls trigger.
- */
 export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRoom) {
-  const { match, memberId, stage, pending, drawnCard, dismissDrawnCard, moves } = useDefendTheAttackMatch(roomId, room);
+  const { match, memberId, stage, pending, receivedCards, dismissReceivedCards, moves } = useDefendTheAttackMatch(roomId, room);
   const view = useMatchBoardView();
   const board = useBoardInteraction({ match, memberId, stage, pending, moves });
   const { feedback, placement, attack, movement } = board;
@@ -56,8 +51,14 @@ export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRo
     cards: {
       hand: match.cards.hand,
       stockCount: match.cards.stockCount,
-      drawnCard: match.winner ? null : drawnCard,
-      dismissDrawnCard,
+      // Received cards wait for the attack dice to settle and give way to the victory dialog.
+      received: receivedCards && !match.winner && !feedback.isRolling
+        ? {
+          cards: receivedCards.cards,
+          fromName: receivedCards.fromMemberId === null ? null : findPlayer(players, receivedCards.fromMemberId)?.name ?? '',
+        }
+        : null,
+      dismissReceived: dismissReceivedCards,
       exchangeCount,
       exchange,
     },

@@ -11,7 +11,6 @@ type MatchOutcomeProps = {
   onReturnToMap?: () => void;
 };
 
-/** Announces the viewer's victory or elimination, then returns focus to the match status. */
 export function MatchOutcome({ dialog, statusRef, onReturnToMap }: MatchOutcomeProps) {
   const victory = useTranslations('DefendTheAttack.victory');
   const elimination = useTranslations('DefendTheAttack.elimination');
