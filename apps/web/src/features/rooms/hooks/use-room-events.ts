@@ -1,6 +1,6 @@
 'use client';
 
-import { EVENT_TYPE } from '@ludora/contracts/events';
+import { EVENT_PING_INTERVAL_MS, EVENT_TYPE } from '@ludora/contracts/events';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { useProtectedRequest } from '@/hooks';
@@ -12,6 +12,9 @@ import type { RoomViewer } from '../schema';
 
 const RECONNECT_MIN_DELAY_MS = 2 * MILLISECONDS_PER_SECOND;
 const RECONNECT_MAX_DELAY_MS = 60 * MILLISECONDS_PER_SECOND;
+// One missed ping plus network delay. A connection lost without being closed, such as when
+// the network drops, fires no error for minutes, so silence is the only sign of it.
+const STREAM_SILENCE_TIMEOUT_MS = 2 * EVENT_PING_INTERVAL_MS + 10 * MILLISECONDS_PER_SECOND;
 
 type RoomEventsOptions = {
   roomId: string;
@@ -32,8 +35,18 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
 
     let source: EventSource | undefined;
     let retryTimer: number | undefined;
+    let silenceTimer: number | undefined;
     let retryDelayMs = RECONNECT_MIN_DELAY_MS;
     let isStopped = false;
+
+    function watchForSilence(stream: EventSource) {
+      window.clearTimeout(silenceTimer);
+      silenceTimer = window.setTimeout(() => {
+        setIsConnected(false);
+        stream.close();
+        scheduleReconnect();
+      }, STREAM_SILENCE_TIMEOUT_MS);
+    }
 
     function scheduleReconnect() {
       retryTimer = window.setTimeout(() => { void connect(); }, retryDelayMs);
@@ -53,15 +66,21 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
       stream.addEventListener('open', () => {
         retryDelayMs = RECONNECT_MIN_DELAY_MS;
         setIsConnected(true);
+        watchForSilence(stream);
         notifyChange();
       });
-      stream.addEventListener(EVENT_TYPE.matchUpdated, () => notifyChange());
+      stream.addEventListener(EVENT_TYPE.ping, () => watchForSilence(stream));
+      stream.addEventListener(EVENT_TYPE.matchUpdated, () => {
+        watchForSilence(stream);
+        notifyChange();
+      });
       // The browser retries dropped connections on its own; a closed stream means the server
       // refused it, for example because the ticket expired, so it needs a new URL.
       stream.addEventListener('error', () => {
         setIsConnected(false);
         if (stream.readyState !== EventSource.CLOSED) return;
 
+        window.clearTimeout(silenceTimer);
         stream.close();
         scheduleReconnect();
       });
@@ -72,6 +91,7 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
     return () => {
       isStopped = true;
       window.clearTimeout(retryTimer);
+      window.clearTimeout(silenceTimer);
       source?.close();
       setIsConnected(false);
     };

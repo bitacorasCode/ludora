@@ -1,14 +1,11 @@
-import { EVENT_TYPE, type MatchUpdatedEvent } from '@ludora/contracts/events';
+import { EVENT_PING_INTERVAL_MS, EVENT_TYPE, type MatchUpdatedEvent } from '@ludora/contracts/events';
 import { HttpException, HttpStatus, Injectable, type MessageEvent } from '@nestjs/common';
 import { concatMap, filter, finalize, interval, map, merge, type Observable, share, takeUntil, takeWhile } from 'rxjs';
 
-import { MILLISECONDS_PER_SECOND } from '../common/constants/time.js';
 import { MatchEventsListener } from '../games/shared/match-events.listener.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { EventTicketService } from './event-ticket.service.js';
 
-// Keeps proxies from closing an idle stream; each ping also rechecks the membership.
-const PING_INTERVAL_MS = 25 * MILLISECONDS_PER_SECOND;
 // Enough for a player with several tabs, without letting one member hold many streams.
 const MAX_STREAMS_PER_MEMBER = 5;
 
@@ -30,7 +27,8 @@ export class EventStreamService {
         if (streamCount >= MAX_STREAMS_PER_MEMBER) throw new HttpException('Too many open event streams.', HttpStatus.TOO_MANY_REQUESTS);
         this.openStreams.set(memberId, streamCount + 1);
 
-        const membershipChecks = interval(PING_INTERVAL_MS).pipe(
+        // Pings keep proxies from closing an idle stream, and each one rechecks the membership.
+        const membershipChecks = interval(EVENT_PING_INTERVAL_MS).pipe(
             concatMap(() => this.rooms.assertMember(roomId, memberId).then(() => true, () => false)),
             share(),
         );

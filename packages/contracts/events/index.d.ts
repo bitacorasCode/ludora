@@ -1,4 +1,5 @@
 export const EVENT_STREAM_PATH: '/events';
+export const EVENT_PING_INTERVAL_MS: number;
 
 export const EVENT_TYPE: Readonly<{ matchUpdated: 'match.updated'; ping: 'ping' }>;
 

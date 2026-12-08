@@ -440,7 +440,9 @@ read; updates that arrive during a read queue a single extra read. While the
 stream is connected, polling slows to every 30 seconds as a safety net; when it
 drops, the room is read at once and polling returns to every two seconds. A
 refused stream, such as one with an expired ticket, requests a new URL with
-backoff. Automated coverage of the stream client is deferred until requested.
+backoff. The API pings at least every 25 seconds; a stream silent for a minute,
+as when the network drops without closing the connection, counts as dropped
+and reconnects. Automated coverage of the stream client is deferred until requested.
 
 The lobby sends a presence heartbeat every 30 seconds and when the tab becomes
 visible. Presence is separate from roster polling and continues in a hidden tab
