@@ -17,6 +17,7 @@ import {
     joinUserRoom,
     kickRoomMember,
     leaveRoomMember,
+    requestEventTicket,
     setRoomGame,
     startMatch,
 } from './server/rooms-api';
@@ -69,6 +70,15 @@ export async function leaveRoom(roomId: string, viewer: RoomViewer) {
     if (!room.success || !member.success) return invalidRoomRequest;
 
     return leaveRoomMember(room.data, member.data);
+}
+
+export async function getEventTicket(roomId: string, viewer: RoomViewer) {
+    const room = roomIdSchema.safeParse(roomId);
+    const member = roomViewerSchema.safeParse(viewer);
+
+    if (!room.success || !member.success) return invalidRoomRequest;
+
+    return requestEventTicket(room.data, member.data);
 }
 
 export async function transferRoomHost(roomId: string, memberId: string, targetMemberId: string) {

@@ -8,7 +8,7 @@ import { API_ERROR_CODES, authenticatedApi, HTTP_STATUS, publicApi } from '@/lib
 import { parseApiResponse } from '@/lib/api/parse-api-response';
 import { getRefreshToken } from '@/lib/session';
 
-import { activeRoomsSchema, roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
+import { activeRoomsSchema, eventTicketSchema, roomDetailsSchema, roomMatchSchema, roomMutationSchema, roomReferenceSchema, type RoomViewer } from '../schema';
 import { getGuestRoomIds, getRoomGuestCredential } from './guest-cookie';
 
 const ROOMS_ENDPOINT = '/rooms';
@@ -90,12 +90,17 @@ export async function getRoom(roomId: string, { signal, matchId }: { signal?: Ab
     return guestResult;
 }
 
-async function mutateRoomAsMember(path: string, { memberId, isGuest }: RoomViewer, signal?: AbortSignal) {
-    const options = { signal };
+/** Posts as the viewer's account, or to the `/guest` variant with the guest credential cookie. */
+async function postAsViewer<T>(
+    path: string,
+    payload: Record<string, unknown>,
+    { memberId, isGuest }: RoomViewer,
+    schema: z.ZodType<T>,
+    signal?: AbortSignal,
+) {
+    const data = { ...payload, memberId };
 
-    if (!isGuest) {
-        return parseApiResponse(await authenticatedApi.post(path, { memberId }, options), roomMutationSchema);
-    }
+    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data, { signal }), schema);
 
     const guestCredential = await getRoomGuestCredential();
 
@@ -103,18 +108,19 @@ async function mutateRoomAsMember(path: string, { memberId, isGuest }: RoomViewe
         return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
     }
 
-    return parseApiResponse(
-        await publicApi.post(`${path}/guest`, { memberId, guestCredential }, options),
-        roomMutationSchema,
-    );
+    return parseApiResponse(await publicApi.post(getGuestMovePath(path), { ...data, guestCredential }, { signal }), schema);
 }
 
 export function leaveRoomMember(roomId: string, viewer: RoomViewer) {
-    return mutateRoomAsMember(`${ROOMS_ENDPOINT}/${roomId}/leave`, viewer);
+    return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/leave`, {}, viewer, roomMutationSchema);
 }
 
 export function recordRoomPresence(roomId: string, viewer: RoomViewer, signal: AbortSignal) {
-    return mutateRoomAsMember(`${ROOMS_ENDPOINT}/${roomId}/presence`, viewer, signal);
+    return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/presence`, {}, viewer, roomMutationSchema, signal);
+}
+
+export function requestEventTicket(roomId: string, viewer: RoomViewer) {
+    return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/events/ticket`, {}, viewer, eventTicketSchema);
 }
 
 export async function assignRoomHost(roomId: string, memberId: string, targetMemberId: string) {
@@ -147,23 +153,11 @@ export async function startMatch(roomId: string, memberId: string) {
     return parseApiResponse(result, roomMatchSchema);
 }
 
-/** Sends one game's move as the viewer, using the guest route when the viewer has no account. */
-export async function postMatchAction<T>(
+export function postMatchAction<T>(
     { roomId, gameId, action }: { roomId: string; gameId: GameId; action: string },
     payload: MatchActionPayload,
-    { memberId, isGuest }: RoomViewer,
+    viewer: RoomViewer,
     schema: z.ZodType<T>,
 ) {
-    const path = `${ROOMS_ENDPOINT}/${roomId}/match/${gameId}/${action}`;
-    const data = { ...payload, memberId };
-
-    if (!isGuest) return parseApiResponse(await authenticatedApi.post(path, data), schema);
-
-    const guestCredential = await getRoomGuestCredential();
-
-    if (!guestCredential) {
-        return { status: OPERATION_STATUS.error, error: { errorCode: API_ERROR_CODES.authenticationRequired } };
-    }
-
-    return parseApiResponse(await publicApi.post(getGuestMovePath(path), { ...data, guestCredential }), schema);
+    return postAsViewer(`${ROOMS_ENDPOINT}/${roomId}/match/${gameId}/${action}`, payload, viewer, schema);
 }

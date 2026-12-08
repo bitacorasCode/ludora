@@ -15,6 +15,7 @@ export const roomReferenceSchema = z.object({
 });
 
 export const roomMutationSchema = z.object({ accepted: z.literal(true) });
+export const eventTicketSchema = z.object({ ticket: z.string().min(1), expiresAt: z.iso.datetime() });
 export const roomMatchSchema = z.object({ matchId: z.uuid() });
 export const activeRoomsSchema = z.array(roomReferenceSchema.extend({
     activeMatchId: roomMatchSchema.shape.matchId.nullable(),

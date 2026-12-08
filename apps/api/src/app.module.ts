@@ -15,6 +15,7 @@ import {
     GUEST_NETWORK_RATE_LIMIT_CONFIG,
     RATE_LIMIT_CONFIG,
 } from './config/rate-limit.js';
+import { EventsModule } from './events/events.module.js';
 import { GamesModule } from './games/games.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
@@ -41,6 +42,7 @@ import { RoomsModule } from './rooms/rooms.module.js';
         ProfileModule,
         RoomsModule,
         GamesModule,
+        EventsModule,
     ],
     controllers: [AppController],
     providers: [

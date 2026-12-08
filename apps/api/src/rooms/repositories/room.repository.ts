@@ -63,6 +63,13 @@ export class RoomRepository {
         });
     }
 
+    findMemberAccess(roomId: string, member: RoomMemberIdentity | { id: string }) {
+        return this.prisma.roomMember.findFirst({
+            where: { roomId, ...member },
+            select: { id: true, room: { select: { closedAt: true, closeReason: true, lastActiveAt: true } } },
+        });
+    }
+
     countMembers(roomId: string, tx: Prisma.TransactionClient) {
         return tx.roomMember.count({ where: { roomId } });
     }
