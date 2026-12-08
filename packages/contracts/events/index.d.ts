@@ -1,0 +1,6 @@
+export const EVENT_STREAM_PATH: '/events';
+
+export const EVENT_TYPE: Readonly<{ matchUpdated: 'match.updated'; ping: 'ping' }>;
+
+/** Only says that a match changed; each player then reads their own view of it. */
+export type MatchUpdatedEvent = { matchId: string; revision: number };

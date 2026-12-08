@@ -20,7 +20,11 @@ const environmentSchema = z.looseObject({
     }),
     JWT_SECRET: z.string({ error: 'JWT_SECRET is required.' })
         .regex(HEX_64_PATTERN, 'JWT_SECRET must contain 64 hexadecimal characters.'),
-});
+    WEB_ORIGIN: z.url({ error: 'WEB_ORIGIN must be the web app origin, such as https://ludora.example.' }).optional(),
+}).refine(
+    ({ NODE_ENV, WEB_ORIGIN }) => NODE_ENV !== 'production' || WEB_ORIGIN !== undefined,
+    { path: ['WEB_ORIGIN'], error: 'WEB_ORIGIN is required in production.' },
+);
 
 export function validateEnvironment(environment: Record<string, unknown>) {
     const result = environmentSchema.safeParse(environment);

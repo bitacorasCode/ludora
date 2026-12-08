@@ -12,6 +12,10 @@
             "types": "./cards/english.d.ts",
             "import": "./cards/english.js"
         },
+        "./events": {
+            "types": "./events/index.d.ts",
+            "import": "./events/index.js"
+        },
         "./games": {
             "types": "./games/index.d.ts",
             "import": "./games/index.js"
@@ -40,6 +44,7 @@
     "files": [
         "auth",
         "cards",
+        "events",
         "games",
         "http",
         "profile",
