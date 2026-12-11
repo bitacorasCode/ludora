@@ -12,58 +12,64 @@ import { useBoardInteraction } from './board/use-board-interaction';
 import { useMatchBoardView } from './board/use-match-board-view';
 import { useMatchOutcome } from './match/use-match-outcome';
 import { useMatchSeatPlayers } from './match/use-match-seat-players';
+import { useMatchSounds } from './match/use-match-sounds';
 import { useMatchStatusText } from './match/use-match-status-text';
 import { useCardExchangeFeedback } from './turn/use-card-exchange-feedback';
 import { useDefendTheAttackMatch } from './use-defend-the-attack-match';
 
 export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRoom) {
-  const { match, memberId, stage, pending, receivedCards, dismissReceivedCards, moves } = useDefendTheAttackMatch(roomId, room);
-  const view = useMatchBoardView();
-  const board = useBoardInteraction({ match, memberId, stage, pending, moves });
-  const { feedback, placement, attack, movement } = board;
-  const { players, playerColors, claimedColors } = useMatchSeatPlayers(match, board.territories);
-  const status = useMatchStatusText({ stage, match, memberId, players, placement, attack, movement, isRolling: feedback.isRolling });
-  const outcome = useMatchOutcome({ match, memberId, players, feedback, status });
-  const exchangeFeedback = useCardExchangeFeedback(match.lastExchange, players);
-  const viewerMoves = createViewerMoves(moves, { board, focusTerritory: view.focusTerritory });
-  const exchangeCount = findPlayer(players, memberId)?.exchangeCount ?? 0;
-  const exchange: CardExchangeOptions | null = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement && stage.canExchangeCards
-    ? {
-      armies: getCardExchangeArmies(exchangeCount),
-      isPending: pending.isExchangingCards,
-      memberId,
-      territories: match.territories,
-      submit: viewerMoves.exchangeCards,
-    }
-    : null;
+    const { match, memberId, stage, pending, receivedCards, dismissReceivedCards, moves } = useDefendTheAttackMatch(roomId, room);
+    const view = useMatchBoardView();
+    const board = useBoardInteraction({ match, memberId, stage, pending, moves });
+    const { feedback, placement, attack, movement } = board;
+    const { players, playerColors, claimedColors } = useMatchSeatPlayers(match, board.territories);
+    const status = useMatchStatusText({ stage, match, memberId, players, placement, attack, movement, isRolling: feedback.isRolling });
+    const outcome = useMatchOutcome({ match, memberId, players, feedback, status });
+    const exchangeFeedback = useCardExchangeFeedback(match.lastExchange, players);
 
-  return {
-    match,
-    memberId,
-    stage,
-    pending,
-    view,
-    board,
-    seats: { players, playerColors, claimedColors, ...getMatchSeats(players, memberId) },
-    outcome,
-    exchangeFeedback,
-    mission: getViewerMission({ match, memberId, stage, territories: board.territories, isRolling: feedback.isRolling }),
-    cards: {
-      hand: match.cards.hand,
-      stockCount: match.cards.stockCount,
-      // Received cards wait for the attack dice to settle and give way to the victory dialog.
-      received: receivedCards && !match.winner && !feedback.isRolling
+    const viewerMoves = createViewerMoves(moves, { board, focusTerritory: view.focusTerritory });
+    // Received cards wait for the attack dice to settle and give way to the victory dialog.
+    const showReceivedCards = receivedCards !== null && !match.winner && !feedback.isRolling;
+
+    useMatchSounds({ match, memberId, stage, receivedCards: showReceivedCards ? receivedCards.cards : null, outcome: outcome.dialog });
+    const exchangeCount = findPlayer(players, memberId)?.exchangeCount ?? 0;
+
+    const exchange: CardExchangeOptions | null = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement && stage.canExchangeCards
         ? {
-          cards: receivedCards.cards,
-          fromName: receivedCards.fromMemberId === null ? null : findPlayer(players, receivedCards.fromMemberId)?.name ?? '',
+            armies: getCardExchangeArmies(exchangeCount),
+            isPending: pending.isExchangingCards,
+            memberId,
+            territories: match.territories,
+            submit: viewerMoves.exchangeCards,
         }
-        : null,
-      dismissReceived: dismissReceivedCards,
-      exchangeCount,
-      exchange,
-    },
-    moves: viewerMoves,
-  };
+        : null;
+
+    return {
+        match,
+        memberId,
+        stage,
+        pending,
+        view,
+        board,
+        seats: { players, playerColors, claimedColors, ...getMatchSeats(players, memberId) },
+        outcome,
+        exchangeFeedback,
+        mission: getViewerMission({ match, memberId, stage, territories: board.territories, isRolling: feedback.isRolling }),
+        cards: {
+            hand: match.cards.hand,
+            stockCount: match.cards.stockCount,
+            received: showReceivedCards
+                ? {
+                    cards: receivedCards.cards,
+                    fromName: receivedCards.fromMemberId === null ? null : findPlayer(players, receivedCards.fromMemberId)?.name ?? '',
+                }
+                : null,
+            dismissReceived: dismissReceivedCards,
+            exchangeCount,
+            exchange,
+        },
+        moves: viewerMoves,
+    };
 }
 
 export type DefendTheAttackScreen = ReturnType<typeof useDefendTheAttackScreen>;
