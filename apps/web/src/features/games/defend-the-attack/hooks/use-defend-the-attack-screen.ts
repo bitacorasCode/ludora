@@ -2,8 +2,12 @@
 
 import { getCardExchangeArmies } from '@ludora/contracts/games/defend-the-attack';
 
+import { useSoundCues } from '@/features/games/audio/hooks/use-sound-cues';
+import { usePrefersReducedMotion } from '@/hooks';
+
 import type { CardExchangeOptions } from '../components/cards/match-card-hand';
 import { findPlayer, getMatchSeats } from '../components/match/match-seats';
+import { getMatchSoundCues } from '../match-sound-cues';
 import { DEFEND_THE_ATTACK_STAGE } from '../stage';
 import type { DefendTheAttackRoom } from '../types';
 import { getViewerMission } from '../viewer-mission';
@@ -12,7 +16,6 @@ import { useBoardInteraction } from './board/use-board-interaction';
 import { useMatchBoardView } from './board/use-match-board-view';
 import { useMatchOutcome } from './match/use-match-outcome';
 import { useMatchSeatPlayers } from './match/use-match-seat-players';
-import { useMatchSounds } from './match/use-match-sounds';
 import { useMatchStatusText } from './match/use-match-status-text';
 import { useCardExchangeFeedback } from './turn/use-card-exchange-feedback';
 import { useDefendTheAttackMatch } from './use-defend-the-attack-match';
@@ -31,7 +34,10 @@ export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRo
     // Received cards wait for the attack dice to settle and give way to the victory dialog.
     const showReceivedCards = receivedCards !== null && !match.winner && !feedback.isRolling;
 
-    useMatchSounds({ match, memberId, stage, receivedCards: showReceivedCards ? receivedCards.cards : null, outcome: outcome.dialog });
+    const isMotionReduced = usePrefersReducedMotion();
+    useSoundCues(getMatchSoundCues({
+        match, memberId, stage, attack: feedback, receivedCards: showReceivedCards ? receivedCards.cards : null, outcome: outcome.dialog, isMotionReduced,
+    }));
     const exchangeCount = findPlayer(players, memberId)?.exchangeCount ?? 0;
 
     const exchange: CardExchangeOptions | null = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerPlacement && stage.canExchangeCards
