@@ -401,6 +401,9 @@
         "hide": "Hide",
         "show": "Show"
     },
+    "GameAudio": {
+        "sound": "Sound"
+    },
     "Header": {
         "games": "Games",
         "login": "Sign in",
@@ -568,6 +571,10 @@
         "language": {
             "description": "Choose the language for text and navigation.",
             "title": "Platform language"
+        },
+        "sound": {
+            "description": "Turn match sounds on or off.",
+            "title": "Sound"
         },
         "title": "Preferences"
     },
@@ -812,6 +819,11 @@
             "title": "Complete your registration"
         },
         "separator": "or use your email"
+    },
+    "SoundSwitch": {
+        "label": "Match sound",
+        "off": "Off",
+        "on": "On"
     },
     "ThemeSwitch": {
         "dark": "Dark",

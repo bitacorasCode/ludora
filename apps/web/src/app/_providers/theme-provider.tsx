@@ -3,7 +3,7 @@
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
 import { type ReactNode, useEffect, useRef } from 'react';
 
-import { FAVICON_BY_THEME, THEME } from '@/config/theme';
+import { FAVICON_BY_THEME, THEME, THEME_STORAGE_KEY } from '@/config/theme';
 
 function ThemeFavicon() {
   const { systemTheme } = useTheme();
@@ -30,6 +30,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
       attribute='class'
+      storageKey={THEME_STORAGE_KEY}
       defaultTheme={THEME.system}
       enableSystem
       disableTransitionOnChange

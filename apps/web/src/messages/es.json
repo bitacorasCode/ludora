@@ -401,6 +401,9 @@
         "hide": "Ocultar",
         "show": "Mostrar"
     },
+    "GameAudio": {
+        "sound": "Sonido"
+    },
     "Header": {
         "games": "Juegos",
         "login": "Iniciar sesión",
@@ -568,6 +571,10 @@
         "language": {
             "description": "Elige el idioma de los textos y de la navegación.",
             "title": "Idioma de la plataforma"
+        },
+        "sound": {
+            "description": "Activa o desactiva los sonidos de las partidas.",
+            "title": "Sonido"
         },
         "title": "Preferencias"
     },
@@ -812,6 +819,11 @@
             "title": "Completa tu registro"
         },
         "separator": "o usa tu correo"
+    },
+    "SoundSwitch": {
+        "label": "Sonido en las partidas",
+        "off": "Desactivado",
+        "on": "Activado"
     },
     "ThemeSwitch": {
         "dark": "Oscuro",

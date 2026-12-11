@@ -2,6 +2,8 @@
 
 import { useRef } from 'react';
 
+import { useAudioUnlock } from '@/features/games/audio/hooks/use-audio-unlock';
+
 import { useDefendTheAttackScreen } from '../hooks/use-defend-the-attack-screen';
 import { DEFEND_THE_ATTACK_STAGE } from '../stage';
 import type { DefendTheAttackRoom } from '../types';
@@ -26,6 +28,7 @@ type DefendTheAttackMatchProps = {
 export function DefendTheAttackMatch({ roomId, room }: DefendTheAttackMatchProps) {
   const { memberId, stage, pending, view, board, seats, outcome, exchangeFeedback, mission, cards, moves } = useDefendTheAttackScreen(roomId, room);
   const statusRef = useRef<HTMLParagraphElement>(null);
+  useAudioUnlock();
   const { feedback, attack, movement } = board;
   const { isExpanded, showTerritories, boardRef, territorySelect, mapViewTrigger } = view;
   const isTurnActive = stage.kind === DEFEND_THE_ATTACK_STAGE.viewerAttack || stage.kind === DEFEND_THE_ATTACK_STAGE.viewerMovement;

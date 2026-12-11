@@ -5,6 +5,7 @@ import { PageHeading } from '@/components/typography';
 import { Card, CardContent } from '@/components/ui';
 
 import { LocaleSwitcher } from './locale-switcher';
+import { SoundSwitch } from './sound-switch';
 import { ThemeSwitch } from './theme-switch';
 
 export function PreferencesPageContent() {
@@ -21,6 +22,12 @@ export function PreferencesPageContent() {
       title: t('language.title'),
       description: t('language.description'),
       content: <LocaleSwitcher />,
+    },
+    {
+      id: 'sound',
+      title: t('sound.title'),
+      description: t('sound.description'),
+      content: <SoundSwitch />,
     },
   ] satisfies readonly ItemListEntry[];
 
