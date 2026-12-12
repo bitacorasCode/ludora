@@ -3,7 +3,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui';
-import { SoundToggle } from '@/features/games/audio/components/sound-toggle';
+import { SoundControl } from '@/features/games/audio/components/sound-control';
 
 type BoardViewportControlsProps = {
   viewportId: string;
@@ -37,7 +37,7 @@ export function BoardViewportControls({
 
   return (
     <div role='group' aria-label={t('label')} className={toolbarClasses}>
-      <SoundToggle />
+      <SoundControl />
       {controls.map(({ id, label, icon, onClick, disabled }) => (
         <Button key={id} type='button' size='icon-lg' variant='outline' aria-controls={viewportId}
           aria-label={label} title={label} disabled={disabled} onClick={onClick}>

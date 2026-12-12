@@ -3,9 +3,9 @@ import { useTranslations } from 'next-intl';
 import { ItemList, type ItemListEntry } from '@/components/lists';
 import { PageHeading } from '@/components/typography';
 import { Card, CardContent } from '@/components/ui';
+import { SoundSettings } from '@/features/games/audio/components/sound-settings';
 
 import { LocaleSwitch } from './locale-switch';
-import { SoundSwitch } from './sound-switch';
 import { ThemeSwitch } from './theme-switch';
 import { TurnNotificationsSwitch } from './turn-notifications-switch';
 
@@ -28,7 +28,7 @@ export function PreferencesPageContent() {
       id: 'sound',
       title: t('sound.title'),
       description: t('sound.description'),
-      content: <SoundSwitch />,
+      content: <SoundSettings />,
     },
     {
       id: 'turn-notifications',

@@ -9,7 +9,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { type ReactNode, type RefObject, useEffect, useId, useState } from 'react';
 
 import { Input, NativeSelect } from '@/components/ui';
-import { SoundToggle } from '@/features/games/audio/components/sound-toggle';
+import { SoundControl } from '@/features/games/audio/components/sound-control';
 
 import { useTerritoryName } from '../../hooks/board/use-territory-name';
 import type { MatchSeatPlayer } from '../match/match-seat';
@@ -69,7 +69,7 @@ export function TerritoryView({ territories, players, memberId, turn, territoryS
   return (
     <div className='grid min-w-0 gap-3'>
       <BoardHeading showTerritories onToggleView={onShowMap}>
-        <SoundToggle />
+        <SoundControl />
       </BoardHeading>
       <section aria-label={t('showList')} className='grid min-w-0 gap-4 rounded-xl border bg-card p-4'>
         <div className='grid gap-3 sm:grid-cols-2'>

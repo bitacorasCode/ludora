@@ -402,7 +402,8 @@
         "show": "Show"
     },
     "GameAudio": {
-        "sound": "Sound"
+        "sound": "Sound",
+        "volume": "Volume"
     },
     "Header": {
         "games": "Games",
@@ -573,7 +574,7 @@
             "title": "Platform language"
         },
         "sound": {
-            "description": "Turn match sounds on or off.",
+            "description": "Turn match sounds on or off and choose their volume.",
             "title": "Sound"
         },
         "title": "Preferences",

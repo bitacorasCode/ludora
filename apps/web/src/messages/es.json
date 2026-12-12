@@ -402,7 +402,8 @@
         "show": "Mostrar"
     },
     "GameAudio": {
-        "sound": "Sonido"
+        "sound": "Sonido",
+        "volume": "Volumen"
     },
     "Header": {
         "games": "Juegos",
@@ -573,7 +574,7 @@
             "title": "Idioma de la plataforma"
         },
         "sound": {
-            "description": "Activa o desactiva los sonidos de las partidas.",
+            "description": "Activa o desactiva los sonidos de las partidas y elige su volumen.",
             "title": "Sonido"
         },
         "title": "Preferencias",

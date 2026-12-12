@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
 import { Switch } from '@/components/ui';
-import { useSoundPreference } from '@/features/games/audio/hooks/use-sound-preference';
+
+import { useSoundPreference } from '../hooks/use-sound-preference';
 
 export function SoundSwitch() {
   const t = useTranslations('SoundSwitch');
@@ -12,7 +13,7 @@ export function SoundSwitch() {
   const { isSoundOn, toggleSound } = useSoundPreference();
 
   return (
-    <div className='flex items-center gap-2'>
+    <div className='flex items-center justify-end gap-2'>
       <Switch
         id={id}
         aria-label={t('label')}

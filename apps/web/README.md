@@ -605,11 +605,14 @@ also share `PlayerChip` and `MatchStatus` from `features/games/components/match`
 `features/games/audio` plays game sounds with the Web Audio API. Browsers only
 start audio after a user gesture, so match screens call `useAudioUnlock`, which
 enables audio with the first click or key press and resumes it when the tab
-returns. Sound is on by default; muting is stored per browser under
-`ludora:sound-muted`, also for guests, and syncs across tabs. `SoundToggle` sits
-in the match controls and the same preference appears in Preferences. Turning
-sound on plays the turn chime as a volume check, and muting stops any sound in
-progress. Clips are listed in `GAME_SOUND` and served from `public/sounds`; the
+returns. Sound is on by default at 60% volume. Muting and volume are stored per
+browser under `ludora:sound-muted` and `ludora:sound-volume`, also for guests,
+and sync across tabs; keeping them apart lets unmuting restore the chosen level.
+`SoundSettings` groups the sound switch and the volume slider: the match
+controls open it from `SoundControl`, whose icon reflects the level, and
+Preferences shows it in the sound row. Volume changes apply at once, also to
+sounds in progress. Turning sound on or releasing the slider plays the turn
+chime as a level check, and muting stops any sound in progress. Clips are listed in `GAME_SOUND` and served from `public/sounds`; the
 current files are generated placeholders that recordings will replace under the
 same names.
 
