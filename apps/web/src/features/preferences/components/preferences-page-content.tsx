@@ -4,9 +4,10 @@ import { ItemList, type ItemListEntry } from '@/components/lists';
 import { PageHeading } from '@/components/typography';
 import { Card, CardContent } from '@/components/ui';
 
-import { LocaleSwitcher } from './locale-switcher';
+import { LocaleSwitch } from './locale-switch';
 import { SoundSwitch } from './sound-switch';
 import { ThemeSwitch } from './theme-switch';
+import { TurnNotificationsSwitch } from './turn-notifications-switch';
 
 export function PreferencesPageContent() {
   const t = useTranslations('Preferences');
@@ -21,13 +22,19 @@ export function PreferencesPageContent() {
       id: 'language',
       title: t('language.title'),
       description: t('language.description'),
-      content: <LocaleSwitcher />,
+      content: <LocaleSwitch />,
     },
     {
       id: 'sound',
       title: t('sound.title'),
       description: t('sound.description'),
       content: <SoundSwitch />,
+    },
+    {
+      id: 'turn-notifications',
+      title: t('turnNotifications.title'),
+      description: t('turnNotifications.description'),
+      content: <TurnNotificationsSwitch />,
     },
   ] satisfies readonly ItemListEntry[];
 

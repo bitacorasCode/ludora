@@ -16,11 +16,11 @@ import { type Locale, routing } from '@/i18n/routing';
 // The locale segment remounts the selector when navigation completes.
 let pendingLocaleFocus: { locale: Locale; pathname: string } | null = null;
 
-export function LocaleSwitcher() {
+export function LocaleSwitch() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const t = useTranslations('LocaleSwitcher');
+  const t = useTranslations('LocaleSwitch');
   const [isPending, startTransition] = useTransition();
   const trigger = useRef<HTMLButtonElement>(null);
 
@@ -41,7 +41,9 @@ export function LocaleSwitcher() {
   }, [isPending, locale, pathname]);
 
   function handleLocaleChange(value: string) {
-    const nextLocale = routing.locales.find((supportedLocale) => supportedLocale === value);
+    const nextLocale = routing.locales.find(
+      (supportedLocale) => supportedLocale === value,
+    );
     if (!nextLocale || nextLocale === locale) return;
 
     const { search, hash } = window.location;

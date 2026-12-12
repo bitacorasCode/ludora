@@ -434,7 +434,7 @@
     "Layout": {
         "skipToContent": "Saltar al contenido"
     },
-    "LocaleSwitcher": {
+    "LocaleSwitch": {
         "en": "Ingles",
         "es": "Español",
         "label": "Idioma"
@@ -576,7 +576,11 @@
             "description": "Activa o desactiva los sonidos de las partidas.",
             "title": "Sonido"
         },
-        "title": "Preferencias"
+        "title": "Preferencias",
+        "turnNotifications": {
+            "description": "Recibe un aviso del sistema cuando empiece tu turno y Ludora no esté a la vista.",
+            "title": "Avisos de turno"
+        }
     },
     "Profile": {
         "avatar": {
@@ -932,6 +936,18 @@
             "youGoFirst": "Sacaste la carta más alta: empiezas tú.",
             "yourDraw": "Tu turno. Roba del mazo o llévate todo el descarte."
         }
+    },
+    "TurnAlert": {
+        "notificationBody": "Te toca jugar en {game}.",
+        "notificationTitle": "Es tu turno",
+        "tabTitle": "¡Tu turno! · {title}"
+    },
+    "TurnNotificationsSwitch": {
+        "blocked": "Bloqueados en el navegador",
+        "label": "Avisos de turno",
+        "off": "Desactivados",
+        "on": "Activados",
+        "unsupported": "No disponibles en este navegador"
     },
     "UserSettings": {
         "description": "Consulta tu correo privado y administra tu contraseña.",

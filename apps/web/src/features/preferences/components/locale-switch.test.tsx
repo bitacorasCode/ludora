@@ -6,7 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { routing } from '@/i18n/routing';
 import esMessages from '@/messages/es.json';
 
-import { LocaleSwitcher } from './locale-switcher';
+import { LocaleSwitch } from './locale-switch';
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 
@@ -26,21 +26,21 @@ afterEach(() => {
   window.history.replaceState(null, '', '/');
 });
 
-describe('LocaleSwitcher integration', () => {
+describe('LocaleSwitch integration', () => {
   it('shows the active locale and all configured language options', () => {
     render(
       <NextIntlClientProvider locale='es' messages={esMessages}>
-        <LocaleSwitcher />
+        <LocaleSwitch />
       </NextIntlClientProvider>,
     );
     const control = screen.getByRole('combobox', {
-      name: esMessages.LocaleSwitcher.label,
+      name: esMessages.LocaleSwitch.label,
     });
-    expect(control.textContent).toBe(esMessages.LocaleSwitcher.es);
+    expect(control.textContent).toBe(esMessages.LocaleSwitch.es);
     fireEvent.keyDown(control, { key: 'ArrowDown' });
     expect(screen.getAllByRole('option')).toHaveLength(routing.locales.length);
     expect(
-      screen.getByRole('option', { name: esMessages.LocaleSwitcher.en }),
+      screen.getByRole('option', { name: esMessages.LocaleSwitch.en }),
     ).toBeTruthy();
   });
 
@@ -53,12 +53,12 @@ describe('LocaleSwitcher integration', () => {
     );
     render(
       <NextIntlClientProvider locale='es' messages={esMessages}>
-        <LocaleSwitcher />
+        <LocaleSwitch />
       </NextIntlClientProvider>,
     );
     fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
     await user.click(
-      screen.getByRole('option', { name: esMessages.LocaleSwitcher.en }),
+      screen.getByRole('option', { name: esMessages.LocaleSwitch.en }),
     );
     expect(replace).toHaveBeenCalledExactlyOnceWith(
       '/account/preferences?tab=appearance&filter=a%20b#content',

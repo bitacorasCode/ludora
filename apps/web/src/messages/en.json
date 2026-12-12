@@ -434,7 +434,7 @@
     "Layout": {
         "skipToContent": "Skip to content"
     },
-    "LocaleSwitcher": {
+    "LocaleSwitch": {
         "en": "English",
         "es": "Spanish",
         "label": "Language"
@@ -576,7 +576,11 @@
             "description": "Turn match sounds on or off.",
             "title": "Sound"
         },
-        "title": "Preferences"
+        "title": "Preferences",
+        "turnNotifications": {
+            "description": "Get a system notice when your turn starts and Ludora is out of sight.",
+            "title": "Turn notifications"
+        }
     },
     "Profile": {
         "avatar": {
@@ -932,6 +936,18 @@
             "youGoFirst": "You drew the highest card, so you go first.",
             "yourDraw": "Your turn. Draw from the stock or take the whole discard pile."
         }
+    },
+    "TurnAlert": {
+        "notificationBody": "It's your move in {game}.",
+        "notificationTitle": "It's your turn",
+        "tabTitle": "Your turn! · {title}"
+    },
+    "TurnNotificationsSwitch": {
+        "blocked": "Blocked in the browser",
+        "label": "Turn notifications",
+        "off": "Off",
+        "on": "On",
+        "unsupported": "Not available in this browser"
     },
     "UserSettings": {
         "description": "View your private email address and manage your password.",

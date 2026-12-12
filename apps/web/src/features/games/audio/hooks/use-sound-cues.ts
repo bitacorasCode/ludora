@@ -11,6 +11,8 @@ export type SoundCue = {
   sound: GameSound;
   /** Identifies the occurrence on screen, or null when there is none. */
   key: string | number | null;
+  /** Only cues that call the player back play while the page is hidden. */
+  playsInBackground?: boolean;
 };
 
 /**
@@ -25,8 +27,9 @@ export function useSoundCues(cues: readonly SoundCue[]) {
     previousKeys.current = new Map(cues.map(({ id, key }) => [id, key]));
     if (!previous) return;
 
-    for (const { id, sound, key } of cues) {
-      if (key !== null && key !== previous.get(id)) void playSound(sound);
+    const isHidden = document.visibilityState === 'hidden';
+    for (const { id, sound, key, playsInBackground } of cues) {
+      if (key !== null && key !== previous.get(id) && (!isHidden || playsInBackground)) void playSound(sound);
     }
   }, [cues]);
 }

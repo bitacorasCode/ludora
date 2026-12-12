@@ -4,7 +4,7 @@ import { GAME_SOUND, getDiceRollSound } from '@/features/games/audio/game-sounds
 import type { SoundCue } from '@/features/games/audio/hooks/use-sound-cues';
 
 import type { MatchOutcomeDialog } from './hooks/match/use-match-outcome';
-import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage } from './stage';
+import { DEFEND_THE_ATTACK_STAGE, type DefendTheAttackStage, getViewerTurnKey } from './stage';
 
 type MatchSoundScreen = {
   match: Pick<DefendTheAttackMatchView, 'phase' | 'turn' | 'lastExchange' | 'openingRoll'>;
@@ -26,7 +26,7 @@ export function getMatchSoundCues(screen: MatchSoundScreen): SoundCue[] {
   const viewerWon = stage.kind === DEFEND_THE_ATTACK_STAGE.finished && stage.winner?.memberId === memberId;
 
   return [
-    { id: 'turn', sound: GAME_SOUND.turnStart, key: getViewerTurnKey(screen) },
+    { id: 'turn', sound: GAME_SOUND.turnStart, key: getViewerTurnKey(match, stage), playsInBackground: true },
     // Without the animation the dice land at once, so only the landing is heard.
     {
       id: 'opening-roll',
@@ -40,16 +40,4 @@ export function getMatchSoundCues(screen: MatchSoundScreen): SoundCue[] {
     { id: 'card-exchange', sound: GAME_SOUND.cardExchange, key: match.lastExchange?.revision ?? null },
     { id: 'outcome', sound: viewerWon ? GAME_SOUND.victory : GAME_SOUND.matchOver, key: outcome?.open ? outcome.kind : null },
   ];
-}
-
-/** Identifies each of the viewer's turns; a player takes one turn per round in each phase. */
-function getViewerTurnKey({ match: { phase, turn }, stage }: MatchSoundScreen) {
-  switch (stage.kind) {
-    case DEFEND_THE_ATTACK_STAGE.viewerPlacement:
-    case DEFEND_THE_ATTACK_STAGE.viewerAttack:
-    case DEFEND_THE_ATTACK_STAGE.viewerMovement:
-      return turn ? `${phase}:${turn.round}` : null;
-    default:
-      return null;
-  }
 }

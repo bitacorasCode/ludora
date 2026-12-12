@@ -83,3 +83,15 @@ function canExchangeCards({ phase, reinforcements, cards }: DefendTheAttackMatch
   const alreadyExchanged = reinforcements?.sources.some(({ kind }) => kind === REINFORCEMENT_SOURCE.cardExchange);
   return phase === DEFEND_THE_ATTACK_MATCH_PHASE.turns && !alreadyExchanged && cards.hand.length >= TERRITORY_CARD_SET_SIZE;
 }
+
+/** Identifies each of the viewer's turns; a player takes one turn per round in each phase. */
+export function getViewerTurnKey({ phase, turn }: Pick<DefendTheAttackMatchView, 'phase' | 'turn'>, stage: DefendTheAttackStage) {
+  switch (stage.kind) {
+    case DEFEND_THE_ATTACK_STAGE.viewerPlacement:
+    case DEFEND_THE_ATTACK_STAGE.viewerAttack:
+    case DEFEND_THE_ATTACK_STAGE.viewerMovement:
+      return turn ? `${phase}:${turn.round}` : null;
+    default:
+      return null;
+  }
+}

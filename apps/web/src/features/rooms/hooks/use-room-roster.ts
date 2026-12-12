@@ -64,7 +64,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         return;
       }
       window.clearTimeout(timer);
-      void poll();
+      void poll({ isRequested: true });
     };
 
     function stopPolling() {
@@ -72,13 +72,15 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       request?.abort();
     }
 
-    function schedule(delayMs = initialRoster.activeMatchId ? matchPollIntervalMs.current : ROSTER_POLL_INTERVAL_MS) {
+    function schedule(delayMs = initialRoster.activeMatchId ? matchPollIntervalMs.current : ROSTER_POLL_INTERVAL_MS, isRequested = false) {
       const waitMs = Math.max(delayMs, retryAtMs - Date.now());
-      timer = window.setTimeout(() => { void poll(); }, waitMs);
+      timer = window.setTimeout(() => { void poll({ isRequested }); }, waitMs);
     }
 
-    async function poll() {
-      if (document.visibilityState !== 'visible') return;
+    // Hidden pages stop polling but still read the updates the event stream announces, so a
+    // player in another tab learns that their turn started.
+    async function poll({ isRequested = false } = {}) {
+      if (!isRequested && document.visibilityState !== 'visible') return;
 
       const controller = new AbortController();
       const { signal } = controller;
@@ -126,7 +128,8 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         }
       }
 
-      schedule(isRefreshQueued ? 0 : undefined);
+      if (isRefreshQueued) schedule(0, true);
+      else schedule();
       isRefreshQueued = false;
     }
 
