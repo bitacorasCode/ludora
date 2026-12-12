@@ -152,3 +152,8 @@
   sibling of `english`. A deck that belongs to one game, such as the Defend The
   Attack territory deck, stays in that game's contracts and feature.
 - Type a game's room with its alias (`DefendTheAttackRoom`, `ThousandRoom`).
+- Declare a game's sounds as cues in a plain module (such as Defend The
+  Attack's `match-sound-cues.ts`) whose keys derive from what the screen shows,
+  and play them with `useSoundCues`. Add clips to `GAME_SOUND`. Only cues that
+  call the player back, such as the turn start, set `playsInBackground`. Alert
+  the viewer's turn with `useTurnAlert` from `features/games/alerts`.

@@ -357,8 +357,10 @@ an account switch are deferred until requested.
 
 Routing supports `en` and `es`, with English as the default. Use the navigation
 helpers in `i18n/navigation` to preserve the locale. The language preference uses
-the next-intl cookie; the theme preference uses next-themes browser persistence.
-Their controls belong to the preferences feature.
+the next-intl cookie; the theme preference uses next-themes browser persistence
+under `ludora:theme`. Their controls belong to the preferences feature, which
+also shows the match sound and turn notification switches. Browser storage keys
+share the `ludora:` prefix.
 
 `app/global-not-found.tsx` renders the shared English 404 for unmatched URLs.
 An `afterFiles` rewrite prefixes missing root-level paths containing a dot
@@ -442,7 +444,9 @@ drops, the room is read at once and polling returns to every two seconds. A
 refused stream, such as one with an expired ticket, requests a new URL with
 backoff. The API pings at least every 25 seconds; a stream silent for a minute,
 as when the network drops without closing the connection, counts as dropped
-and reconnects. Automated coverage of the stream client is deferred until requested.
+and reconnects. In a hidden tab, polling stays paused but the reads the stream
+requests continue, so a player in another tab learns that their turn started.
+Automated coverage of the stream client is deferred until requested.
 
 The lobby sends a presence heartbeat every 30 seconds and when the tab becomes
 visible. Presence is separate from roster polling and continues in a hidden tab
@@ -595,6 +599,52 @@ which work with any deck. Games mark where cards leave from with
 from the `Cards.english` messages, card order, and the card schema. A game
 folder such as `thousand` keeps only its own rules and screens. Match screens
 also share `PlayerChip` and `MatchStatus` from `features/games/components/match`.
+
+### Match sound and turn alerts
+
+`features/games/audio` plays game sounds with the Web Audio API. Browsers only
+start audio after a user gesture, so match screens call `useAudioUnlock`, which
+enables audio with the first click or key press and resumes it when the tab
+returns. Sound is on by default; muting is stored per browser under
+`ludora:sound-muted`, also for guests, and syncs across tabs. `SoundToggle` sits
+in the match controls and the same preference appears in Preferences. Turning
+sound on plays the turn chime as a volume check, and muting stops any sound in
+progress. Clips are listed in `GAME_SOUND` and served from `public/sounds`; the
+current files are generated placeholders that recordings will replace under the
+same names.
+
+A game declares its sounds as cues in a plain module, such as Defend The
+Attack's `match-sound-cues.ts`. Each cue pairs a sound with a key derived from
+what the screen shows, and `useSoundCues` plays a cue whenever its key changes
+to a new non-null value. Keys present on mount only set the starting point, so
+opening or reloading a match replays nothing. Cues follow the screen rather than
+the raw state, so they wait for the attack dice like the dialogs do. While the
+page is hidden only cues marked `playsInBackground`, such as the turn start,
+play. Defend The Attack plays:
+
+- the turn chime when each of the viewer's turns starts;
+- dice rolling when an attack's dice start to roll and with each opening roll,
+  alternating three recordings;
+- dice settling when the attack result appears, with a token sound when the
+  attack conquered the territory;
+- a card sound when the received cards dialog opens and an exchange sound when
+  any player exchanges cards;
+- a victory or match-over sound when the final or elimination dialog opens.
+
+When the system asks for reduced motion, dice do not animate, so only the
+settling sound plays.
+
+`features/games/alerts` calls the player back when their turn starts while the
+page is hidden. `useTurnAlert` prefixes the tab title until the player returns
+or the turn ends and, when turn notifications are on, shows a system
+notification that focuses the match when clicked and closes when the turn
+ends. Turn notifications are off until the player enables them in Preferences,
+which asks for the browser permission; the switch explains when the browser
+blocks or lacks notifications. Android browsers only show notifications from a
+service worker and iOS only for installed web apps, so there the sound and the
+title remain. Notifying a player whose browser is closed would need Web Push,
+which is out of scope. Automated coverage of sound cues and turn alerts is
+deferred until requested.
 
 Deferred room coverage includes creation, copying invitations, joining through
 sign-in or as a guest, retrying from the inline full-room notice after a seat
