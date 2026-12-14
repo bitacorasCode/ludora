@@ -99,6 +99,7 @@ pnpm --filter api lint
 pnpm --filter web lint
 pnpm --filter api test
 pnpm --filter web test
+pnpm --filter api test:integration   # needs PostgreSQL running
 pnpm --filter web exec tsc --noEmit
 ```
 

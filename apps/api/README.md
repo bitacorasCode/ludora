@@ -100,11 +100,14 @@ cause before accepting data loss.
 pnpm --filter api test
 pnpm --filter api test src/games/defend-the-attack/rules/combat.spec.ts
 pnpm --filter api test:e2e
+pnpm --filter api test:integration
 ```
 
 Unit tests mock persistence and external services, so they need no database.
 The smoke test (`test:e2e`) boots the whole app against the configured
-database. More in [apps/web/TESTING.md](../web/TESTING.md).
+database. Integration tests (`test:integration`) run against their own
+`ludora_integration` database on the same PostgreSQL server, which they create
+and migrate on the first run. More in [apps/web/TESTING.md](../web/TESTING.md).
 
 ## How features work
 

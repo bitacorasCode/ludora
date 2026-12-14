@@ -162,6 +162,17 @@ Additional unit tests cover the match transaction and its revision notice,
 event tickets and streams, listener reconnection with a mocked PostgreSQL
 client, origin normalization, and room membership, moderation, and presence.
 
+Integration tests (`pnpm --filter api test:integration`, `*.integration-spec.ts`
+in `test/integration`) boot the whole API against a separate
+`ludora_integration` database on the configured PostgreSQL server. The first
+run creates it and applies the migrations, and each test empties it first, so
+development data stays untouched. They cover what mocks cannot: two players
+racing for the last seat, a host starting a match twice or while someone joins,
+two players choosing the same color, a host leaving with no successor,
+invitation rotation, per-player match views, and room events reaching every API
+instance, staying silent on rollback, and resuming after PostgreSQL drops the
+connection.
+
 `test/fixtures/auth-fixture.mjs` supports the browser suite. It only touches
 temporary `e2e-…@example.test` accounts in a loopback database and is never
 imported by the application.
@@ -209,11 +220,5 @@ Known gaps, to be covered when requested.
 
 **API**
 
-- Room integration still needs concurrent requests for the last seat, a host
-  leaving with no successor, invitation rotation, and concurrent match starts
-  and joins.
-- Match integration still needs concurrent color selection and coverage of
-  private reads by each player.
-- Event pipeline integration still needs reconnecting after a real PostgreSQL
-  or API restart and cross-instance delivery.
+- Browsers reconnecting to another API instance after a restart.
 - Shared rate limits enforced across several API replicas.
