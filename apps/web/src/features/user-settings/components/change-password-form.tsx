@@ -3,7 +3,7 @@
 import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
-import { FormActions, FormTextField, SubmitButton } from '@/components/forms';
+import { Form, FormActions, FormTextField, SubmitButton } from '@/components/forms';
 import { useUnsavedChanges } from '@/components/navigation';
 import { ContentDialogClose } from '@/components/overlays';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
@@ -36,7 +36,7 @@ export function ChangePasswordForm({
   );
 
   return (
-    <form
+    <Form
       className='w-full max-w-md'
       aria-label={t('title')}
       aria-busy={isSubmitting}
@@ -80,6 +80,6 @@ export function ChangePasswordForm({
           </FormActions>
         </FieldGroup>
       </FieldSet>
-    </form>
+    </Form>
   );
 }

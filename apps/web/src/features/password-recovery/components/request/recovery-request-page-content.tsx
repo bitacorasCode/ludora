@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Alert } from '@/components/feedback';
 import {
+  Form,
   FormPageCard,
   FormTextField,
   SubmitButton,
@@ -28,7 +29,7 @@ export function RecoveryRequestPageContent() {
       title={t('request.title')}
       description={t('request.description')}
     >
-      <form
+      <Form
         id={formId}
         aria-label={t('request.title')}
         aria-busy={isSubmitting}
@@ -59,7 +60,7 @@ export function RecoveryRequestPageContent() {
             </div>
           </FieldGroup>
         </FieldSet>
-      </form>
+      </Form>
       <div className={isRequestAccepted ? 'mt-4 [&>[data-slot=alert]]:mb-0' : 'sr-only'}>
         <Alert
           status='success'

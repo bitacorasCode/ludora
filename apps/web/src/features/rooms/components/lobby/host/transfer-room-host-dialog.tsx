@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useId, useState } from 'react';
 
-import { SubmitButton } from '@/components/forms';
+import { Form, SubmitButton } from '@/components/forms';
 import { ContentDialog } from '@/components/overlays';
 import {
   Button,
@@ -56,7 +56,7 @@ export function TransferRoomHostDialog({ candidates, isPending, onTransfer }: Tr
 
   return (
     <ContentDialog open={open} onOpenChange={onOpenChange} title={t('action')} description={t('description')} trigger={trigger}>
-      <form onSubmit={handleSubmit} className='grid gap-5'>
+      <Form onSubmit={handleSubmit} className='grid gap-5'>
         <Field>
           <FieldLabel htmlFor={labelId}>{t('player')}</FieldLabel>
           <Select value={target?.id ?? ''} onValueChange={setSelection} disabled={isPending}>
@@ -81,7 +81,7 @@ export function TransferRoomHostDialog({ candidates, isPending, onTransfer }: Tr
             submittingText={t('submitting')}
           />
         </div>
-      </form>
+      </Form>
     </ContentDialog>
   );
 }

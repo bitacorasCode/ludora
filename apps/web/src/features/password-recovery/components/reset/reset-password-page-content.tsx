@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react';
 
 import { ErrorState } from '@/components/feedback';
 import {
+  Form,
   FormActions,
   FormPageCard,
   FormTextField,
@@ -75,7 +76,7 @@ export function ResetPasswordPageContent({ token, mode }: ResetPasswordPageConte
       title={t('reset.title')}
       description={t('reset.description')}
     >
-      <form
+      <Form
         id={formId}
         aria-label={t('reset.title')}
         aria-busy={isSubmitting}
@@ -116,7 +117,7 @@ export function ResetPasswordPageContent({ token, mode }: ResetPasswordPageConte
             </FormActions>
           </FieldGroup>
         </FieldSet>
-      </form>
+      </Form>
     </FormPageCard>
   );
 }

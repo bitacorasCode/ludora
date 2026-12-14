@@ -4,10 +4,11 @@ import { useTranslations } from 'next-intl';
 
 import { Alert } from '@/components/feedback';
 import {
-    FormActions,
-    FormPageCard,
-    FormTextField,
-    SubmitButton,
+  Form,
+  FormActions,
+  FormPageCard,
+  FormTextField,
+  SubmitButton,
 } from '@/components/forms';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
 import { APP_ROUTES } from '@/config/routes';
@@ -57,7 +58,7 @@ export function EmailVerificationPageContent({
             title={t('title')}
             description={t('description')}
         >
-            <form
+            <Form
                 id={formId}
                 aria-label={t('title')}
                 aria-busy={isBusy}
@@ -112,7 +113,7 @@ export function EmailVerificationPageContent({
                         </FormActions>
                     </FieldGroup>
                 </FieldSet>
-            </form>
+            </Form>
         </FormPageCard>
     );
 }

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useEffect, useRef } from 'react';
 
 import { Alert } from '@/components/feedback';
-import { SubmitButton } from '@/components/forms';
+import { Form, SubmitButton } from '@/components/forms';
 import { cn } from '@/lib/utils';
 
 export function RoomJoinForm({ asGuest, isPending, isRoomFull, onJoin }: {
@@ -29,7 +29,7 @@ export function RoomJoinForm({ asGuest, isPending, isRoomFull, onJoin }: {
   }
 
   return (
-    <form className='flex min-w-0 flex-col items-start gap-3' onSubmit={handleSubmit} aria-busy={isPending}>
+    <Form className='flex min-w-0 flex-col items-start gap-3' onSubmit={handleSubmit} aria-busy={isPending}>
       <SubmitButton
         ref={submitButton}
         className={cn('min-h-11', asGuest && 'w-full sm:w-auto')}
@@ -40,6 +40,6 @@ export function RoomJoinForm({ asGuest, isPending, isRoomFull, onJoin }: {
         submittingText={t('invite.joining')}
       />
       {isRoomFull && <Alert status='warning' message={t(`errors.${ROOM_ERROR_CODES.full}`)} />}
-    </form>
+    </Form>
   );
 }

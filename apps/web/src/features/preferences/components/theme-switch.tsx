@@ -2,24 +2,17 @@
 
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { useId, useSyncExternalStore } from 'react';
+import { useId } from 'react';
 
 import { Switch } from '@/components/ui';
 import { THEME } from '@/config/theme';
-
-const subscribe = () => () => {};
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
-
-function useMounted() {
-  return useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
-}
+import { useIsHydrated } from '@/hooks';
 
 export function ThemeSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations('ThemeSwitch');
   const id = useId();
-  const mounted = useMounted();
+  const mounted = useIsHydrated();
   const isDark = resolvedTheme === THEME.dark;
 
   return (

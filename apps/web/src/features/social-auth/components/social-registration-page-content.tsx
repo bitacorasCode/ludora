@@ -3,7 +3,7 @@
 import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
-import { FormActions, FormPageCard, FormTextField, SubmitButton } from '@/components/forms';
+import { Form, FormActions, FormPageCard, FormTextField, SubmitButton } from '@/components/forms';
 import { BodyText } from '@/components/typography';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
 import { APP_ROUTES } from '@/config/routes';
@@ -38,7 +38,7 @@ export function SocialRegistrationPageContent({
             title={t('title')}
             description={t('description')}
         >
-            <form
+            <Form
                 id={formId}
                 aria-label={t('title')}
                 aria-busy={isSubmitting}
@@ -85,7 +85,7 @@ export function SocialRegistrationPageContent({
                         />
                     </FormActions>
                 </FieldSet>
-            </form>
+            </Form>
         </FormPageCard>
     );
 }

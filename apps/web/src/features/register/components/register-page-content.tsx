@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SubmitButton } from '@/components/forms';
+import { Form, SubmitButton } from '@/components/forms';
 import { Button, FieldLegend, FieldSet } from '@/components/ui';
 import { APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
@@ -21,7 +21,7 @@ export function RegisterPageContent({ returnTo }: { returnTo?: AuthReturnTo }) {
   return (
     <RegisterFormCard>
       <SocialAuthOptions disabled={isSubmitting} returnTo={returnTo} />
-      <form
+      <Form
         id={REGISTER_FORM_ID}
         aria-label={t('title')}
         aria-busy={isSubmitting}
@@ -43,7 +43,7 @@ export function RegisterPageContent({ returnTo }: { returnTo?: AuthReturnTo }) {
             </Button>
           </div>
         </FieldSet>
-      </form>
+      </Form>
     </RegisterFormCard>
   );
 }

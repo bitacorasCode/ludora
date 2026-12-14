@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, type ControllerProps } from 'react-hook-form';
 
 import { Alert } from '@/components/feedback';
-import { FormTextareaField, SubmitButton } from '@/components/forms';
+import { Form, FormTextareaField, SubmitButton } from '@/components/forms';
 import {
   ContentDialogClose,
   GuardedContentDialog,
@@ -72,7 +72,7 @@ export function ProfileEditor({
       trigger={trigger}
       className='max-w-2xl'
     >
-      <form
+      <Form
         aria-label={t('edit')}
         aria-busy={form.formState.isSubmitting}
         onSubmit={form.handleSubmit(onSubmit)}
@@ -121,7 +121,7 @@ export function ProfileEditor({
             </div>
           </div>
         </fieldset>
-      </form>
+      </Form>
     </GuardedContentDialog>
   );
 }

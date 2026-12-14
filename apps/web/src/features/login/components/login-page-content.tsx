@@ -4,7 +4,7 @@ import { AUTH_VALIDATION } from '@ludora/contracts/auth';
 import { useTranslations } from 'next-intl';
 
 import { TransitionAlert } from '@/components/feedback';
-import { FormTextField, SubmitButton } from '@/components/forms';
+import { Form, FormTextField, SubmitButton } from '@/components/forms';
 import { Button, FieldGroup, FieldSet } from '@/components/ui';
 import { APP_ROUTES } from '@/config/routes';
 import { SocialAuthOptions } from '@/features/social-auth/components/social-auth-options';
@@ -43,7 +43,7 @@ export function LoginPageContent({
         callbackError={socialAuthError}
         returnTo={returnTo}
       />
-      <form
+      <Form
         id={LOGIN_FORM_ID}
         aria-label={t('title')}
         aria-busy={isSubmitting}
@@ -100,7 +100,7 @@ export function LoginPageContent({
             </div>
           </FieldGroup>
         </FieldSet>
-      </form>
+      </Form>
     </LoginFormCard>
   );
 }

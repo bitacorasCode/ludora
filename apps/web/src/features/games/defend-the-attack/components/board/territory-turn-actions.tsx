@@ -8,6 +8,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useEffect, useId, useRef } from 'react';
 
+import { Form } from '@/components/forms';
 import { Button, NativeSelect } from '@/components/ui';
 
 type TerritoryAction = (id: DefendTheAttackTerritoryId) => void;
@@ -95,7 +96,7 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
         <p className='text-sm font-medium' role='status'>{t('origin', { name: name(turn.origin) })}</p>
       )}
       {turn.origin && destinations.length > 0 && (
-        <form className='flex flex-wrap items-end gap-2' onSubmit={submitDestination}>
+        <Form className='flex flex-wrap items-end gap-2' onSubmit={submitDestination}>
           <div className='grid min-w-0 flex-1 gap-1 text-sm font-medium'>
             <label htmlFor={destinationId}>{t('destination')}</label>
             <NativeSelect ref={destination} key={turn.origin} id={destinationId} name='destination' defaultValue='' required>
@@ -104,7 +105,7 @@ export function TerritoryTurnActions({ turn, territory, memberId, name, describe
             </NativeSelect>
           </div>
           <Button type='submit'>{t(isAttacking ? 'reviewAttack' : 'moveArmy')}</Button>
-        </form>
+        </Form>
       )}
     </div>
   );
