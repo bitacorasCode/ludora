@@ -15,8 +15,6 @@ import {
 // Shorter than the 8 second lobby polling, so only the event stream can deliver the change in time.
 const LIVE_UPDATE_TIMEOUT_MS = 5_000;
 const POLL_UPDATE_TIMEOUT_MS = 15_000;
-// A connection that survives the drop reports no error, so the 30 second backup poll catches up.
-const NETWORK_RECOVERY_TIMEOUT_MS = 40_000;
 
 test.use({ actionTimeout: 10_000, navigationTimeout: 15_000, trace: 'off', screenshot: 'off' });
 
@@ -42,7 +40,6 @@ test('updates every lobby at once when the host chooses the game and starts the 
 });
 
 test('catches up on changes missed while the network was down', async ({ players, request }) => {
-  test.slow();
   const host = await players.signedIn();
   const room = await createRoom(host);
   const player = await players.guest();
@@ -56,7 +53,7 @@ test('catches up on changes missed while the network was down', async ({ players
   await expect(player.page.getByText(roomCopy.game.waiting, { exact: true })).toBeVisible();
 
   await player.context.setOffline(false);
-  await expect(player.page.getByText(roomCopy.game.selected, { exact: true })).toBeVisible({ timeout: NETWORK_RECOVERY_TIMEOUT_MS });
+  await expect(player.page.getByText(roomCopy.game.selected, { exact: true })).toBeVisible({ timeout: LIVE_UPDATE_TIMEOUT_MS });
 });
 
 test('keeps a player connected through heartbeats when a network blocks the event stream', async ({ players, request }) => {

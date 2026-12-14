@@ -53,7 +53,8 @@ client request a new URL with backoff.
 - Shutting down the API completes every stream, so the HTTP server can stop
   and clients reconnect to the next instance.
 - A connection lost without being closed fires no error for minutes, so the
-  client treats a minute of silence as a drop and reconnects.
+  client treats a minute of silence as a drop and reconnects. When the browser
+  comes back online, it reconnects at once instead.
 
 ### Client behavior
 

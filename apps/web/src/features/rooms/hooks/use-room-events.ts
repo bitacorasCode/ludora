@@ -35,6 +35,8 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, onChange 
     let silenceTimer: number | undefined;
     let retryDelayMs = RECONNECT_MIN_DELAY_MS;
     let isStopped = false;
+    // Only the latest connection attempt may open a stream, so a reconnection never leaves two open.
+    let attempt = 0;
 
     function watchForSilence(stream: EventSource) {
       window.clearTimeout(silenceTimer);
@@ -51,8 +53,9 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, onChange 
     }
 
     async function connect() {
+      const currentAttempt = ++attempt;
       const result = await execute(() => connectRoomEvents(roomId, { memberId, isGuest })).catch(() => undefined);
-      if (isStopped) return;
+      if (isStopped || currentAttempt !== attempt) return;
       if (result?.status !== OPERATION_STATUS.success) {
         scheduleReconnect();
         return;
@@ -85,10 +88,23 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, onChange 
       });
     }
 
+    // A stream that survives a network drop reports no error and may have missed updates, so it
+    // reopens as soon as the browser is back online instead of waiting for the silence timeout.
+    function reconnectNow() {
+      window.clearTimeout(retryTimer);
+      window.clearTimeout(silenceTimer);
+      source?.close();
+      setIsConnected(false);
+      retryDelayMs = RECONNECT_MIN_DELAY_MS;
+      void connect();
+    }
+
     void connect();
+    window.addEventListener('online', reconnectNow);
 
     return () => {
       isStopped = true;
+      window.removeEventListener('online', reconnectNow);
       window.clearTimeout(retryTimer);
       window.clearTimeout(silenceTimer);
       source?.close();
