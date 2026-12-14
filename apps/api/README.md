@@ -52,7 +52,7 @@ CLI load it; the root `.env` belongs to Docker Compose.
 | `INTERNAL_API_SECRET` | 64 hexadecimal characters, shared with the web server. |
 | `EMAIL_VERIFICATION_SECRET` | 64 hexadecimal characters for verification codes. |
 | `PASSWORD_RESET_URL` | Web reset page; HTTPS outside loopback hosts. |
-| `WEB_ORIGIN` | Web origin allowed to open `GET /events`. Required in production. |
+| `WEB_ORIGIN` | Web origin allowed to open `GET /events`. Required in production; `http://localhost:3000` elsewhere. |
 | `ROOM_IDLE_EXPIRATION_ENABLED` | `"true"` or `"false"`; off by default in development. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google sign-in. |
 | `MAIL_PROVIDER` | `smtp` for Mailpit or `resend` for real delivery. |

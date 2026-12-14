@@ -9,13 +9,13 @@ describe('getWebOrigin', () => {
         expect(getWebOrigin({ WEB_ORIGIN: configured })).toBe(origin);
     });
 
-    it.fails('allows an omitted web origin during development bootstrap', () => {
+    it('uses the local web app when development omits the web origin', () => {
         const environment = validateEnvironment({
             NODE_ENV: 'development',
             DATABASE_URL: 'postgresql://localhost/tests',
             JWT_SECRET: '0'.repeat(64),
         });
 
-        expect(() => getWebOrigin({ WEB_ORIGIN: environment.WEB_ORIGIN })).not.toThrow();
+        expect(getWebOrigin({ WEB_ORIGIN: environment.WEB_ORIGIN })).toBe('http://localhost:3000');
     });
 });
