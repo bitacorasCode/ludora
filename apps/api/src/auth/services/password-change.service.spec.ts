@@ -97,6 +97,19 @@ describe('PasswordChangeService', () => {
             expect(notifications.enqueuePasswordChanged).toHaveBeenCalledExactlyOnceWith(user.id, false, transaction);
         });
 
+        it('rejects a change meant for another account before reading any password', async () => {
+            const otherUserId = '9b2c6f0e-4d1a-4e8b-8f3c-2a7d5e6b1c90';
+
+            await expect(service.changePassword(user.id, user.authVersion, { ...data, expectedUserId: otherUserId })).rejects.toMatchObject({
+                status: 401,
+                response: AUTH_ERRORS.authenticationRequired,
+            });
+
+            expect(usersService.findPasswordById).not.toHaveBeenCalled();
+            expect(prisma.$transaction).not.toHaveBeenCalled();
+            expect(authSessions.create).not.toHaveBeenCalled();
+        });
+
         it('should reject an incorrect current password without invalidating the valid session', async () => {
             passwordService.verify.mockResolvedValue(false);
 

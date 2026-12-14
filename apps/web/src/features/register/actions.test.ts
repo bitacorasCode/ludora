@@ -2,8 +2,11 @@ import { createTranslator } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { EMAIL_VERIFICATION_API_TIMEOUT_MS } from '@/features/email-verification/config';
 import { routing } from '@/i18n/routing';
 import { ACTION_ERROR_CODES, OPERATION_STATUS } from '@/lib/actions';
+import { publicApi } from '@/lib/api';
+import { API_ERROR_CODES } from '@/lib/api/constants';
 import type { RegisterFormData } from '@/lib/schemas';
 import esMessages from '@/messages/es.json';
 
@@ -92,6 +95,64 @@ describe('registerUser validation', () => {
     expect(getTranslations).toHaveBeenCalledExactlyOnceWith({
       locale: routing.defaultLocale,
       namespace: 'Register.validation',
+    });
+  });
+});
+
+describe('registerUser request', () => {
+  const verification = {
+    id: '6f3ab2d6-6c35-4b7e-9d5a-3f0a1e2b4c5d',
+    expiresAt: '2026-12-14T12:15:00.000Z',
+    resendAvailableAt: '2026-12-14T12:01:00.000Z',
+  };
+
+  function respondWith(details: { emailQueued?: boolean; emailSent: boolean }) {
+    vi.mocked(publicApi.post).mockResolvedValueOnce({
+      status: OPERATION_STATUS.success,
+      data: { verification: { ...verification, ...details } },
+    });
+  }
+
+  it('sends the nickname and email normalized the way the API stores them', async () => {
+    respondWith({ emailQueued: true, emailSent: false });
+
+    await registerUser('es', {
+      ...validData,
+      nickname: '  \uFF2A\uFF55\uFF47\uFF41\uFF44\uFF4F\uFF52   Uno ',
+      email: '  Jugador@Example.COM ',
+    });
+
+    expect(publicApi.post).toHaveBeenCalledExactlyOnceWith(
+      '/auth/register',
+      { nickname: 'Jugador Uno', email: 'jugador@example.com', password: validData.password },
+      { timeoutMs: EMAIL_VERIFICATION_API_TIMEOUT_MS },
+    );
+  });
+
+  it('reports a verification email queued for delivery', async () => {
+    respondWith({ emailQueued: true, emailSent: false });
+
+    await expect(registerUser('es', validData)).resolves.toEqual({
+      status: OPERATION_STATUS.success,
+      data: { verificationId: verification.id, emailQueued: true, emailSent: false, resendAvailableAt: verification.resendAvailableAt },
+    });
+  });
+
+  it('omits the queued flag when the API did not queue the email', async () => {
+    respondWith({ emailQueued: false, emailSent: false });
+
+    await expect(registerUser('es', validData)).resolves.toEqual({
+      status: OPERATION_STATUS.success,
+      data: { verificationId: verification.id, emailSent: false, resendAvailableAt: verification.resendAvailableAt },
+    });
+  });
+
+  it('rejects an API response without the verification details', async () => {
+    vi.mocked(publicApi.post).mockResolvedValueOnce({ status: OPERATION_STATUS.success, data: {} });
+
+    await expect(registerUser('es', validData)).resolves.toEqual({
+      status: OPERATION_STATUS.error,
+      error: { errorCode: API_ERROR_CODES.invalidResponse },
     });
   });
 });

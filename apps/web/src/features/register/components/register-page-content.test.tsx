@@ -12,16 +12,20 @@ import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { toast } from 'sonner';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APP_ROUTES } from '@/config/routes';
+import { EMAIL_VERIFICATION_DELIVERY, EMAIL_VERIFICATION_QUERY_PARAMS } from '@/features/email-verification/config';
 import { ACTION_ERROR_CODES, OPERATION_STATUS } from '@/lib/actions';
 import esMessages from '@/messages/es.json';
 
 import { registerUser } from '../actions';
 import { RegisterPageContent } from './register-page-content';
 
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock('../actions', () => ({ registerUser: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
   Link: 'a',
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 expect.extend(toHaveNoViolations);
@@ -188,6 +192,31 @@ describe('RegisterPageContent integration', () => {
       { description: esMessages.Register.feedback.outcomeUnconfirmed.message },
     ));
     expect(registerUser).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['queued for delivery', { emailQueued: true, emailSent: false }, {}],
+    ['sent', { emailSent: true }, {}],
+    ['neither sent nor queued', { emailSent: false }, {
+      [EMAIL_VERIFICATION_QUERY_PARAMS.delivery]: EMAIL_VERIFICATION_DELIVERY.unconfirmed,
+    }],
+  ])('opens email verification for an email %s', async (_case, delivery, extraQuery) => {
+    const data = { verificationId: 'verification-id', resendAvailableAt: '2026-12-14T12:01:00.000Z', ...delivery };
+    vi.mocked(registerUser).mockResolvedValueOnce({ status: OPERATION_STATUS.success, data });
+
+    render(
+      <NextIntlClientProvider locale='es' messages={esMessages}>
+        <RegisterPageContent />
+      </NextIntlClientProvider>,
+    );
+
+    fillValidRegisterForm();
+    fireEvent.click(screen.getByRole('button', { name: esMessages.Register.createAccountWithEmail }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith({
+      pathname: APP_ROUTES.verifyEmail,
+      query: { verificationId: data.verificationId, resendAvailableAt: data.resendAvailableAt, ...extraQuery },
+    }));
   });
 
   it('lets the user toggle password visibility with the keyboard', async () => {

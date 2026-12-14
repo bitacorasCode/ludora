@@ -189,17 +189,11 @@ Known gaps, to be covered when requested.
 
 **Web**
 
-- Sessions: matching skeletons during loading and renewal, session reads
-  during partial prefetching, early renewal on activity, concurrent cookie
-  writes during refresh or password changes, logout during refresh or without
-  a refresh cookie, and failed renewals that keep the cookies.
-- Registration: shared normalization, and queued or uncertain verification
-  responses.
-- Google sign-in: the staged callback, matching ID and state, cookie
-  consumption, interrupted completion, retry after expiry, and serialization
-  with a concurrent refresh. A live sign-in remains a deployment check.
-- Account: the change-password and profile-save request payloads, and their
-  rejection after an account switch.
+- Sessions in the browser: matching skeletons during loading and renewal,
+  session reads during partial prefetching, concurrent cookie writes during
+  refresh or password changes, and logout during a refresh.
+- Google sign-in in the browser: interrupted completion and serialization with
+  a concurrent refresh. A live sign-in remains a deployment check.
 - Rooms in the browser still need joining with an account, the full-room notice,
   invalid links, reloading as a member, leaving, ownership transfer, removal,
   invitation rotation, and presence and expiration.
@@ -222,5 +216,4 @@ Known gaps, to be covered when requested.
   private reads by each player.
 - Event pipeline integration still needs reconnecting after a real PostgreSQL
   or API restart and cross-instance delivery.
-- Observability: timing fields, `429` records, refresh outcome logs, and shared
-  rate limits across replicas.
+- Shared rate limits enforced across several API replicas.
