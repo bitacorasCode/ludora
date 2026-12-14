@@ -7,7 +7,7 @@ import type { Prisma, Room } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
 import { RoomPresenceRepository } from './repositories/room-presence.repository.js';
-import type { RoomMemberIdentity } from './room-member-identity.js';
+import type { RoomMemberIdentity, TicketMemberIdentity } from './room-member-identity.js';
 import { getRoomPresenceCutoffs, ROOM_CLEANUP_INTERVAL_MS } from './room-presence.config.js';
 import { getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
@@ -40,7 +40,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
         await this.activeCleanup;
     }
 
-    async record(roomId: string, memberId: string, identity: RoomMemberIdentity) {
+    async record(roomId: string, memberId: string, identity: RoomMemberIdentity | TicketMemberIdentity) {
         const accepted = await this.prisma.$transaction(async (tx) => {
             const room = await this.rooms.lockById(roomId, tx);
             const now = new Date();

@@ -56,7 +56,7 @@ member with `guestCredential` instead of a JWT. Member routes take the caller's
 | `GET` | `/rooms/active/memberships` | **JWT.** Lists the member's active rooms and matches. |
 | `POST` | `/rooms/active/memberships/guest` | Checks up to twelve guest room references. |
 | `POST` | `/rooms/:roomId/leave` | **JWT + guest.** Leaves the room. |
-| `POST` | `/rooms/:roomId/presence` | **JWT + guest.** Records a heartbeat. |
+| `POST` | `/rooms/:roomId/presence` | **JWT + guest.** Records a heartbeat while the event stream is down. |
 | `POST` | `/rooms/:roomId/events/ticket` | **JWT + guest.** Issues a one-hour event stream ticket. |
 | `POST` | `/rooms/:roomId/host` | **JWT.** Host transfers ownership to `targetMemberId`. |
 | `POST` | `/rooms/:roomId/kick` | **JWT.** Host removes and bans `targetMemberId`. |

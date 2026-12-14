@@ -13,6 +13,7 @@ import { setPageVisibility } from '../../../../test/fixtures/page-visibility';
 import { loadRoomRoster } from '../client/load-room-roster';
 import type { ActiveRoomMatch } from '../schema';
 import { useRoomEvents } from './use-room-events';
+import { useRoomPresence } from './use-room-presence';
 import { useRoomRoster } from './use-room-roster';
 
 vi.mock('@/hooks', () => {
@@ -25,6 +26,7 @@ vi.mock('@/i18n/navigation', () => {
 });
 vi.mock('../client/load-room-roster', () => ({ loadRoomRoster: vi.fn() }));
 vi.mock('./use-room-events', () => ({ useRoomEvents: vi.fn() }));
+vi.mock('./use-room-presence', () => ({ useRoomPresence: vi.fn() }));
 
 const LOBBY_POLL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_MS = 2 * MILLISECONDS_PER_SECOND;
@@ -87,6 +89,15 @@ describe('useRoomRoster', () => {
     expect(loadRoomRoster).toHaveBeenCalledTimes(2);
     await advance(1);
     expect(loadRoomRoster).toHaveBeenCalledTimes(3);
+  });
+
+  it('sends the presence heartbeat only while the stream is down', async () => {
+    const { rerender } = renderRoster();
+    expect(vi.mocked(useRoomPresence).mock.lastCall?.[0]).toMatchObject({ roomId, isEnabled: false });
+
+    vi.mocked(useRoomEvents).mockReturnValue(false);
+    await act(async () => rerender());
+    expect(vi.mocked(useRoomPresence).mock.lastCall?.[0]).toMatchObject({ roomId, isEnabled: true });
   });
 
   it('polls the lobby every 8 seconds without a stream and every 30 seconds with one', async () => {

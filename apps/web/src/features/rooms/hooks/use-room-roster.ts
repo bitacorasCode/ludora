@@ -16,6 +16,7 @@ import { loadRoomRoster } from '../client/load-room-roster';
 import { isSameRoomDetails } from '../room-changes';
 import type { RoomDetails } from '../schema';
 import { useRoomEvents } from './use-room-events';
+import { useRoomPresence } from './use-room-presence';
 
 const LOBBY_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
@@ -43,6 +44,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
     viewer: initialRoster.viewer,
     onChange: () => refreshNow.current?.(),
   });
+  useRoomPresence({ roomId, viewer: initialRoster.viewer, isEnabled: !isStreamConnected });
 
   useEffect(() => {
     pollIntervalMs.current = isStreamConnected ? STREAM_POLL_INTERVAL_MS : fallbackPollIntervalMs;

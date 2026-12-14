@@ -18,16 +18,16 @@ describe('EventStreamService', () => {
     let service: EventStreamService;
     let events$: Subject<RoomEvent>;
     const verify = vi.fn<EventTicketService['verify']>();
-    const assertMember = vi.fn<RoomsService['assertMember']>();
+    const recordStreamPresence = vi.fn<RoomsService['recordStreamPresence']>();
 
     beforeEach(() => {
         vi.useFakeTimers();
         verify.mockReset().mockResolvedValue({ roomId: ROOM_ID, memberId: HOST_MEMBER_ID });
-        assertMember.mockReset().mockResolvedValue(undefined);
+        recordStreamPresence.mockReset().mockResolvedValue({ accepted: true });
         events$ = new Subject<RoomEvent>();
         service = new EventStreamService(
             { verify } as unknown as EventTicketService,
-            { assertMember } as unknown as RoomsService,
+            { recordStreamPresence } as unknown as RoomsService,
             { events$ } as unknown as RoomEventsListener,
         );
     });
@@ -51,8 +51,8 @@ describe('EventStreamService', () => {
         const revision = 12;
 
         expect(verify).toHaveBeenCalledExactlyOnceWith(ticket);
-        expect(assertMember).toHaveBeenCalledExactlyOnceWith(ROOM_ID, HOST_MEMBER_ID);
-        expect(verify).toHaveBeenCalledBefore(assertMember);
+        expect(recordStreamPresence).toHaveBeenCalledExactlyOnceWith(ROOM_ID, HOST_MEMBER_ID);
+        expect(verify).toHaveBeenCalledBefore(recordStreamPresence);
         events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: randomUUID(), matchId: randomUUID(), revision });
         events$.next({ kind: ROOM_EVENT_KIND.roomChanged, roomId: randomUUID() });
         expect(receive).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('EventStreamService', () => {
     });
 
     it('refuses a former member before subscribing to any changes', async () => {
-        assertMember.mockRejectedValueOnce(new NotFoundException());
+        recordStreamPresence.mockRejectedValueOnce(new NotFoundException());
 
         await expect(service.open(ticket)).rejects.toMatchObject({ status: HttpStatus.NOT_FOUND });
     });
@@ -81,11 +81,11 @@ describe('EventStreamService', () => {
         const { receive, complete, subscription } = await listen();
 
         await vi.advanceTimersByTimeAsync(EVENT_PING_INTERVAL_MS);
-        expect(assertMember).toHaveBeenCalledTimes(2);
-        expect(assertMember).toHaveBeenLastCalledWith(ROOM_ID, HOST_MEMBER_ID);
+        expect(recordStreamPresence).toHaveBeenCalledTimes(2);
+        expect(recordStreamPresence).toHaveBeenLastCalledWith(ROOM_ID, HOST_MEMBER_ID);
         expect(receive).toHaveBeenCalledExactlyOnceWith({ type: EVENT_TYPE.ping, data: '' });
 
-        assertMember.mockRejectedValueOnce(new NotFoundException());
+        recordStreamPresence.mockRejectedValueOnce(new NotFoundException());
         await vi.advanceTimersByTimeAsync(EVENT_PING_INTERVAL_MS);
         expect(complete).toHaveBeenCalledOnce();
         expect(subscription.closed).toBe(true);
@@ -93,7 +93,7 @@ describe('EventStreamService', () => {
         events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: ROOM_ID, matchId: MATCH_ID, revision: 12 });
         await vi.advanceTimersByTimeAsync(EVENT_PING_INTERVAL_MS);
         expect(receive).toHaveBeenCalledOnce();
-        expect(assertMember).toHaveBeenCalledTimes(3);
+        expect(recordStreamPresence).toHaveBeenCalledTimes(3);
     });
 
     it('allows five streams per member and frees a slot when a tab disconnects', async () => {
@@ -120,6 +120,6 @@ describe('EventStreamService', () => {
             expect(receive).not.toHaveBeenCalled();
             expect(subscription.closed).toBe(true);
         }
-        expect(assertMember).toHaveBeenCalledTimes(2);
+        expect(recordStreamPresence).toHaveBeenCalledTimes(2);
     });
 });

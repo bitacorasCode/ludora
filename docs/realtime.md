@@ -73,9 +73,13 @@ so a player in another tab learns that their turn started.
 
 ## Presence
 
-The lobby and the match send a presence heartbeat every 30 seconds and when the
-tab becomes visible. It continues in a hidden tab while the browser allows
-timers and network requests. Room rules for presence live in
+An open stream keeps its player connected: the API records the member's
+presence when the stream opens and on every ping, which also rechecks the
+membership. A hidden tab keeps its stream, so the player stays connected.
+
+While the stream is down, for example when a network blocks it, the page falls
+back to a presence heartbeat every 30 seconds and when the tab becomes visible,
+just as polling covers the missed updates. Room rules for presence live in
 [rooms.md](rooms.md#presence-and-expiration).
 
 ## Match sound

@@ -79,6 +79,11 @@ export class RoomsService {
         return this.presence.record(roomId, memberId, getGuestIdentity(roomId, guestCredential));
     }
 
+    /** Fails once the member left the room or the room closed, which ends their event stream. */
+    recordStreamPresence(roomId: string, memberId: string) {
+        return this.presence.record(roomId, memberId, { id: memberId });
+    }
+
     /** Without an identity, checks only that the member is still in the room. */
     async assertMember(roomId: string, memberId: string, identity?: RoomMemberIdentity) {
         const membership = await this.roomRepository.findMemberAccess(roomId, identity ?? { id: memberId });

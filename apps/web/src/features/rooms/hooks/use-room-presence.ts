@@ -12,10 +12,19 @@ import type { RoomViewer } from '../schema';
 
 const ROOM_PRESENCE_INTERVAL_MS = 30 * MILLISECONDS_PER_SECOND;
 
-export function useRoomPresence(roomId: string, { memberId, isGuest }: RoomViewer) {
+type RoomPresenceOptions = {
+  roomId: string;
+  viewer: RoomViewer;
+  isEnabled: boolean;
+};
+
+/** The event stream keeps the player connected; this heartbeat only covers the time it is down. */
+export function useRoomPresence({ roomId, viewer: { memberId, isGuest }, isEnabled }: RoomPresenceOptions) {
   const { execute } = useProtectedRequest();
 
   useEffect(() => {
+    if (!isEnabled) return;
+
     const controller = new AbortController();
     const { signal } = controller;
     let timer: number | undefined;
@@ -61,5 +70,5 @@ export function useRoomPresence(roomId: string, { memberId, isGuest }: RoomViewe
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [execute, isGuest, memberId, roomId]);
+  }, [execute, isEnabled, isGuest, memberId, roomId]);
 }

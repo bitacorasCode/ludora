@@ -62,6 +62,14 @@ describe('RoomPresenceService', () => {
         expect(roomEvents.notifyRoomChanged).not.toHaveBeenCalled();
     });
 
+    it('finds the member by the ID an event ticket carries', async () => {
+        const { service, rooms, presence, tx } = setup();
+
+        await expect(service.record(ROOM_ID, HOST_MEMBER_ID, { id: HOST_MEMBER_ID })).resolves.toEqual({ accepted: true });
+        expect(rooms.findMembership).toHaveBeenCalledExactlyOnceWith(ROOM_ID, { id: HOST_MEMBER_ID }, tx);
+        expect(presence.touchMember).toHaveBeenCalledExactlyOnceWith(HOST_MEMBER_ID, ROOM_TIME, tx);
+    });
+
     it('tells the room when a disconnected member comes back', async () => {
         const { service, rooms, presence, roomEvents, tx } = setup();
         rooms.findMembership.mockResolvedValueOnce({ id: HOST_MEMBER_ID, lastSeenAt: getRoomPresenceCutoffs().connectedSince });

@@ -39,7 +39,8 @@ during a seven-day retention window.
 
 ## Presence and expiration
 
-Heartbeats update the member and room timestamps under the room lock.
+Presence signals, the event stream's pings or the fallback heartbeat, update the
+member and room timestamps under the room lock.
 
 | Rule | Value |
 | --- | --- |
@@ -57,7 +58,7 @@ it locally, and leave it unset or `"true"` in production.
 
 Starting a match stores one active match ID under the room lock. While it is
 set, nobody new can join and lobby changes are blocked; current members can
-reconnect and their heartbeats keep their seats.
+reconnect and their presence keeps their seats.
 
 - Each `room_matches` row records its `game_id`, and its `state` column holds
   the complete game state, including hidden hands and missions. Room reads

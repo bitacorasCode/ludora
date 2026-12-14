@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { Prisma, Room, RoomMember } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { RoomMemberIdentity } from '../room-member-identity.js';
+import type { RoomMemberIdentity, TicketMemberIdentity } from '../room-member-identity.js';
 
 const MEMBERSHIP_ORDER = [
     { joinedAt: 'asc' },
@@ -56,14 +56,14 @@ export class RoomRepository {
         return room;
     }
 
-    findMembership(roomId: string, identity: RoomMemberIdentity, tx: Prisma.TransactionClient) {
+    findMembership(roomId: string, identity: RoomMemberIdentity | TicketMemberIdentity, tx: Prisma.TransactionClient) {
         return tx.roomMember.findFirst({
             where: { roomId, ...identity },
             select: { id: true, lastSeenAt: true },
         });
     }
 
-    findMemberAccess(roomId: string, member: RoomMemberIdentity | { id: string }) {
+    findMemberAccess(roomId: string, member: RoomMemberIdentity | TicketMemberIdentity) {
         return this.prisma.roomMember.findFirst({
             where: { roomId, ...member },
             select: { id: true, room: { select: { closedAt: true, closeReason: true, lastActiveAt: true } } },
