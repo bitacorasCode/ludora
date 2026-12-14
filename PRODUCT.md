@@ -41,6 +41,6 @@ is in `apps/web/src/components/branding/ludora-logo.tsx`.
 
 ## Evidence on Hand
 
-The current user flows and their limitations are documented in
-`apps/web/README.md`. Public copy should reflect the features available in the
+The current user flows and their limitations are documented in `docs/`,
+starting from the documentation index in the root `README.md`. Public copy should reflect the features available in the
 running app.

@@ -1,0 +1,115 @@
+# Real-time updates, sound, and turn alerts
+
+How a room learns about changes, and how a match calls the player back.
+
+## Polling and the event stream
+
+The lobby loads its roster on the server and then polls it every 8 seconds
+while the tab is visible. Responses identical to the current room, including
+the match revision, keep the current state so the page does not re-render.
+
+During a match the browser also opens a Server-Sent Events stream on the API:
+
+```text
+move → MatchStateService.applyMove → pg_notify('match_updates') → MatchEventsListener
+     → GET /events (EventSource) → room read → each player renders their own view
+```
+
+- Every accepted move runs `pg_notify` inside its transaction, so the notice
+  only leaves when the move commits. Events carry `{ matchId, revision }`,
+  never state or hidden information.
+- `MatchEventsListener` keeps one dedicated `pg` connection with `LISTEN`,
+  because pooled connections would drop the subscription. It reconnects with
+  backoff; notices sent while it is down are lost and clients catch up from
+  the match revision. `LISTEN` needs a direct connection, not a
+  transaction-mode pooler.
+- `GET /events` is the only route browsers call directly. CORS allows it only
+  for `WEB_ORIGIN`.
+
+### Tickets
+
+`EventSource` cannot send headers, so the stream is authorized with a ticket in
+the URL. The `connectRoomEvents` Server Action asks the API for one through the
+internal ticket routes, after the API checks the membership, and returns the
+stream URL built from `API_URL`.
+
+The ticket is a JWT with its own audience (`ludora-events`). It carries only
+`roomId` and `memberId` and lasts one hour, so the browser can reconnect with
+the same URL. A refused stream, for example with an expired ticket, makes the
+client request a new URL with backoff.
+
+### Stream lifetime
+
+- The API pings every 25 seconds (`EVENT_PING_INTERVAL_MS`) and rechecks the
+  membership on each ping, closing the stream once the member leaves or is
+  removed.
+- A member can hold five open streams, enough for several tabs.
+- Shutting down the API completes every stream, so the HTTP server can stop
+  and clients reconnect to the next instance.
+- A connection lost without being closed fires no error for minutes, so the
+  client treats a minute of silence as a drop and reconnects.
+
+### Client behavior
+
+`useRoomEvents` triggers an immediate room read on each `match.updated` event
+and after each (re)connection, when updates may have been missed. Updates that
+arrive during a read queue a single extra read. While the stream is connected,
+`useRoomRoster` polls every 30 seconds as a safety net; when it drops, the room
+is read at once and polling returns to every 2 seconds.
+
+A hidden tab stops polling but still performs the reads the stream requests,
+so a player in another tab learns that their turn started.
+
+## Presence
+
+The lobby and the match send a presence heartbeat every 30 seconds and when the
+tab becomes visible. It continues in a hidden tab while the browser allows
+timers and network requests. Room rules for presence live in
+[rooms.md](rooms.md#presence-and-expiration).
+
+## Match sound
+
+`features/games/audio` plays game sounds with the Web Audio API.
+
+- Browsers only start audio after a user gesture, so match screens call
+  `useAudioUnlock`. It enables audio with the first click or key press and
+  resumes it when the tab returns, as iOS suspends it.
+- Sound is on by default at 60% volume. Muting (`ludora:sound-muted`) and the
+  volume (`ludora:sound-volume`) are stored per browser, also for guests, and
+  sync across tabs. They are kept apart so unmuting restores the chosen level.
+- `SoundSettings` groups the sound switch and the volume slider. The match
+  opens it from `SoundControl`, and Preferences shows it in the sound row.
+  Turning sound on or releasing the slider plays the turn chime as a level
+  check; muting stops any sound in progress.
+- Clips are listed in `GAME_SOUND` and served from `public/sounds`. The current
+  files are generated placeholders that recordings will replace under the same
+  names.
+
+### Sound cues
+
+A game declares its sounds as cues in a plain module, such as Defend The
+Attack's `match-sound-cues.ts`. Each cue pairs a sound with a key derived from
+what the screen shows, and `useSoundCues` plays it whenever the key changes to
+a new non-null value. Keys present on mount only set the starting point, so
+opening or reloading a match replays nothing. Because cues follow the screen
+rather than the raw state, they wait for the attack dice like the dialogs do.
+
+While the page is hidden, only cues marked `playsInBackground` play, such as
+the turn start.
+
+## Turn alerts
+
+`features/games/alerts` calls the player back when their turn starts while the
+page is hidden:
+
+- `useTurnAlert` prefixes the tab title until the player returns or the turn
+  ends.
+- With turn notifications on, it also shows a system notification that focuses
+  the match when clicked and closes when the turn ends.
+
+Turn notifications are off until the player enables them in Preferences, which
+asks for the browser permission (`ludora:turn-notifications` stores the
+choice). The switch explains when the browser blocks or lacks notifications.
+Android browsers only show notifications from a service worker and iOS only
+for installed web apps; there, the sound and the title remain. Alerting a
+player whose browser is closed would need Web Push.

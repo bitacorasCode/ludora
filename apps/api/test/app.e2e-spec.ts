@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { EVENT_STREAM_PATH } from '@ludora/contracts/events';
 import { HTTP_REQUEST_ID_HEADER, isHttpRequestId } from '@ludora/contracts/http';
 import { INTERNAL_REQUEST_HEADERS } from '@ludora/security';
 import { INestApplication, RequestMethod } from '@nestjs/common';
@@ -26,6 +27,7 @@ type RouteDefinition = {
 };
 
 const HEALTH_ROUTE = 'get /health';
+const EVENT_STREAM_ROUTE = `get ${EVENT_STREAM_PATH}`;
 
 function readMetadata<T>(key: string, target: object): T | undefined {
   return Reflect.getMetadata(key, target) as T | undefined;
@@ -108,14 +110,14 @@ describe('AppController (e2e)', () => {
       .expect({ status: 'ok', database: 'connected' });
   });
 
-  it('exposes only the health check to callers without the internal secret', async () => {
+  it('exposes only the health check and the event stream to callers without the internal secret', async () => {
     const routes = listRoutes(app);
     const directRoutes = routes
       .filter(({ allowsDirectAccess }) => allowsDirectAccess)
       .map(({ method, path }) => `${method} ${path}`);
 
     expect(routes.length).toBeGreaterThan(10);
-    expect(directRoutes).toEqual([HEALTH_ROUTE]);
+    expect(directRoutes.toSorted()).toEqual([EVENT_STREAM_ROUTE, HEALTH_ROUTE].toSorted());
 
     for (const { method, path } of routes.filter(({ allowsDirectAccess }) => !allowsDirectAccess)) {
       const response = await request(app.getHttpServer())[method](withSampleParams(path));
@@ -126,6 +128,11 @@ describe('AppController (e2e)', () => {
         errorCode: INTERNAL_REQUEST_ERRORS.untrustedRequest.errorCode,
       });
     }
+  });
+
+  it('refuses the event stream without a valid ticket', async () => {
+    await request(app.getHttpServer()).get(EVENT_STREAM_PATH).expect(401);
+    await request(app.getHttpServer()).get(`${EVENT_STREAM_PATH}?ticket=invalid`).expect(401);
   });
 
   it('requires a session on every route guarded by JwtAuthGuard', async () => {

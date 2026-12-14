@@ -8,6 +8,7 @@ describe('validateEnvironment', () => {
         DATABASE_URL: 'postgresql://ludora:password@localhost:5432/ludora?schema=public',
         JWT_SECRET: jwtSecret,
         MAIL_PROVIDER: 'resend',
+        WEB_ORIGIN: 'https://ludora.example',
     };
 
     it('accepts a complete environment and keeps variables validated elsewhere', () => {
@@ -26,8 +27,14 @@ describe('validateEnvironment', () => {
         ['a non-PostgreSQL database', { DATABASE_URL: 'mysql://localhost/ludora' }, 'DATABASE_URL must be a PostgreSQL'],
         ['an unknown NODE_ENV', { NODE_ENV: 'prod' }, 'NODE_ENV'],
         ['a non-numeric port', { PORT: 'http' }, 'PORT must be a number.'],
+        ['a missing web origin in production', { WEB_ORIGIN: undefined }, 'WEB_ORIGIN is required in production.'],
+        ['a web origin that is not a URL', { WEB_ORIGIN: 'ludora.example' }, 'WEB_ORIGIN must be the web app origin'],
     ])('fails at startup with %s', (_case, override, message) => {
         expect(() => validateEnvironment({ ...validEnvironment, ...override })).toThrow(message);
+    });
+
+    it('allows a missing web origin outside production', () => {
+        expect(() => validateEnvironment({ ...validEnvironment, NODE_ENV: 'development', WEB_ORIGIN: undefined })).not.toThrow();
     });
 
     it('does not echo secret values in the error', () => {

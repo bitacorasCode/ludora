@@ -29,6 +29,8 @@ Covered areas:
   submissions, and responses received after navigation or a locale change.
 - HTTP client: per-request tokens, reserved headers, network failures, invalid responses, and HTTP/HTTPS policy.
 - Shared components: alerts, error states, lists, and accessible textareas.
+- Defend The Attack: the derived stage, the viewer's turn key, and the sound
+  cues for each situation.
 
 Guard tests invoke the server function and check its redirect decision. Asynchronous route rendering is checked in the browser.
 
@@ -98,20 +100,91 @@ or tokens. The email links are checked for a local origin and opened on the test
 web server, preserving their path and query. The tests also check missing,
 malformed, and repeated token parameters and the page's referrer metadata.
 
-API unit tests run separately, without a database or SMTP connection:
+Mocked transactions in the API unit tests check coordination; the concurrent
+browser scenario checks single consumption against PostgreSQL itself.
+
+### Focused runs and reports
 
 ```sh
-pnpm --filter api test
+pnpm --filter web test:e2e e2e/email-verification.spec.ts --project=guest
+pnpm --filter web test:e2e e2e/profile.spec.ts --project=signed-in
 ```
 
-They cover recovery scheduling, token expiration, conditional consumption,
-password update coordination, notification failures, authentication versions,
-JWT guard decisions, token generation, and email templates. Mocked transactions
-check coordination; the concurrent browser scenario checks single consumption
-against PostgreSQL itself.
+The signed-in fixture reuses a verified temporary account and creates a fresh
+session per test, so a rotation or revocation cannot affect a later test.
+Sensitive authentication, verification, and recovery suites disable traces and
+screenshots. Treat other browser artifacts as possibly containing account data
+and keep them out of Git.
 
 Failures generate screenshots and traces in `test-results/`. The HTML report is saved in `playwright-report/`:
 
 ```sh
 pnpm --filter web exec playwright show-report
 ```
+
+## API tests
+
+```sh
+pnpm --filter api test
+pnpm --filter api test:e2e
+```
+
+Unit tests live next to the code as `*.spec.ts` and mock persistence and
+external services, so they need no database or SMTP. They cover authentication,
+sessions, recovery, mail workers, guards, environment validation, and every
+Defend The Attack rule: colors and missions, the opening roll, reinforcements
+and continent bonuses, combat, cards and exchanges, turns and movement, and
+victory. Rule tests replace dice and shuffles with fixed values and build
+matches with `test/fixtures/defend-the-attack.ts`.
+
+The smoke suite (`test:e2e`) boots the whole app against the configured
+database. It checks `/health`, request IDs, that only `/health` and
+`/events` accept calls without the internal secret, that the event stream
+refuses missing or invalid tickets, and that JWT routes require a session.
+
+`test/fixtures/auth-fixture.mjs` supports the browser suite. It only touches
+temporary `e2e-…@example.test` accounts in a loopback database and is never
+imported by the application.
+
+## Deferred coverage
+
+Known gaps, to be covered when requested.
+
+**Web**
+
+- Sessions: matching skeletons during loading and renewal, session reads
+  during partial prefetching, early renewal on activity, concurrent cookie
+  writes during refresh or password changes, logout during refresh or without
+  a refresh cookie, and failed renewals that keep the cookies.
+- Registration: shared normalization, and queued or uncertain verification
+  responses.
+- Google sign-in: the staged callback, matching ID and state, cookie
+  consumption, interrupted completion, retry after expiry, and serialization
+  with a concurrent refresh. A live sign-in remains a deployment check.
+- Account: the change-password and profile-save request payloads, and their
+  rejection after an account switch.
+- Rooms in the browser: creation, invitations, joining with an account or as a
+  guest, the full-room notice, invalid links, reloading as a member, roster
+  updates across browsers, leaving, ownership transfer, removal, invitation
+  rotation, guest aliases, presence and expiration, and following the game
+  selection and match start.
+- Defend The Attack in the browser: board zoom, panning, and selection, the
+  mission notice, the opening, reinforcement drafts, combat and the result
+  reveal, cards and exchanges, movement, victory, and screen-reader coverage of
+  the territory view.
+- Real-time client: stream reconnection, the silence watchdog, the polling
+  fallback, sound cue playback, and turn alerts.
+
+**API**
+
+- Rooms: creation authorization, private reads, duplicate joins, guest access,
+  concurrent requests for the last seat, leaving, host transfers, bans,
+  invitation rotation, guest aliases, presence, expiration, game selection,
+  match start with player limits and concurrent joins, concurrent color
+  selection, and mission visibility per viewer.
+- Match flow: `MatchStateService.applyMove` locking, finished-match rejection,
+  and finish recording, and the Defend The Attack service wiring.
+- Event pipeline: `pg_notify`, listener reconnection, ticket issuing and
+  verification, stream filtering, membership checks, and CORS.
+- Observability: timing fields, `429` records, refresh outcome logs, and shared
+  rate limits across replicas.

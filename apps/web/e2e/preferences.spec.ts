@@ -1,3 +1,4 @@
+import { THEME_STORAGE_KEY } from '../src/config/theme';
 import enMessages from '../src/messages/en.json';
 import esMessages from '../src/messages/es.json';
 import { expect, test } from './fixtures/auth';
@@ -18,7 +19,7 @@ test.describe('User preferences', () => {
         await page.keyboard.press('Space');
         await expect(page.locator('html')).toHaveClass(/dark/);
         await expect
-            .poll(() => page.evaluate(() => localStorage.getItem('theme')))
+            .poll(() => page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY))
             .toBe('dark');
         await page.reload();
         await expect(control).toBeChecked();
