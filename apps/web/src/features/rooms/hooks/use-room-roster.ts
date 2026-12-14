@@ -70,6 +70,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
     function stopPolling() {
       window.clearTimeout(timer);
       request?.abort();
+      request = undefined;
     }
 
     function schedule(delayMs = initialRoster.activeMatchId ? matchPollIntervalMs.current : ROSTER_POLL_INTERVAL_MS, isRequested = false) {
@@ -133,9 +134,13 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       isRefreshQueued = false;
     }
 
+    // A read in flight keeps going while the tab is hidden, since stream updates still need it.
     function onVisibilityChange() {
-      stopPolling();
-      if (document.visibilityState === 'visible') schedule(0);
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible') return;
+
+      if (request) isRefreshQueued = true;
+      else schedule(0);
     }
 
     if (document.visibilityState === 'visible') schedule();

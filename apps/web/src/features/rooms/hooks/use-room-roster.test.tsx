@@ -122,7 +122,7 @@ describe('useRoomRoster', () => {
     expect(loadRoomRoster).toHaveBeenCalledTimes(2);
   });
 
-  it.fails('refreshes from the stream after hiding the tab aborts an in-flight poll', async () => {
+  it('keeps a read in flight when the tab is hidden and runs the update it queued', async () => {
     const firstRead = Promise.withResolvers<Awaited<ReturnType<typeof loadRoomRoster>>>();
     vi.mocked(loadRoomRoster).mockReturnValueOnce(firstRead.promise);
     renderRoster();
@@ -130,10 +130,27 @@ describe('useRoomRoster', () => {
     const signal = vi.mocked(loadRoomRoster).mock.calls[0][1];
 
     act(() => setPageVisibility('hidden'));
-    expect(signal.aborted).toBe(true);
-    await act(async () => firstRead.reject(new DOMException('Request aborted', 'AbortError')));
     await act(async () => announceUpdate());
+    expect(signal.aborted).toBe(false);
+    expect(loadRoomRoster).toHaveBeenCalledOnce();
 
+    await act(async () => firstRead.resolve({ status: OPERATION_STATUS.success, data: initialRoom }));
+    await advance(0);
+    expect(loadRoomRoster).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads once more after returning to the tab while a read is in flight', async () => {
+    const firstRead = Promise.withResolvers<Awaited<ReturnType<typeof loadRoomRoster>>>();
+    vi.mocked(loadRoomRoster).mockReturnValueOnce(firstRead.promise);
+    renderRoster();
+    await advance(STREAM_POLL_MS);
+
+    act(() => setPageVisibility('hidden'));
+    act(() => setPageVisibility('visible'));
+    expect(loadRoomRoster).toHaveBeenCalledOnce();
+
+    await act(async () => firstRead.resolve({ status: OPERATION_STATUS.success, data: initialRoom }));
+    await advance(0);
     expect(loadRoomRoster).toHaveBeenCalledTimes(2);
   });
 });
