@@ -208,7 +208,10 @@ Known gaps, to be covered when requested.
   undo, combat and the result reveal, cards and exchanges, movement, victory,
   and screen-reader coverage of the territory view.
 - Real-time client checks in browsers still need network drops and recovery,
-  returning after a missed turn, and notification permission prompts.
+  returning after a missed turn, notification permission prompts, lobby
+  updates reaching a second browser at once (joins, game selection, match
+  start, and removal), and the presence heartbeat taking over when a network
+  blocks the event stream.
 
 **API**
 

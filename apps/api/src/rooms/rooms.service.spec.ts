@@ -1,4 +1,4 @@
-import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
+import { ROOM_CLOSE_REASON, ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { HttpStatus } from '@nestjs/common';
 import { vi } from 'vitest';
 
@@ -30,6 +30,7 @@ function setup() {
         addMember: vi.fn(),
         touchRoom: vi.fn(),
         findNextHost: vi.fn(),
+        closeRoom: vi.fn(),
         assignHost: vi.fn(),
         removeMember: vi.fn(),
     };
@@ -151,6 +152,18 @@ describe('RoomsService', () => {
         expect(repository.assignHost).toHaveBeenCalledBefore(repository.removeMember);
         expect(repository.removeMember).toHaveBeenCalledExactlyOnceWith(HOST_MEMBER_ID, tx);
         expect(repository.removeMember).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
+    });
+
+    it('closes the room when the departing host has no successor and tells the room', async () => {
+        const { service, repository, roomEvents, tx } = setup();
+        repository.findMembership.mockResolvedValueOnce({ id: HOST_MEMBER_ID });
+        repository.findNextHost.mockResolvedValueOnce(null);
+
+        await expect(service.leaveAsUser(ROOM_ID, HOST_MEMBER_ID, HOST_USER_ID)).resolves.toEqual({ accepted: true });
+
+        expect(repository.closeRoom).toHaveBeenCalledExactlyOnceWith(ROOM_ID, ROOM_CLOSE_REASON.hostUnavailable, tx);
+        expect(repository.removeMember).not.toHaveBeenCalled();
         expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 

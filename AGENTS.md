@@ -132,6 +132,10 @@
   information; each player reads their own view afterwards. `GET /events` is
   the only route browsers call directly; keep every other route behind the
   internal request guard.
+- Every other transaction that changes what a room shows (members, host,
+  invitation, selected game, match start, a member reconnecting) calls
+  `RoomEventsPublisher.notifyRoomChanged` before it commits, so open lobbies
+  refresh at once.
 - Keep `features/rooms` game-agnostic. Put a game's server actions and API
   calls in its feature. Each action sends its move through a helper in
   `<game>/server/` that calls `sendValidatedMatchMove`, which validates the
