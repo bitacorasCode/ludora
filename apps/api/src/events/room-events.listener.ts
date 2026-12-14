@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { Client } from 'pg';
 import { type Observable, Subject } from 'rxjs';
 
-import { MILLISECONDS_PER_SECOND } from '../../common/constants/time.js';
-import { getErrorType } from '../../common/observability/error-details.js';
-import { MATCH_UPDATES_CHANNEL, type MatchUpdate, matchUpdateSchema } from './match-events.js';
+import { MILLISECONDS_PER_SECOND } from '../common/constants/time.js';
+import { getErrorType } from '../common/observability/error-details.js';
+import { ROOM_EVENTS_CHANNEL, type RoomEvent, roomEventSchema } from './room-events.js';
 
 const RECONNECT_MIN_DELAY_MS = MILLISECONDS_PER_SECOND;
 const RECONNECT_MAX_DELAY_MS = 30 * MILLISECONDS_PER_SECOND;
@@ -15,15 +15,15 @@ const RECONNECT_MAX_DELAY_MS = 30 * MILLISECONDS_PER_SECOND;
  * borrowed per query and would drop the subscription.
  */
 @Injectable()
-export class MatchEventsListener implements OnApplicationBootstrap, OnModuleDestroy {
-    private readonly logger = new Logger(MatchEventsListener.name);
-    private readonly updates = new Subject<MatchUpdate>();
+export class RoomEventsListener implements OnApplicationBootstrap, OnModuleDestroy {
+    private readonly logger = new Logger(RoomEventsListener.name);
+    private readonly events = new Subject<RoomEvent>();
     private client?: Client;
     private reconnectTimer?: ReturnType<typeof setTimeout>;
     private reconnectDelayMs = RECONNECT_MIN_DELAY_MS;
     private isStopping = false;
 
-    readonly updates$: Observable<MatchUpdate> = this.updates.asObservable();
+    readonly events$: Observable<RoomEvent> = this.events.asObservable();
 
     constructor(private readonly config: ConfigService) {}
 
@@ -34,7 +34,7 @@ export class MatchEventsListener implements OnApplicationBootstrap, OnModuleDest
     async onModuleDestroy() {
         this.isStopping = true;
         clearTimeout(this.reconnectTimer);
-        this.updates.complete();
+        this.events.complete();
         await this.client?.end().catch(() => undefined);
     }
 
@@ -46,7 +46,7 @@ export class MatchEventsListener implements OnApplicationBootstrap, OnModuleDest
 
         try {
             await client.connect();
-            await client.query(`LISTEN ${MATCH_UPDATES_CHANNEL}`);
+            await client.query(`LISTEN ${ROOM_EVENTS_CHANNEL}`);
             this.client = client;
             this.reconnectDelayMs = RECONNECT_MIN_DELAY_MS;
         } catch (error) {
@@ -56,10 +56,10 @@ export class MatchEventsListener implements OnApplicationBootstrap, OnModuleDest
 
     private publish(payload: string | undefined) {
         try {
-            const update = matchUpdateSchema.safeParse(JSON.parse(payload ?? ''));
-            if (update.success) this.updates.next(update.data);
+            const event = roomEventSchema.safeParse(JSON.parse(payload ?? ''));
+            if (event.success) this.events.next(event.data);
         } catch {
-            this.logger.warn('Ignored a malformed match update notification.');
+            this.logger.warn('Ignored a malformed room event notification.');
         }
     }
 
@@ -67,7 +67,7 @@ export class MatchEventsListener implements OnApplicationBootstrap, OnModuleDest
     private handleDisconnect(client: Client, error?: unknown) {
         if (this.isStopping || this.reconnectTimer || (this.client && this.client !== client)) return;
 
-        this.logger.warn(`Match updates listener disconnected${error ? ` (${getErrorType(error)})` : ''}; reconnecting.`);
+        this.logger.warn(`Room events listener disconnected${error ? ` (${getErrorType(error)})` : ''}; reconnecting.`);
         this.client = undefined;
         client.removeAllListeners();
         void client.end().catch(() => undefined);

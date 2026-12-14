@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import {
     createRoom, createRoomTransaction, HOST_MEMBER_ID, HOST_USER_ID, MATCH_ID, OTHER_MEMBER_ID, OTHER_USER_ID, ROOM_ID, ROOM_TIME,
 } from '../../test/fixtures/rooms.js';
+import type { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { RoomRepository } from './repositories/room.repository.js';
 import type { RoomPresenceRepository } from './repositories/room-presence.repository.js';
 import { getRoomPresenceCutoffs, ROOM_CLEANUP_INTERVAL_MS } from './room-presence.config.js';
@@ -29,9 +30,12 @@ function setup() {
         closeIdleRooms: vi.fn(),
         deleteClosedRooms: vi.fn(),
     };
-    const service = new RoomPresenceService(rooms as unknown as RoomRepository, presence as unknown as RoomPresenceRepository, prisma);
+    const roomEvents = { notifyRoomChanged: vi.fn() };
+    const service = new RoomPresenceService(
+        rooms as unknown as RoomRepository, presence as unknown as RoomPresenceRepository, prisma, roomEvents as unknown as RoomEventsPublisher,
+    );
 
-    return { service, room, rooms, presence, tx };
+    return { service, room, rooms, presence, roomEvents, tx };
 }
 
 describe('RoomPresenceService', () => {
@@ -47,7 +51,7 @@ describe('RoomPresenceService', () => {
     });
 
     it('refreshes both timestamps and retains inactive seats during an active match', async () => {
-        const { service, rooms, room, presence, tx } = setup();
+        const { service, rooms, room, presence, roomEvents, tx } = setup();
         rooms.lockById.mockResolvedValueOnce({ ...room, activeMatchId: MATCH_ID });
 
         await expect(service.record(ROOM_ID, HOST_MEMBER_ID, identity)).resolves.toEqual({ accepted: true });
@@ -55,6 +59,16 @@ describe('RoomPresenceService', () => {
         expect(presence.touchMember).toHaveBeenCalledExactlyOnceWith(HOST_MEMBER_ID, ROOM_TIME, tx);
         expect(rooms.touchRoom).toHaveBeenCalledExactlyOnceWith(ROOM_ID, ROOM_TIME, tx);
         expect(presence.findInactiveMembers).not.toHaveBeenCalled();
+        expect(roomEvents.notifyRoomChanged).not.toHaveBeenCalled();
+    });
+
+    it('tells the room when a disconnected member comes back', async () => {
+        const { service, rooms, presence, roomEvents, tx } = setup();
+        rooms.findMembership.mockResolvedValueOnce({ id: HOST_MEMBER_ID, lastSeenAt: getRoomPresenceCutoffs().connectedSince });
+
+        await expect(service.record(ROOM_ID, HOST_MEMBER_ID, identity)).resolves.toEqual({ accepted: true });
+        expect(presence.touchMember).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('rejects a heartbeat at the room expiry boundary without reviving the room', async () => {
@@ -68,7 +82,7 @@ describe('RoomPresenceService', () => {
     });
 
     it('assigns a successor before releasing an inactive host in the lobby', async () => {
-        const { service, rooms, presence, tx } = setup();
+        const { service, rooms, presence, roomEvents, tx } = setup();
         rooms.findMembership.mockResolvedValueOnce({ id: OTHER_MEMBER_ID, lastSeenAt: ROOM_TIME });
         rooms.findNextHost.mockResolvedValueOnce({ userId: OTHER_USER_ID });
         presence.findInactiveMembers.mockResolvedValueOnce([{ id: HOST_MEMBER_ID, userId: HOST_USER_ID }]);
@@ -80,6 +94,8 @@ describe('RoomPresenceService', () => {
         expect(rooms.assignHost).toHaveBeenCalledExactlyOnceWith(ROOM_ID, OTHER_USER_ID, tx);
         expect(rooms.assignHost).toHaveBeenCalledBefore(presence.removeMembers);
         expect(presence.removeMembers).toHaveBeenCalledExactlyOnceWith(ROOM_ID, [HOST_MEMBER_ID], tx);
+        expect(presence.removeMembers).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('closes idle rooms and purges old closed rooms until the cleanup worker stops', async () => {

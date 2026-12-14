@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { ROOM_CLOSE_REASON, ROOM_ERROR_CODES, type RoomCloseReason } from '@ludora/contracts/rooms';
 import { ConflictException, ForbiddenException, GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
+import { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
@@ -24,6 +25,7 @@ export class RoomsService {
         private readonly roomRepository: RoomRepository,
         private readonly prisma: PrismaService,
         private readonly presence: RoomPresenceService,
+        private readonly roomEvents: RoomEventsPublisher,
     ) { }
 
     create(hostId: string) {
@@ -144,6 +146,7 @@ export class RoomsService {
                 : { ...identity, guestNumber: await this.getAvailableGuestNumber(id, tx) };
             await this.roomRepository.addMember(id, newMember, tx);
             await this.roomRepository.touchRoom(id, now, tx);
+            await this.roomEvents.notifyRoomChanged(id, tx);
 
             return { id };
         }, ROOM_TRANSACTION_OPTIONS);
@@ -184,6 +187,7 @@ export class RoomsService {
 
                 if (!nextHost?.userId) {
                     await this.roomRepository.closeRoom(room.id, ROOM_CLOSE_REASON.hostUnavailable, tx);
+                    await this.roomEvents.notifyRoomChanged(room.id, tx);
                     return { accepted: true };
                 }
 
@@ -191,6 +195,7 @@ export class RoomsService {
             }
 
             await this.roomRepository.removeMember(membership.id, tx);
+            await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return { accepted: true };
         }, ROOM_TRANSACTION_OPTIONS);

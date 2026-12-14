@@ -5,10 +5,10 @@ import { ConfigService } from '@nestjs/config';
 import { Client } from 'pg';
 import { vi } from 'vitest';
 
-import { MATCH_ID, ROOM_ID } from '../../../test/fixtures/rooms.js';
-import { MILLISECONDS_PER_SECOND } from '../../common/constants/time.js';
-import { MATCH_UPDATES_CHANNEL, type MatchUpdate } from './match-events.js';
-import { MatchEventsListener } from './match-events.listener.js';
+import { MATCH_ID, ROOM_ID } from '../../test/fixtures/rooms.js';
+import { MILLISECONDS_PER_SECOND } from '../common/constants/time.js';
+import { ROOM_EVENT_KIND, ROOM_EVENTS_CHANNEL, type RoomEvent } from './room-events.js';
+import { RoomEventsListener } from './room-events.listener.js';
 
 vi.mock('pg', () => ({ Client: vi.fn() }));
 
@@ -21,9 +21,9 @@ class MockPgClient extends EventEmitter {
     end = vi.fn().mockResolvedValue(undefined);
 }
 
-describe('MatchEventsListener', () => {
+describe('RoomEventsListener', () => {
     const clients: MockPgClient[] = [];
-    let listener: MatchEventsListener;
+    let listener: RoomEventsListener;
 
     beforeEach(() => {
         vi.useFakeTimers();
@@ -34,7 +34,7 @@ describe('MatchEventsListener', () => {
             return client as unknown as Client;
         });
         vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
-        listener = new MatchEventsListener(new ConfigService({ DATABASE_URL }));
+        listener = new RoomEventsListener(new ConfigService({ DATABASE_URL }));
     });
 
     afterEach(async () => {
@@ -43,21 +43,23 @@ describe('MatchEventsListener', () => {
         vi.restoreAllMocks();
     });
 
-    it('listens on the match channel and publishes only well-formed notifications', async () => {
-        const receive = vi.fn<(update: MatchUpdate) => void>();
-        listener.updates$.subscribe(receive);
+    it('listens on the room channel and publishes only well-formed notifications', async () => {
+        const receive = vi.fn<(event: RoomEvent) => void>();
+        listener.events$.subscribe(receive);
         await listener.onApplicationBootstrap();
         const [client] = clients;
-        const update = { roomId: ROOM_ID, matchId: MATCH_ID, revision: 12 };
+        const roomChanged = { kind: ROOM_EVENT_KIND.roomChanged, roomId: ROOM_ID };
+        const matchChanged = { kind: ROOM_EVENT_KIND.matchChanged, roomId: ROOM_ID, matchId: MATCH_ID, revision: 12 };
 
         expect(Client).toHaveBeenCalledExactlyOnceWith({ connectionString: DATABASE_URL });
         expect(client.connect).toHaveBeenCalledBefore(client.query);
-        expect(client.query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${MATCH_UPDATES_CHANNEL}`);
+        expect(client.query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${ROOM_EVENTS_CHANNEL}`);
 
-        for (const payload of [undefined, '{not-json', JSON.stringify({ ...update, revision: -1 }), JSON.stringify(update)]) {
-            client.emit('notification', { channel: MATCH_UPDATES_CHANNEL, payload });
+        const malformed = [undefined, '{not-json', JSON.stringify({ ...matchChanged, revision: -1 }), JSON.stringify({ ...roomChanged, kind: 'other' })];
+        for (const payload of [...malformed, JSON.stringify(roomChanged), JSON.stringify(matchChanged)]) {
+            client.emit('notification', { channel: ROOM_EVENTS_CHANNEL, payload });
         }
-        expect(receive).toHaveBeenCalledExactlyOnceWith(update);
+        expect(receive.mock.calls).toEqual([[roomChanged], [matchChanged]]);
     });
 
     it('backs off after failed connections and resets the delay after reconnecting', async () => {
@@ -83,19 +85,19 @@ describe('MatchEventsListener', () => {
         expect(clients).toHaveLength(2);
         await vi.advanceTimersByTimeAsync(1);
         expect(clients).toHaveLength(3);
-        expect(clients[2].query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${MATCH_UPDATES_CHANNEL}`);
+        expect(clients[2].query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${ROOM_EVENTS_CHANNEL}`);
 
         clients[2].emit('error', new Error('connection lost'));
         clients[2].emit('end');
         expect(clients[2].end).toHaveBeenCalledOnce();
         await vi.advanceTimersByTimeAsync(INITIAL_RECONNECT_DELAY_MS);
         expect(clients).toHaveLength(4);
-        expect(clients[3].query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${MATCH_UPDATES_CHANNEL}`);
+        expect(clients[3].query).toHaveBeenCalledExactlyOnceWith(`LISTEN ${ROOM_EVENTS_CHANNEL}`);
     });
 
     it('completes observers and cancels pending reconnections on shutdown', async () => {
         const complete = vi.fn();
-        listener.updates$.subscribe({ complete });
+        listener.events$.subscribe({ complete });
         await listener.onApplicationBootstrap();
         clients[0].emit('end');
 

@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 
 import { ANA, BRUNO, createTurnsState } from '../../../test/fixtures/defend-the-attack.js';
 import { createRoomTransaction, HOST_USER_ID, MATCH_ID, ROOM_ID } from '../../../test/fixtures/rooms.js';
+import type { RoomEventsPublisher } from '../../events/room-events.publisher.js';
 import { ROOM_TRANSACTION_OPTIONS } from '../../rooms/room-transaction.js';
 import type { RoomsService } from '../../rooms/rooms.service.js';
 import { type DefendTheAttackMatchState, toDefendTheAttackMatchView } from '../defend-the-attack/rules/match-state.js';
@@ -29,11 +30,13 @@ function setup(state: DefendTheAttackMatchState | null = createTurnsState()) {
     const matches = {
         findState: vi.fn().mockResolvedValue(state),
         updateState: vi.fn(),
-        notifyUpdate: vi.fn(),
     };
-    const service = new MatchStateService(prisma, rooms as unknown as RoomsService, matches as unknown as RoomMatchRepository);
+    const roomEvents = { notifyMatchChanged: vi.fn() };
+    const service = new MatchStateService(
+        prisma, rooms as unknown as RoomsService, matches as unknown as RoomMatchRepository, roomEvents as unknown as RoomEventsPublisher,
+    );
 
-    return { service, rooms, matches, tx, runTransaction };
+    return { service, rooms, matches, roomEvents, tx, runTransaction };
 }
 
 describe('MatchStateService.applyMove', () => {
@@ -44,7 +47,7 @@ describe('MatchStateService.applyMove', () => {
                 [BRUNO]: { kind: 'territories', count: 24, minimumArmies: 1 },
             },
         });
-        const { service, rooms, matches, tx, runTransaction } = setup(state);
+        const { service, rooms, matches, tx, runTransaction, roomEvents } = setup(state);
         const next = { ...state, revision: state.revision + 1 };
         const move = vi.fn().mockReturnValue(next);
 
@@ -58,13 +61,13 @@ describe('MatchStateService.applyMove', () => {
         expect(matches.findState).toHaveBeenCalledExactlyOnceWith(game.gameId, ROOM_ID, MATCH_ID, tx);
         expect(move).toHaveBeenCalledExactlyOnceWith(state);
         expect(matches.updateState).toHaveBeenCalledExactlyOnceWith(ROOM_ID, MATCH_ID, next, tx);
-        expect(matches.updateState).toHaveBeenCalledBefore(matches.notifyUpdate);
-        expect(matches.notifyUpdate).toHaveBeenCalledExactlyOnceWith({ roomId: ROOM_ID, matchId: MATCH_ID, revision: next.revision }, tx);
+        expect(matches.updateState).toHaveBeenCalledBefore(roomEvents.notifyMatchChanged);
+        expect(roomEvents.notifyMatchChanged).toHaveBeenCalledExactlyOnceWith({ roomId: ROOM_ID, matchId: MATCH_ID, revision: next.revision }, tx);
         expect(rooms.finishMatch).not.toHaveBeenCalled();
     });
 
     it('records the end of a newly finished match within the same transaction', async () => {
-        const { service, rooms, matches, tx } = setup();
+        const { service, rooms, matches, tx, roomEvents } = setup();
 
         await expect(service.applyMove(game, ROOM_ID, identity, member, (state) => ({
             ...state,
@@ -74,11 +77,11 @@ describe('MatchStateService.applyMove', () => {
 
         expect(rooms.finishMatch).toHaveBeenCalledExactlyOnceWith(ROOM_ID, MATCH_ID, tx);
         expect(matches.updateState).toHaveBeenCalledBefore(rooms.finishMatch);
-        expect(matches.notifyUpdate).toHaveBeenCalledOnce();
+        expect(roomEvents.notifyMatchChanged).toHaveBeenCalledOnce();
     });
 
     it('returns 410 without running the move when the match is already finished', async () => {
-        const { service, rooms, matches } = setup(createTurnsState({ phase: DEFEND_THE_ATTACK_MATCH_PHASE.finished }));
+        const { service, rooms, matches, roomEvents } = setup(createTurnsState({ phase: DEFEND_THE_ATTACK_MATCH_PHASE.finished }));
         const move = vi.fn();
 
         await expect(service.applyMove(game, ROOM_ID, identity, member, move)).rejects.toMatchObject({
@@ -87,37 +90,37 @@ describe('MatchStateService.applyMove', () => {
         });
         expect(move).not.toHaveBeenCalled();
         expect(matches.updateState).not.toHaveBeenCalled();
-        expect(matches.notifyUpdate).not.toHaveBeenCalled();
+        expect(roomEvents.notifyMatchChanged).not.toHaveBeenCalled();
         expect(rooms.finishMatch).not.toHaveBeenCalled();
     });
 
     it('does not read or write the match if the room lock rejects the member', async () => {
-        const { service, rooms, matches } = setup();
+        const { service, rooms, matches, roomEvents } = setup();
         const error = new ForbiddenException();
         rooms.lockMatchForMember.mockRejectedValue(error);
 
         await expect(service.applyMove(game, ROOM_ID, identity, member, vi.fn())).rejects.toBe(error);
         expect(matches.findState).not.toHaveBeenCalled();
         expect(matches.updateState).not.toHaveBeenCalled();
-        expect(matches.notifyUpdate).not.toHaveBeenCalled();
+        expect(roomEvents.notifyMatchChanged).not.toHaveBeenCalled();
     });
 
     it('returns 404 if there is no match for the selected game', async () => {
-        const { service, matches } = setup(null);
+        const { service, roomEvents } = setup(null);
         const move = vi.fn();
 
         await expect(service.applyMove(game, ROOM_ID, identity, member, move)).rejects.toMatchObject({ status: HttpStatus.NOT_FOUND });
         expect(move).not.toHaveBeenCalled();
-        expect(matches.notifyUpdate).not.toHaveBeenCalled();
+        expect(roomEvents.notifyMatchChanged).not.toHaveBeenCalled();
     });
 
     it('returns the current view without a write or notification for a no-op move', async () => {
         const state = createTurnsState();
-        const { service, rooms, matches } = setup(state);
+        const { service, rooms, matches, roomEvents } = setup(state);
 
         await expect(service.applyMove(game, ROOM_ID, identity, member, (previous) => previous)).resolves.toEqual(game.toView(state, ANA));
         expect(matches.updateState).not.toHaveBeenCalled();
-        expect(matches.notifyUpdate).not.toHaveBeenCalled();
+        expect(roomEvents.notifyMatchChanged).not.toHaveBeenCalled();
         expect(rooms.finishMatch).not.toHaveBeenCalled();
     });
 });

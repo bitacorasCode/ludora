@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import {
     createRoom, createRoomTransaction, GUEST_MEMBER_ID, HOST_MEMBER_ID, HOST_USER_ID, MATCH_ID, OTHER_USER_ID, ROOM_ID, ROOM_TIME,
 } from '../../test/fixtures/rooms.js';
+import type { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { RoomRepository } from './repositories/room.repository.js';
 import { getGuestIdentity } from './room-member-identity.js';
 import type { RoomPresenceService } from './room-presence.service.js';
@@ -32,9 +33,10 @@ function setup() {
         assignHost: vi.fn(),
         removeMember: vi.fn(),
     };
-    const service = new RoomsService(repository as unknown as RoomRepository, prisma, {} as RoomPresenceService);
+    const roomEvents = { notifyRoomChanged: vi.fn() };
+    const service = new RoomsService(repository as unknown as RoomRepository, prisma, {} as RoomPresenceService, roomEvents as unknown as RoomEventsPublisher);
 
-    return { service, repository, room, tx, runTransaction };
+    return { service, repository, roomEvents, room, tx, runTransaction };
 }
 
 describe('RoomsService', () => {
@@ -50,7 +52,7 @@ describe('RoomsService', () => {
     });
 
     it('joins a registered player only after locking the room and checking capacity', async () => {
-        const { service, repository, room, tx, runTransaction } = setup();
+        const { service, repository, roomEvents, room, tx, runTransaction } = setup();
 
         await expect(service.joinAsUser(room.inviteCode, OTHER_USER_ID)).resolves.toEqual({ id: room.id });
 
@@ -61,10 +63,11 @@ describe('RoomsService', () => {
         expect(repository.countMembers).toHaveBeenCalledBefore(repository.addMember);
         expect(repository.addMember).toHaveBeenCalledExactlyOnceWith(room.id, { userId: OTHER_USER_ID }, tx);
         expect(repository.touchRoom).toHaveBeenCalledExactlyOnceWith(room.id, ROOM_TIME, tx);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(room.id, tx);
     });
 
     it('returns an existing membership without taking a new seat when a match has started', async () => {
-        const { service, repository, room, tx } = setup();
+        const { service, repository, roomEvents, room, tx } = setup();
         repository.lockByInviteCode.mockResolvedValueOnce({ ...room, activeMatchId: MATCH_ID });
         repository.findMembership.mockResolvedValueOnce({ id: HOST_MEMBER_ID });
 
@@ -73,6 +76,7 @@ describe('RoomsService', () => {
         expect(repository.findMembership).toHaveBeenCalledExactlyOnceWith(room.id, { userId: HOST_USER_ID }, tx);
         expect(repository.countMembers).not.toHaveBeenCalled();
         expect(repository.addMember).not.toHaveBeenCalled();
+        expect(roomEvents.notifyRoomChanged).not.toHaveBeenCalled();
     });
 
     it('rejects a new member when the room is full', async () => {
@@ -137,7 +141,7 @@ describe('RoomsService', () => {
     });
 
     it('transfers the room to an eligible successor before removing the departing host', async () => {
-        const { service, repository, tx } = setup();
+        const { service, repository, roomEvents, tx } = setup();
         repository.findMembership.mockResolvedValueOnce({ id: HOST_MEMBER_ID });
         repository.findNextHost.mockResolvedValueOnce({ userId: OTHER_USER_ID });
 
@@ -146,6 +150,8 @@ describe('RoomsService', () => {
         expect(repository.assignHost).toHaveBeenCalledExactlyOnceWith(ROOM_ID, OTHER_USER_ID, tx);
         expect(repository.assignHost).toHaveBeenCalledBefore(repository.removeMember);
         expect(repository.removeMember).toHaveBeenCalledExactlyOnceWith(HOST_MEMBER_ID, tx);
+        expect(repository.removeMember).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('rejects an event subscription when the identifier no longer matches the member', async () => {

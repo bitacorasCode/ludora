@@ -2,9 +2,10 @@ import { EVENT_PING_INTERVAL_MS, EVENT_TYPE, type MatchUpdatedEvent } from '@lud
 import { HttpException, HttpStatus, Injectable, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
 import { concatMap, filter, finalize, interval, map, merge, type Observable, share, Subject, takeUntil, takeWhile } from 'rxjs';
 
-import { MatchEventsListener } from '../games/shared/match-events.listener.js';
 import { RoomsService } from '../rooms/rooms.service.js';
 import { EventTicketService } from './event-ticket.service.js';
+import { type MatchChangedEvent, ROOM_EVENT_KIND } from './room-events.js';
+import { RoomEventsListener } from './room-events.listener.js';
 
 // Enough for a player with several tabs, without letting one member hold many streams.
 const MAX_STREAMS_PER_MEMBER = 5;
@@ -17,7 +18,7 @@ export class EventStreamService implements OnModuleDestroy {
     constructor(
         private readonly tickets: EventTicketService,
         private readonly rooms: RoomsService,
-        private readonly matchEvents: MatchEventsListener,
+        private readonly roomEvents: RoomEventsListener,
     ) {}
 
     async open(ticket: string | undefined): Promise<Observable<MessageEvent>> {
@@ -35,8 +36,8 @@ export class EventStreamService implements OnModuleDestroy {
         );
         const pings = membershipChecks.pipe(takeWhile(Boolean), map((): MessageEvent => ({ type: EVENT_TYPE.ping, data: '' })));
         const membershipLost = membershipChecks.pipe(filter((isMember) => !isMember));
-        const matchUpdates = this.matchEvents.updates$.pipe(
-            filter((update) => update.roomId === roomId),
+        const matchUpdates = this.roomEvents.events$.pipe(
+            filter((event): event is MatchChangedEvent => event.roomId === roomId && event.kind === ROOM_EVENT_KIND.matchChanged),
             map(({ matchId, revision }): MessageEvent => ({
                 type: EVENT_TYPE.matchUpdated,
                 id: String(revision),

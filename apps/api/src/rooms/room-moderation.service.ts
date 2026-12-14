@@ -4,6 +4,7 @@ import { findGameDefinition, type GameId, isGameCompatible } from '@ludora/contr
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 
+import { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
@@ -26,6 +27,7 @@ export class RoomModerationService {
     constructor(
         private readonly roomRepository: RoomRepository,
         private readonly prisma: PrismaService,
+        private readonly roomEvents: RoomEventsPublisher,
     ) { }
 
     transferHost(roomId: string, userId: string, { memberId, targetMemberId }: RoomMemberTargetDto) {
@@ -40,6 +42,7 @@ export class RoomModerationService {
             }
 
             await this.roomRepository.assignHost(room.id, target.userId, tx);
+            await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return { accepted: true };
         }, ROOM_TRANSACTION_OPTIONS);
@@ -58,6 +61,7 @@ export class RoomModerationService {
 
             await this.roomRepository.banMember(room.id, target, tx);
             await this.roomRepository.removeMember(targetMemberId, tx);
+            await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return { accepted: true };
         }, ROOM_TRANSACTION_OPTIONS);
@@ -69,6 +73,7 @@ export class RoomModerationService {
 
             if (room.inviteCode === inviteCode) {
                 await this.roomRepository.setInviteCode(room.id, randomUUID(), tx);
+                await this.roomEvents.notifyRoomChanged(room.id, tx);
             }
 
             return { accepted: true };
@@ -83,6 +88,7 @@ export class RoomModerationService {
             const game = this.getCompatibleGame(gameId, count);
 
             await this.roomRepository.setSelectedGame(room.id, game.id, tx);
+            await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return { accepted: true };
         }, ROOM_TRANSACTION_OPTIONS);
@@ -102,6 +108,7 @@ export class RoomModerationService {
 
             await initializeMatch({ roomId: room.id, matchId, gameId: game.id, players }, tx);
             await this.roomRepository.startMatch(room.id, matchId, now, tx);
+            await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return { matchId };
         }, ROOM_TRANSACTION_OPTIONS);

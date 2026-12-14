@@ -2,6 +2,7 @@ import type { GameId } from '@ludora/contracts/games';
 import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { GoneException, Injectable, NotFoundException } from '@nestjs/common';
 
+import { RoomEventsPublisher } from '../../events/room-events.publisher.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { RoomMemberIdentity } from '../../rooms/room-member-identity.js';
@@ -25,6 +26,7 @@ export class MatchStateService {
         private readonly prisma: PrismaService,
         private readonly rooms: RoomsService,
         private readonly matches: RoomMatchRepository,
+        private readonly roomEvents: RoomEventsPublisher,
     ) {}
 
     async create<TState extends RevisionedState, TView>(
@@ -62,7 +64,7 @@ export class MatchStateService {
             const next = move(state);
             if (next !== state) {
                 await this.matches.updateState(room.id, member.matchId, next, tx);
-                await this.matches.notifyUpdate({ roomId: room.id, matchId: member.matchId, revision: next.revision }, tx);
+                await this.roomEvents.notifyMatchChanged({ roomId: room.id, matchId: member.matchId, revision: next.revision }, tx);
 
                 if (game.isFinished(next)) await this.rooms.finishMatch(room.id, member.matchId, tx);
             }

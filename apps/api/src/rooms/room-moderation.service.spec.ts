@@ -8,6 +8,7 @@ import {
     createRoom, createRoomTransaction, GUEST_MEMBER_ID, HOST_MEMBER_ID, HOST_USER_ID, MATCH_ID, OTHER_MEMBER_ID, OTHER_USER_ID,
     ROOM_ID, ROOM_TIME,
 } from '../../test/fixtures/rooms.js';
+import type { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { RoomRepository } from './repositories/room.repository.js';
 import { type InitializeRoomMatch, RoomModerationService } from './room-moderation.service.js';
 import { getRoomPresenceCutoffs } from './room-presence.config.js';
@@ -29,10 +30,11 @@ function setup() {
         findMatchPlayers: vi.fn(),
         startMatch: vi.fn(),
     };
-    const service = new RoomModerationService(repository as unknown as RoomRepository, prisma);
+    const roomEvents = { notifyRoomChanged: vi.fn() };
+    const service = new RoomModerationService(repository as unknown as RoomRepository, prisma, roomEvents as unknown as RoomEventsPublisher);
     const initializeMatch = vi.fn<InitializeRoomMatch>().mockResolvedValue(undefined);
 
-    return { service, repository, room, tx, initializeMatch };
+    return { service, repository, roomEvents, room, tx, initializeMatch };
 }
 
 describe('RoomModerationService', () => {
@@ -44,7 +46,7 @@ describe('RoomModerationService', () => {
     afterEach(() => vi.useRealTimers());
 
     it('allows the current host to transfer ownership to another connected account', async () => {
-        const { service, repository, tx } = setup();
+        const { service, repository, roomEvents, tx } = setup();
         repository.findMemberById.mockResolvedValueOnce({ userId: OTHER_USER_ID, lastSeenAt: ROOM_TIME });
 
         await expect(service.transferHost(ROOM_ID, HOST_USER_ID, {
@@ -52,6 +54,7 @@ describe('RoomModerationService', () => {
         })).resolves.toEqual({ accepted: true });
         expect(repository.lockById).toHaveBeenCalledBefore(repository.assignHost);
         expect(repository.assignHost).toHaveBeenCalledExactlyOnceWith(ROOM_ID, OTHER_USER_ID, tx);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it.each([
@@ -70,7 +73,7 @@ describe('RoomModerationService', () => {
     });
 
     it('stores the ban before removing the guest membership', async () => {
-        const { service, repository, tx } = setup();
+        const { service, repository, roomEvents, tx } = setup();
         const guest = { userId: null, guestCredentialHash: 'banned-guest-hash', lastSeenAt: ROOM_TIME };
         repository.findMemberById.mockResolvedValueOnce(guest);
 
@@ -80,14 +83,17 @@ describe('RoomModerationService', () => {
         expect(repository.banMember).toHaveBeenCalledExactlyOnceWith(ROOM_ID, guest, tx);
         expect(repository.banMember).toHaveBeenCalledBefore(repository.removeMember);
         expect(repository.removeMember).toHaveBeenCalledExactlyOnceWith(GUEST_MEMBER_ID, tx);
+        expect(repository.removeMember).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('sets the selected game for a compatible number of connected players', async () => {
-        const { service, repository, tx } = setup();
+        const { service, repository, roomEvents, tx } = setup();
 
         await expect(service.selectGame(ROOM_ID, HOST_USER_ID, selectGame)).resolves.toEqual({ accepted: true });
         expect(repository.countConnectedMembers).toHaveBeenCalledExactlyOnceWith(ROOM_ID, getRoomPresenceCutoffs().connectedSince, tx);
         expect(repository.setSelectedGame).toHaveBeenCalledExactlyOnceWith(ROOM_ID, game.id, tx);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('restricts game selection to the current host', async () => {
@@ -122,7 +128,7 @@ describe('RoomModerationService', () => {
     });
 
     it('creates the match from the players read under the lock and activates it after initialization', async () => {
-        const { service, repository, initializeMatch, tx } = setup();
+        const { service, repository, roomEvents, initializeMatch, tx } = setup();
         const players = PLAYERS.map(({ memberId, name, guestNumber }) => ({ memberId, name, guestNumber }));
         repository.findMatchPlayers.mockResolvedValueOnce(players);
 
@@ -133,14 +139,17 @@ describe('RoomModerationService', () => {
         expect(initializeMatch).toHaveBeenCalledExactlyOnceWith({ roomId: ROOM_ID, matchId, gameId: game.id, players }, tx);
         expect(initializeMatch).toHaveBeenCalledBefore(repository.startMatch);
         expect(repository.startMatch).toHaveBeenCalledExactlyOnceWith(ROOM_ID, matchId, ROOM_TIME, tx);
+        expect(repository.startMatch).toHaveBeenCalledBefore(roomEvents.notifyRoomChanged);
+        expect(roomEvents.notifyRoomChanged).toHaveBeenCalledExactlyOnceWith(ROOM_ID, tx);
     });
 
     it('returns the active match on a repeated start without creating a second one', async () => {
-        const { service, repository, initializeMatch, room } = setup();
+        const { service, repository, roomEvents, initializeMatch, room } = setup();
         repository.lockById.mockResolvedValueOnce({ ...room, activeMatchId: MATCH_ID });
 
         await expect(service.startMatch(ROOM_ID, HOST_USER_ID, HOST_MEMBER_ID, initializeMatch)).resolves.toEqual({ matchId: MATCH_ID });
         expect(repository.findMatchPlayers).not.toHaveBeenCalled();
         expect(initializeMatch).not.toHaveBeenCalled();
+        expect(roomEvents.notifyRoomChanged).not.toHaveBeenCalled();
     });
 });

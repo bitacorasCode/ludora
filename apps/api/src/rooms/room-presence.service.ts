@@ -2,6 +2,7 @@ import { ROOM_CLOSE_REASON } from '@ludora/contracts/rooms';
 import { Injectable, Logger, NotFoundException, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 
 import { getErrorTrace } from '../common/observability/error-details.js';
+import { RoomEventsPublisher } from '../events/room-events.publisher.js';
 import type { Prisma, Room } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RoomRepository } from './repositories/room.repository.js';
@@ -23,6 +24,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
         private readonly rooms: RoomRepository,
         private readonly presence: RoomPresenceRepository,
         private readonly prisma: PrismaService,
+        private readonly roomEvents: RoomEventsPublisher,
     ) {}
 
     onApplicationBootstrap(): void {
@@ -61,6 +63,8 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
 
             await this.presence.touchMember(memberId, now, tx);
             await this.rooms.touchRoom(room.id, now, tx);
+            // Other members see a returning member reconnect; a routine heartbeat changes nothing they see.
+            if (member.lastSeenAt <= cutoffs.connectedSince) await this.roomEvents.notifyRoomChanged(room.id, tx);
 
             return room.activeMatchId ? true : this.releaseInactiveMembers(room, cutoffs, tx);
         }, ROOM_TRANSACTION_OPTIONS);
@@ -86,6 +90,7 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
 
             if (!successor?.userId) {
                 await this.rooms.closeRoom(room.id, ROOM_CLOSE_REASON.hostUnavailable, tx);
+                await this.roomEvents.notifyRoomChanged(room.id, tx);
                 return false;
             }
 
@@ -93,10 +98,12 @@ export class RoomPresenceService implements OnApplicationBootstrap, OnModuleDest
         }
 
         await this.presence.removeMembers(room.id, inactive.map(({ id }) => id), tx);
+        await this.roomEvents.notifyRoomChanged(room.id, tx);
 
         return true;
     }
 
+    // Rooms close for inactivity only after every member has been disconnected for a while, so nobody is listening.
     private async cleanUpRooms() {
         const now = new Date();
         const { idleSince, closedBefore } = getRoomPresenceCutoffs(now.getTime());

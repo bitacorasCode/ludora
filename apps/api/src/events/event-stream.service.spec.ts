@@ -6,17 +6,17 @@ import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 
 import { GUEST_MEMBER_ID, HOST_MEMBER_ID, MATCH_ID, ROOM_ID } from '../../test/fixtures/rooms.js';
-import type { MatchUpdate } from '../games/shared/match-events.js';
-import type { MatchEventsListener } from '../games/shared/match-events.listener.js';
 import type { RoomsService } from '../rooms/rooms.service.js';
 import { EventStreamService } from './event-stream.service.js';
 import type { EventTicketService } from './event-ticket.service.js';
+import { ROOM_EVENT_KIND, type RoomEvent } from './room-events.js';
+import type { RoomEventsListener } from './room-events.listener.js';
 
 const ticket = 'signed-room-ticket';
 
 describe('EventStreamService', () => {
     let service: EventStreamService;
-    let updates$: Subject<MatchUpdate>;
+    let events$: Subject<RoomEvent>;
     const verify = vi.fn<EventTicketService['verify']>();
     const assertMember = vi.fn<RoomsService['assertMember']>();
 
@@ -24,11 +24,11 @@ describe('EventStreamService', () => {
         vi.useFakeTimers();
         verify.mockReset().mockResolvedValue({ roomId: ROOM_ID, memberId: HOST_MEMBER_ID });
         assertMember.mockReset().mockResolvedValue(undefined);
-        updates$ = new Subject<MatchUpdate>();
+        events$ = new Subject<RoomEvent>();
         service = new EventStreamService(
             { verify } as unknown as EventTicketService,
             { assertMember } as unknown as RoomsService,
-            { updates$ } as unknown as MatchEventsListener,
+            { events$ } as unknown as RoomEventsListener,
         );
     });
 
@@ -53,10 +53,11 @@ describe('EventStreamService', () => {
         expect(verify).toHaveBeenCalledExactlyOnceWith(ticket);
         expect(assertMember).toHaveBeenCalledExactlyOnceWith(ROOM_ID, HOST_MEMBER_ID);
         expect(verify).toHaveBeenCalledBefore(assertMember);
-        updates$.next({ roomId: randomUUID(), matchId: randomUUID(), revision });
+        events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: randomUUID(), matchId: randomUUID(), revision });
+        events$.next({ kind: ROOM_EVENT_KIND.roomChanged, roomId: ROOM_ID });
         expect(receive).not.toHaveBeenCalled();
 
-        updates$.next({ roomId: ROOM_ID, matchId: MATCH_ID, revision });
+        events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: ROOM_ID, matchId: MATCH_ID, revision });
         expect(receive).toHaveBeenCalledExactlyOnceWith({
             type: EVENT_TYPE.matchUpdated, id: String(revision), data: { matchId: MATCH_ID, revision },
         });
@@ -81,7 +82,7 @@ describe('EventStreamService', () => {
         expect(complete).toHaveBeenCalledOnce();
         expect(subscription.closed).toBe(true);
 
-        updates$.next({ roomId: ROOM_ID, matchId: MATCH_ID, revision: 12 });
+        events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: ROOM_ID, matchId: MATCH_ID, revision: 12 });
         await vi.advanceTimersByTimeAsync(EVENT_PING_INTERVAL_MS);
         expect(receive).toHaveBeenCalledOnce();
         expect(assertMember).toHaveBeenCalledTimes(3);

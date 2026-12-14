@@ -11,14 +11,16 @@ the match revision, keep the current state so the page does not re-render.
 During a match the browser also opens a Server-Sent Events stream on the API:
 
 ```text
-move → MatchStateService.applyMove → pg_notify('match_updates') → MatchEventsListener
+move → MatchStateService.applyMove → pg_notify('room_events') → RoomEventsListener
      → GET /events (EventSource) → room read → each player renders their own view
 ```
 
-- Every accepted move runs `pg_notify` inside its transaction, so the notice
-  only leaves when the move commits. Events carry `{ matchId, revision }`,
-  never state or hidden information.
-- `MatchEventsListener` keeps one dedicated `pg` connection with `LISTEN`,
+- Every accepted move, and every change to the room itself (members, host,
+  invitation, selected game, match start), notifies through
+  `RoomEventsPublisher` inside its transaction, so the notice only leaves when
+  the change commits. Notices name what changed (IDs and revision), never state
+  or hidden information.
+- `RoomEventsListener` keeps one dedicated `pg` connection with `LISTEN`,
   because pooled connections would drop the subscription. It reconnects with
   backoff; notices sent while it is down are lost and clients catch up from
   the match revision. `LISTEN` needs a direct connection, not a
