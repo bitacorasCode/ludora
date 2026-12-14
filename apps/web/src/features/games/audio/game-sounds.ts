@@ -6,6 +6,8 @@ export const GAME_SOUND = {
   diceRoll3: '/sounds/dice-roll-3.wav',
   diceSettle: '/sounds/dice-settle.wav',
   tokenPlace: '/sounds/token-place.wav',
+  tokenAdjust: '/sounds/token-adjust.wav',
+  tokenConfirm: '/sounds/token-confirm.wav',
   cardDraw: '/sounds/card-draw.wav',
   cardExchange: '/sounds/card-exchange.wav',
   victory: '/sounds/victory.wav',

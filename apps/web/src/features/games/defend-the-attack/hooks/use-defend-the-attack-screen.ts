@@ -38,7 +38,7 @@ export function useDefendTheAttackScreen(roomId: string, room: DefendTheAttackRo
 
     const isMotionReduced = usePrefersReducedMotion();
     useSoundCues(getMatchSoundCues({
-        match, memberId, stage, attack: feedback, receivedCards: showReceivedCards ? receivedCards.cards : null, outcome: outcome.dialog, isMotionReduced,
+        match, memberId, stage, attack: feedback, placement, movement, receivedCards: showReceivedCards ? receivedCards.cards : null, outcome: outcome.dialog, isMotionReduced,
     }));
     useTurnAlert(DEFEND_THE_ATTACK_GAME_ID, getViewerTurnKey(match, stage));
     const exchangeCount = findPlayer(players, memberId)?.exchangeCount ?? 0;

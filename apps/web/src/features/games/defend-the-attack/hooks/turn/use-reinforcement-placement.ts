@@ -25,12 +25,14 @@ export function useReinforcementPlacement(
   { territories, revision, reinforcements, lastExchange }: Pick<DefendTheAttackMatchView, 'territories' | 'revision' | 'reinforcements' | 'lastExchange'>,
   activeMemberId: string | null,
   isSubmitting: boolean,
-  submit: (placements: ReinforcementPlacement[]) => void,
+  submit: (placements: ReinforcementPlacement[], onDone: () => void) => void,
 ) {
   const [draft, setDraft] = useState<PlacementDraft | null>(null);
+  const [confirmedCount, setConfirmedCount] = useState(0);
   // Exchanging cards adds to the allocation without starting a new placement.
   const placementRevision = lastExchange?.revision === revision ? revision - 1 : revision;
-  const territoryIds = draft?.revision === placementRevision ? draft.territoryIds : EMPTY_PLACEMENTS;
+  const isDraftCurrent = draft?.revision === placementRevision;
+  const territoryIds = isDraftCurrent ? draft.territoryIds : EMPTY_PLACEMENTS;
   const owned = activeMemberId === null || !reinforcements ? null : territories
     .filter(({ memberId }) => memberId === activeMemberId)
     .map(({ territoryId }) => territoryId);
@@ -95,7 +97,7 @@ export function useReinforcementPlacement(
   function confirm() {
     if (!targets || remaining !== 0 || isSubmitting) return;
 
-    submit([...placedArmies].map(([territoryId, armies]) => ({ territoryId, armies })));
+    submit([...placedArmies].map(([territoryId, armies]) => ({ territoryId, armies })), () => setConfirmedCount((count) => count + 1));
   }
 
   return {
@@ -110,5 +112,9 @@ export function useReinforcementPlacement(
     confirm,
     canUndo: territoryIds.length > 0,
     undo,
+    /** Changes with each edit of the draft. It stays null until the first edit, so only edits tick, not the start of the step. */
+    draftKey: isDraftCurrent ? `${placementRevision}:${territoryIds.length}` : null,
+    /** Placements the server accepted while this screen was open. */
+    confirmedCount,
   };
 }

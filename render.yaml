@@ -17,7 +17,7 @@ services:
     startCommand: >-
       pnpm --filter api exec prisma migrate deploy --config prisma7.config.ts
       && pnpm --filter api start:prod
-    # The only route that accepts calls without the internal secret.
+    # Render calls it without the internal secret, so it allows direct access like the event stream.
     healthCheckPath: /health
     # Skip API deploys for commits that only touch the web app or documentation.
     buildFilter:

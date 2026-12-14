@@ -105,9 +105,11 @@ else eliminated, becomes "conquer 24 territories".
 - Losing the last territory announces the elimination; the player can keep
   watching or leave. The result dialog lets everyone return to the final board
   or go to the catalog.
-- Sounds follow the screen: the turn chime, dice rolling and landing, a token
-  for a conquest, card draws and exchanges, and the victory or match-over
-  jingle. With reduced motion the dice do not animate and only the landing
+- Sounds follow the screen: the turn chime, a tick for each army added to or
+  removed from a reinforcement or movement draft, a knock when the server
+  accepts the reinforcements, dice rolling and
+  landing, a token for a conquest, card draws and exchanges, and the victory or
+  match-over jingle. With reduced motion the dice do not animate and only the landing
   plays.
 
 The map artwork is based on public-domain Natural Earth data.

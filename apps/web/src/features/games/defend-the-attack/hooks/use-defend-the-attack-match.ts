@@ -95,10 +95,10 @@ export function useDefendTheAttackMatch(roomId: string, initialRoom: DefendTheAt
       () => rollForFirstPlayer({ ...matchRef, round: match.openingRoll.round }, viewer));
   }
 
-  function placeReinforcements(placements: ReinforcementPlacement[]) {
+  function placeReinforcements(placements: ReinforcementPlacement[], onDone: () => void) {
     if (stage.kind !== DEFEND_THE_ATTACK_STAGE.viewerPlacement) return;
 
-    submitMove(DEFEND_THE_ATTACK_MOVE.placeReinforcements, () => confirmReinforcements({ ...turnRef, placements }, viewer));
+    submitMove(DEFEND_THE_ATTACK_MOVE.placeReinforcements, () => confirmReinforcements({ ...turnRef, placements }, viewer), onDone);
   }
 
   function exchangeCards(cardIds: readonly TerritoryDeckCardId[], onDone: () => void) {

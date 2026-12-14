@@ -29,6 +29,8 @@ const attack: AttackResult = {
 type ScreenOverrides = {
   match?: Partial<DefendTheAttackMatchView>;
   attack?: { liveAttack: AttackResult | null; isRolling: boolean };
+  placement?: { draftKey: string | null; confirmedCount: number };
+  movement?: { draftKey: string | null };
   receivedCards?: Parameters<typeof getMatchSoundCues>[0]['receivedCards'];
   outcome?: MatchOutcomeDialog | null;
   isMotionReduced?: boolean;
@@ -41,6 +43,8 @@ function getCues(overrides: ScreenOverrides = {}) {
     memberId: VIEWER,
     stage: getDefendTheAttackStage(match, VIEWER),
     attack: overrides.attack ?? { liveAttack: null, isRolling: false },
+    placement: overrides.placement ?? { draftKey: null, confirmedCount: 0 },
+    movement: overrides.movement ?? { draftKey: null },
     receivedCards: overrides.receivedCards ?? null,
     outcome: overrides.outcome ?? null,
     isMotionReduced: overrides.isMotionReduced ?? false,
@@ -97,6 +101,22 @@ describe('getMatchSoundCues', () => {
     expect(findCue(animated, 'opening-roll')).toMatchObject({ sound: getDiceRollSound(1), key: 1 });
     expect(findCue(reduced, 'opening-roll')).toMatchObject({ sound: GAME_SOUND.diceSettle, key: 1 });
     expect(findCue(reduced, 'attack-roll').key).toBeNull();
+  });
+
+  it('plays a tick for each draft edit and a knock for each accepted placement', () => {
+    const editing = getCues({ placement: { draftKey: '10:2', confirmedCount: 0 } });
+    const confirmed = getCues({ placement: { draftKey: null, confirmedCount: 1 } });
+
+    expect(findCue(editing, 'reinforcement-draft')).toMatchObject({ sound: GAME_SOUND.tokenAdjust, key: '10:2' });
+    expect(findCue(editing, 'reinforcement-confirm').key).toBeNull();
+    expect(findCue(confirmed, 'reinforcement-confirm')).toMatchObject({ sound: GAME_SOUND.tokenConfirm, key: 1 });
+  });
+
+  it('plays the same tick for each edit of the movement draft', () => {
+    const cues = getCues({ movement: { draftKey: '10:3' } });
+
+    expect(findCue(cues, 'movement-draft')).toMatchObject({ sound: GAME_SOUND.tokenAdjust, key: '10:3' });
+    expect(findCue(getCues(), 'movement-draft').key).toBeNull();
   });
 
   it('keys the card sounds by the cards on screen and the latest exchange', () => {

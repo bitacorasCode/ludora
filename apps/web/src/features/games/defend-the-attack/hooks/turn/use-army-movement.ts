@@ -76,5 +76,7 @@ export function useArmyMovement({ match, memberId, canMove, selection, isSubmitt
     hasOrigin: Boolean(origin), hasTargets: routes.size > 0,
     canUndo: moves.length > 0,
     selectOrigin, undo,
+    /** Changes with each edit of the draft. It stays null until the first edit, so only edits tick, not the start of the step. */
+    draftKey: current ? `${current.revision}:${moves.length}` : null,
   };
 }
