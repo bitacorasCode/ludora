@@ -26,6 +26,7 @@ vi.mock('@/i18n/navigation', () => {
 vi.mock('../client/load-room-roster', () => ({ loadRoomRoster: vi.fn() }));
 vi.mock('./use-room-events', () => ({ useRoomEvents: vi.fn() }));
 
+const LOBBY_POLL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_MS = 2 * MILLISECONDS_PER_SECOND;
 const STREAM_POLL_MS = 30 * MILLISECONDS_PER_SECOND;
 const roomId = 'test-room';
@@ -83,6 +84,26 @@ describe('useRoomRoster', () => {
     expect(loadRoomRoster).toHaveBeenCalledTimes(2);
 
     await advance(MATCH_POLL_MS - 1);
+    expect(loadRoomRoster).toHaveBeenCalledTimes(2);
+    await advance(1);
+    expect(loadRoomRoster).toHaveBeenCalledTimes(3);
+  });
+
+  it('polls the lobby every 8 seconds without a stream and every 30 seconds with one', async () => {
+    const lobby = { ...initialRoom, activeMatchId: null, match: null };
+    vi.mocked(loadRoomRoster).mockResolvedValue({ status: OPERATION_STATUS.success, data: lobby });
+    vi.mocked(useRoomEvents).mockReturnValue(false);
+    const { rerender } = renderHook(() => useRoomRoster(roomId, lobby), { wrapper: Wrapper });
+
+    await advance(LOBBY_POLL_MS);
+    expect(loadRoomRoster).toHaveBeenCalledOnce();
+
+    // The read already scheduled keeps its delay; the next one waits for the stream pace.
+    vi.mocked(useRoomEvents).mockReturnValue(true);
+    await act(async () => rerender());
+    await advance(LOBBY_POLL_MS);
+    expect(loadRoomRoster).toHaveBeenCalledTimes(2);
+    await advance(STREAM_POLL_MS - 1);
     expect(loadRoomRoster).toHaveBeenCalledTimes(2);
     await advance(1);
     expect(loadRoomRoster).toHaveBeenCalledTimes(3);

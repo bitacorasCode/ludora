@@ -17,10 +17,10 @@ import { isSameRoomDetails } from '../room-changes';
 import type { RoomDetails } from '../schema';
 import { useRoomEvents } from './use-room-events';
 
-const ROSTER_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
+const LOBBY_POLL_INTERVAL_MS = 8 * MILLISECONDS_PER_SECOND;
 const MATCH_POLL_INTERVAL_MS = 2 * MILLISECONDS_PER_SECOND;
 // With the event stream connected, polling only covers updates the stream might miss.
-const MATCH_STREAM_POLL_INTERVAL_MS = 30 * MILLISECONDS_PER_SECOND;
+const STREAM_POLL_INTERVAL_MS = 30 * MILLISECONDS_PER_SECOND;
 
 type RosterUpdate = {
   initialRoster: RoomDetails;
@@ -34,22 +34,22 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const { execute } = useProtectedRequest();
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
   const refreshNow = useRef<() => void>(undefined);
-  const matchPollIntervalMs = useRef(MATCH_POLL_INTERVAL_MS);
+  const fallbackPollIntervalMs = initialRoster.activeMatchId ? MATCH_POLL_INTERVAL_MS : LOBBY_POLL_INTERVAL_MS;
+  const pollIntervalMs = useRef(fallbackPollIntervalMs);
   const wasStreamConnected = useRef(false);
 
   const isStreamConnected = useRoomEvents({
     roomId,
     viewer: initialRoster.viewer,
-    isEnabled: Boolean(initialRoster.activeMatchId),
     onChange: () => refreshNow.current?.(),
   });
 
   useEffect(() => {
-    matchPollIntervalMs.current = isStreamConnected ? MATCH_STREAM_POLL_INTERVAL_MS : MATCH_POLL_INTERVAL_MS;
+    pollIntervalMs.current = isStreamConnected ? STREAM_POLL_INTERVAL_MS : fallbackPollIntervalMs;
     // A dropped stream may have missed updates, and the next read restores the faster pace.
     if (wasStreamConnected.current && !isStreamConnected) refreshNow.current?.();
     wasStreamConnected.current = isStreamConnected;
-  }, [isStreamConnected]);
+  }, [fallbackPollIntervalMs, isStreamConnected]);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -73,7 +73,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       request = undefined;
     }
 
-    function schedule(delayMs = initialRoster.activeMatchId ? matchPollIntervalMs.current : ROSTER_POLL_INTERVAL_MS, isRequested = false) {
+    function schedule(delayMs = pollIntervalMs.current, isRequested = false) {
       const waitMs = Math.max(delayMs, retryAtMs - Date.now());
       timer = window.setTimeout(() => { void poll({ isRequested }); }, waitMs);
     }

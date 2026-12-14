@@ -5,5 +5,6 @@ export const EVENT_PING_INTERVAL_MS = 25_000;
 
 export const EVENT_TYPE = Object.freeze({
     matchUpdated: 'match.updated',
+    roomUpdated: 'room.updated',
     ping: 'ping',
 });

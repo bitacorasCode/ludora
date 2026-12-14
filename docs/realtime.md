@@ -4,16 +4,20 @@ How a room learns about changes, and how a match calls the player back.
 
 ## Polling and the event stream
 
-The lobby loads its roster on the server and then polls it every 8 seconds
-while the tab is visible. Responses identical to the current room, including
-the match revision, keep the current state so the page does not re-render.
-
-During a match the browser also opens a Server-Sent Events stream on the API:
+A room page loads the room on the server, then opens a Server-Sent Events
+stream on the API, both in the lobby and during a match. Each notice triggers a
+room read; responses identical to the current room, including the match
+revision, keep the current state so the page does not re-render.
 
 ```text
-move → MatchStateService.applyMove → pg_notify('room_events') → RoomEventsListener
+room change or move → RoomEventsPublisher → pg_notify('room_events') → RoomEventsListener
      → GET /events (EventSource) → room read → each player renders their own view
 ```
+
+| Event | Sent when |
+| --- | --- |
+| `room.updated` | Members, host, invitation, selected game, or match start change, or a disconnected member returns. Carries no data. |
+| `match.updated` | A move is accepted. Carries `{ matchId, revision }`. |
 
 - Every accepted move, and every change to the room itself (members, host,
   invitation, selected game, match start), notifies through
@@ -53,11 +57,16 @@ client request a new URL with backoff.
 
 ### Client behavior
 
-`useRoomEvents` triggers an immediate room read on each `match.updated` event
-and after each (re)connection, when updates may have been missed. Updates that
-arrive during a read queue a single extra read. While the stream is connected,
-`useRoomRoster` polls every 30 seconds as a safety net; when it drops, the room
-is read at once and polling returns to every 2 seconds.
+`useRoomEvents` triggers an immediate room read on each event and after each
+(re)connection, when updates may have been missed. Updates that arrive during a
+read queue a single extra read. While the stream is connected, `useRoomRoster`
+polls every 30 seconds as a safety net; when it drops, the room is read at once
+and polling returns to every 8 seconds in the lobby and every 2 seconds during
+a match.
+
+Because the lobby reads on each notice, a started match takes every member to
+the board at once, and a removed player leaves the room as soon as the host
+removes them.
 
 A hidden tab stops polling but still performs the reads the stream requests,
 so a player in another tab learns that their turn started.

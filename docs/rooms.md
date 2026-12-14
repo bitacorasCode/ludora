@@ -29,8 +29,8 @@ in [api-endpoints.md](api-endpoints.md#rooms).
 - **Choose a game**. Compatible games appear first and unavailable ones explain
   their player limits, which come from `@ludora/contracts/games`. The selection
   stays if players disconnect.
-- **Start the match** once enough players are connected. The host navigates at
-  once; other members follow on their next room read.
+- **Start the match** once enough players are connected. Every member moves to
+  the board at once through the [event stream](realtime.md).
 
 When the host leaves or their seat expires, the longest-standing connected
 member with an account takes over. If nobody qualifies, the room closes and

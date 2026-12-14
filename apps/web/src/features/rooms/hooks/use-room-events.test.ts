@@ -52,7 +52,7 @@ function advance(milliseconds: number) {
 
 async function renderEvents() {
   const onChange = vi.fn();
-  const hook = renderHook(() => useRoomEvents({ roomId, viewer, isEnabled: true, onChange }));
+  const hook = renderHook(() => useRoomEvents({ roomId, viewer, onChange }));
   await advance(0);
   return { ...hook, onChange, source: sources[0] };
 }
@@ -85,6 +85,8 @@ describe('useRoomEvents', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     act(() => { source.dispatchEvent(new Event(EVENT_TYPE.matchUpdated)); });
     expect(onChange).toHaveBeenCalledTimes(2);
+    act(() => { source.dispatchEvent(new Event(EVENT_TYPE.roomUpdated)); });
+    expect(onChange).toHaveBeenCalledTimes(3);
 
     act(() => source.fail(MockEventSource.CONNECTING));
     expect(result.current).toBe(false);
@@ -94,7 +96,7 @@ describe('useRoomEvents', () => {
 
     act(() => source.open());
     expect(result.current).toBe(true);
-    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(onChange).toHaveBeenCalledTimes(4);
     unmount();
     expect(source.close).toHaveBeenCalledOnce();
   });

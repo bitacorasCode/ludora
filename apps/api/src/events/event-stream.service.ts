@@ -4,7 +4,7 @@ import { concatMap, filter, finalize, interval, map, merge, type Observable, sha
 
 import { RoomsService } from '../rooms/rooms.service.js';
 import { EventTicketService } from './event-ticket.service.js';
-import { type MatchChangedEvent, ROOM_EVENT_KIND } from './room-events.js';
+import { ROOM_EVENT_KIND, type RoomEvent } from './room-events.js';
 import { RoomEventsListener } from './room-events.listener.js';
 
 // Enough for a player with several tabs, without letting one member hold many streams.
@@ -36,16 +36,12 @@ export class EventStreamService implements OnModuleDestroy {
         );
         const pings = membershipChecks.pipe(takeWhile(Boolean), map((): MessageEvent => ({ type: EVENT_TYPE.ping, data: '' })));
         const membershipLost = membershipChecks.pipe(filter((isMember) => !isMember));
-        const matchUpdates = this.roomEvents.events$.pipe(
-            filter((event): event is MatchChangedEvent => event.roomId === roomId && event.kind === ROOM_EVENT_KIND.matchChanged),
-            map(({ matchId, revision }): MessageEvent => ({
-                type: EVENT_TYPE.matchUpdated,
-                id: String(revision),
-                data: { matchId, revision } satisfies MatchUpdatedEvent,
-            })),
+        const roomUpdates = this.roomEvents.events$.pipe(
+            filter((event) => event.roomId === roomId),
+            map(toMessageEvent),
         );
 
-        return merge(matchUpdates, pings).pipe(
+        return merge(roomUpdates, pings).pipe(
             takeUntil(merge(membershipLost, this.shutdown)),
             finalize(() => this.releaseStream(memberId)),
         );
@@ -61,5 +57,16 @@ export class EventStreamService implements OnModuleDestroy {
         const remaining = (this.openStreams.get(memberId) ?? 1) - 1;
         if (remaining > 0) this.openStreams.set(memberId, remaining);
         else this.openStreams.delete(memberId);
+    }
+}
+
+function toMessageEvent(event: RoomEvent): MessageEvent {
+    switch (event.kind) {
+        case ROOM_EVENT_KIND.roomChanged:
+            return { type: EVENT_TYPE.roomUpdated, data: '' };
+        case ROOM_EVENT_KIND.matchChanged: {
+            const { matchId, revision } = event;
+            return { type: EVENT_TYPE.matchUpdated, id: String(revision), data: { matchId, revision } satisfies MatchUpdatedEvent };
+        }
     }
 }

@@ -19,20 +19,17 @@ const STREAM_SILENCE_TIMEOUT_MS = 2 * EVENT_PING_INTERVAL_MS + 10 * MILLISECONDS
 type RoomEventsOptions = {
   roomId: string;
   viewer: RoomViewer;
-  isEnabled: boolean;
-  /** Runs on every match update and after each (re)connection, when updates may have been missed. */
+  /** Runs on every room or match update and after each (re)connection, when updates may have been missed. */
   onChange: () => void;
 };
 
 /** Returns whether the stream is connected, so polling can slow down while it delivers updates. */
-export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled, onChange }: RoomEventsOptions) {
+export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, onChange }: RoomEventsOptions) {
   const { execute } = useProtectedRequest();
   const notifyChange = useEffectEvent(onChange);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    if (!isEnabled) return;
-
     let source: EventSource | undefined;
     let retryTimer: number | undefined;
     let silenceTimer: number | undefined;
@@ -70,10 +67,12 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
         notifyChange();
       });
       stream.addEventListener(EVENT_TYPE.ping, () => watchForSilence(stream));
-      stream.addEventListener(EVENT_TYPE.matchUpdated, () => {
-        watchForSilence(stream);
-        notifyChange();
-      });
+      for (const type of [EVENT_TYPE.roomUpdated, EVENT_TYPE.matchUpdated]) {
+        stream.addEventListener(type, () => {
+          watchForSilence(stream);
+          notifyChange();
+        });
+      }
       // The browser retries dropped connections on its own; a closed stream means the server
       // refused it, for example because the ticket expired, so it needs a new URL.
       stream.addEventListener('error', () => {
@@ -95,7 +94,7 @@ export function useRoomEvents({ roomId, viewer: { memberId, isGuest }, isEnabled
       source?.close();
       setIsConnected(false);
     };
-  }, [execute, isEnabled, isGuest, memberId, roomId]);
+  }, [execute, isGuest, memberId, roomId]);
 
   return isConnected;
 }

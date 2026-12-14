@@ -54,13 +54,21 @@ describe('EventStreamService', () => {
         expect(assertMember).toHaveBeenCalledExactlyOnceWith(ROOM_ID, HOST_MEMBER_ID);
         expect(verify).toHaveBeenCalledBefore(assertMember);
         events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: randomUUID(), matchId: randomUUID(), revision });
-        events$.next({ kind: ROOM_EVENT_KIND.roomChanged, roomId: ROOM_ID });
+        events$.next({ kind: ROOM_EVENT_KIND.roomChanged, roomId: randomUUID() });
         expect(receive).not.toHaveBeenCalled();
 
         events$.next({ kind: ROOM_EVENT_KIND.matchChanged, roomId: ROOM_ID, matchId: MATCH_ID, revision });
         expect(receive).toHaveBeenCalledExactlyOnceWith({
             type: EVENT_TYPE.matchUpdated, id: String(revision), data: { matchId: MATCH_ID, revision },
         });
+    });
+
+    it('forwards room changes as data-free notices', async () => {
+        const { receive } = await listen();
+
+        events$.next({ kind: ROOM_EVENT_KIND.roomChanged, roomId: ROOM_ID });
+
+        expect(receive).toHaveBeenCalledExactlyOnceWith({ type: EVENT_TYPE.roomUpdated, data: '' });
     });
 
     it('refuses a former member before subscribing to any changes', async () => {
