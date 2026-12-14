@@ -31,6 +31,11 @@ Covered areas:
 - Shared components: alerts, error states, lists, and accessible textareas.
 - Defend The Attack: the derived stage, the viewer's turn key, and the sound
   cues for each situation.
+- Room updates cover stream reconnection, fresh tickets after a stream closes,
+  the silence watchdog, polling intervals, background reads, and coalescing
+  requests.
+- Game audio and turn alerts cover cue playback, stored volume, tab titles, and
+  notification permissions.
 
 Guard tests invoke the server function and check its redirect decision. Asynchronous route rendering is checked in the browser.
 
@@ -65,11 +70,22 @@ The API only accepts requests signed with the internal secret. Playwright passes
 
 The `signed-in` and `guest` projects share this Next server. Sessions use cookies containing JWTs issued by the real API; there are no authentication aliases or access booleans.
 
-The `signed-in` project logs its worker account in through `POST /auth/login` once per test, plus the explicit logins in `user-settings.spec.ts`: about 24 logins per run. The API allows 30 login attempts per hour for each email (`ACCOUNT_RATE_LIMIT_CONFIG`). Before the signed-in suite grows past roughly 26 tests, give long specs their own account or reuse one session in read-only specs; otherwise later tests will receive `429`.
+The `signed-in` project makes about 25 calls to `POST /auth/login` per run,
+including the explicit logins in `user-settings.spec.ts`. The API allows 30
+login attempts per hour for each email (`ACCOUNT_RATE_LIMIT_CONFIG`). Before
+the project grows past roughly 26 tests, give long specs their own account or
+reuse a session in read-only specs to avoid `429` responses.
 
 Each worker creates a temporary account through `/auth/register`, using an `e2e-<uuid>@example.test` email address. It deletes the account afterward with a parameterized query that requires its exact ID and email address. The `apps/api/test/fixtures/auth-fixture.mjs` helper also generates an expired token to check that Nest rejects it; it reads local configuration without printing secrets. These tests are designed for the local development database.
 
 The scenarios check successful and unsuccessful login, the HttpOnly cookie, persistence after reloading, logout without a full page reload, access after logout, guest redirects, actual JWT expiration, and connection failures. They also cover mobile navigation, language, theme, 404 pages, and profile synchronization across tabs. Each test uses independent cookies and storage.
+
+The Defend The Attack scenario creates a private room and joins it from an
+invitation in a separate browser context. A third guest joins through the API,
+which meets the game's minimum player count with two browser contexts. The
+test checks the guest alias, room progression, stream CORS, color reservations,
+mission notices, opening rolls, and confirmed initial reinforcements. It uses
+the existing signed-in fixture to clean up the host account and room.
 
 Disconnections are simulated only in the test proxy: the developer's API is neither stopped nor modified. The proxy returns to normal mode after each test.
 
@@ -142,9 +158,30 @@ database. It checks `/health`, request IDs, that only `/health` and
 `/events` accept calls without the internal secret, that the event stream
 refuses missing or invalid tickets, and that JWT routes require a session.
 
+Additional unit tests cover the match transaction and its revision notice,
+event tickets and streams, listener reconnection with a mocked PostgreSQL
+client, origin normalization, and room membership, moderation, and presence.
+
 `test/fixtures/auth-fixture.mjs` supports the browser suite. It only touches
 temporary `e2e-…@example.test` accounts in a loopback database and is never
 imported by the application.
+
+## Known application failures
+
+Two checks use `it.fails` to keep the expected behavior visible until the
+application issues are fixed.
+
+- Hide a match tab while a polling request is still in flight, then make a
+  move in another tab. Hiding aborts the request, but the hidden tab still
+  considers it in flight and queues the event-triggered read. The read does
+  not resume until the tab becomes visible.
+- Start the development API with `WEB_ORIGIN` omitted. Environment validation
+  accepts the configuration, but reading the origin during startup throws
+  `Invalid URL`. The Playwright API uses the explicit origin of its test app.
+- On a cold invitation load, press **Join as a guest** as soon as the form
+  appears while the client JavaScript is still loading. The form submits a
+  native navigation back to the invitation before React can handle the join.
+  The browser flow waits for the join to succeed once the form is interactive.
 
 ## Deferred coverage
 
@@ -163,28 +200,24 @@ Known gaps, to be covered when requested.
   with a concurrent refresh. A live sign-in remains a deployment check.
 - Account: the change-password and profile-save request payloads, and their
   rejection after an account switch.
-- Rooms in the browser: creation, invitations, joining with an account or as a
-  guest, the full-room notice, invalid links, reloading as a member, roster
-  updates across browsers, leaving, ownership transfer, removal, invitation
-  rotation, guest aliases, presence and expiration, and following the game
-  selection and match start.
-- Defend The Attack in the browser: board zoom, panning, and selection, the
-  mission notice, the opening, reinforcement drafts, combat and the result
-  reveal, cards and exchanges, movement, victory, and screen-reader coverage of
-  the territory view.
-- Real-time client: stream reconnection, the silence watchdog, the polling
-  fallback, sound cue playback, and turn alerts.
+- Rooms in the browser still need joining with an account, the full-room notice,
+  invalid links, reloading as a member, leaving, ownership transfer, removal,
+  invitation rotation, and presence and expiration.
+- Defend The Attack in the browser still needs board zoom and panning,
+  territory selection outside initial placement, reinforcement constraints and
+  undo, combat and the result reveal, cards and exchanges, movement, victory,
+  and screen-reader coverage of the territory view.
+- Real-time client checks in browsers still need network drops and recovery,
+  returning after a missed turn, and notification permission prompts.
 
 **API**
 
-- Rooms: creation authorization, private reads, duplicate joins, guest access,
-  concurrent requests for the last seat, leaving, host transfers, bans,
-  invitation rotation, guest aliases, presence, expiration, game selection,
-  match start with player limits and concurrent joins, concurrent color
-  selection, and mission visibility per viewer.
-- Match flow: `MatchStateService.applyMove` locking, finished-match rejection,
-  and finish recording, and the Defend The Attack service wiring.
-- Event pipeline: `pg_notify`, listener reconnection, ticket issuing and
-  verification, stream filtering, membership checks, and CORS.
+- Room integration still needs concurrent requests for the last seat, a host
+  leaving with no successor, invitation rotation, and concurrent match starts
+  and joins.
+- Match integration still needs concurrent color selection and coverage of
+  private reads by each player.
+- Event pipeline integration still needs reconnecting after a real PostgreSQL
+  or API restart and cross-instance delivery.
 - Observability: timing fields, `429` records, refresh outcome logs, and shared
   rate limits across replicas.

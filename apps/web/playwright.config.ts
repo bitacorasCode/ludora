@@ -43,6 +43,7 @@ export default defineConfig({
         PORT: E2E_API_PORT.toString(),
         NODE_ENV: 'test',
         INTERNAL_API_SECRET: E2E_INTERNAL_API_SECRET,
+        WEB_ORIGIN: E2E_WEB_URL,
         RENDER: 'true',
         RENDER_SERVICE_TYPE: 'web',
         MAIL_PROVIDER: 'smtp',
