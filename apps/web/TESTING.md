@@ -80,6 +80,19 @@ Each worker creates a temporary account through `/auth/register`, using an `e2e-
 
 The scenarios check successful and unsuccessful login, the HttpOnly cookie, persistence after reloading, logout without a full page reload, access after logout, guest redirects, actual JWT expiration, and connection failures. They also cover mobile navigation, language, theme, 404 pages, and profile synchronization across tabs. Each test uses independent cookies and storage.
 
+The room scenarios (`rooms.spec.ts`, `room-realtime.spec.ts`) give every
+player a separate browser context. Signed-in players use fresh accounts whose
+email verification already opens a session, so they spend no login allowance.
+They cover joining with an account or as a guest, copying the invitation,
+reloading as a member, invalid, rotated, and full-room invitations, leaving,
+host transfer, removal, presence, and idle expiration. They also check that
+lobby changes reach other browsers through the event stream at once, that a
+lobby catches up after the network drops, and that the presence heartbeat
+keeps a player connected while a network blocks the stream. Presence and
+expiration use `apps/api/test/fixtures/room-fixture.mjs`, which ages
+`last_seen_at` or `last_active_at` only in rooms hosted by temporary E2E
+accounts, instead of waiting minutes for the real cutoffs.
+
 The Defend The Attack scenario creates a private room and joins it from an
 invitation in a separate browser context. A third guest joins through the API,
 which meets the game's minimum player count with two browser contexts. The
@@ -173,52 +186,6 @@ invitation rotation, per-player match views, and room events reaching every API
 instance, staying silent on rollback, and resuming after PostgreSQL drops the
 connection.
 
-`test/fixtures/auth-fixture.mjs` supports the browser suite. It only touches
-temporary `e2e-…@example.test` accounts in a loopback database and is never
-imported by the application.
-
-## Known application failures
-
-Two checks use `it.fails` to keep the expected behavior visible until the
-application issues are fixed.
-
-- Hide a match tab while a polling request is still in flight, then make a
-  move in another tab. Hiding aborts the request, but the hidden tab still
-  considers it in flight and queues the event-triggered read. The read does
-  not resume until the tab becomes visible.
-- Start the development API with `WEB_ORIGIN` omitted. Environment validation
-  accepts the configuration, but reading the origin during startup throws
-  `Invalid URL`. The Playwright API uses the explicit origin of its test app.
-- On a cold invitation load, press **Join as a guest** as soon as the form
-  appears while the client JavaScript is still loading. The form submits a
-  native navigation back to the invitation before React can handle the join.
-  The browser flow waits for the join to succeed once the form is interactive.
-
-## Deferred coverage
-
-Known gaps, to be covered when requested.
-
-**Web**
-
-- Sessions in the browser: matching skeletons during loading and renewal,
-  session reads during partial prefetching, concurrent cookie writes during
-  refresh or password changes, and logout during a refresh.
-- Google sign-in in the browser: interrupted completion and serialization with
-  a concurrent refresh. A live sign-in remains a deployment check.
-- Rooms in the browser still need joining with an account, the full-room notice,
-  invalid links, reloading as a member, leaving, ownership transfer, removal,
-  invitation rotation, and presence and expiration.
-- Defend The Attack in the browser still needs board zoom and panning,
-  territory selection outside initial placement, reinforcement constraints and
-  undo, combat and the result reveal, cards and exchanges, movement, victory,
-  and screen-reader coverage of the territory view.
-- Real-time client checks in browsers still need network drops and recovery,
-  returning after a missed turn, notification permission prompts, lobby
-  updates reaching a second browser at once (joins, game selection, match
-  start, and removal), and the presence heartbeat taking over when a network
-  blocks the event stream.
-
-**API**
-
-- Browsers reconnecting to another API instance after a restart.
-- Shared rate limits enforced across several API replicas.
+`test/fixtures/auth-fixture.mjs` and `room-fixture.mjs` support the browser
+suite. They only touch temporary `e2e-…@example.test` accounts and the rooms
+they host in a loopback database, and are never imported by the application.

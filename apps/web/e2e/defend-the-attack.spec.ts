@@ -68,13 +68,8 @@ test('starts a private match, synchronizes the opening, and confirms initial rei
   try {
     const guestCredential = await test.step('Join from the invitation in a separate guest context', async () => {
       await guestPage.goto(`/es${getRoomInvitationPath(inviteCode)}`);
-      const join = button(guestPage, rooms.invite.continueAsGuest);
-      await expect(join).toBeVisible();
-      await expect(async () => {
-        // The invitation form can submit a native navigation before React hydrates it.
-        if (await join.isVisible()) await join.click({ timeout: 2_000 });
-        await expect(guestPage).toHaveURL(`/es${roomPath}`, { timeout: 2_000 });
-      }).toPass({ timeout: 15_000 });
+      await button(guestPage, rooms.invite.continueAsGuest).click();
+      await expect(guestPage).toHaveURL(`/es${roomPath}`);
       await expect(guestPage.getByText(rooms.members.guestAlias.replace('{number}', '1'), { exact: true })).toBeVisible();
       return readCookie(guestContext, guestCookie);
     });

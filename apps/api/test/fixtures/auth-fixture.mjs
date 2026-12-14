@@ -3,37 +3,18 @@
 import { readFileSync } from 'node:fs';
 
 import { JwtService } from '@nestjs/jwt';
-import dotenv from 'dotenv';
 import pg from 'pg';
 
-dotenv.config({ path: new URL('../../.env', import.meta.url), quiet: true });
+import { getLocalDatabaseUrl, TEMPORARY_EMAIL, UUID } from './local-database.mjs';
+
 const account = JSON.parse(readFileSync(0, 'utf8'));
 
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
-
-if (
-  typeof account.email !== 'string'
-  || !/^e2e-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}@example\.test$/.test(account.email)
-) {
+if (typeof account.email !== 'string' || !TEMPORARY_EMAIL.test(account.email)) {
   throw new Error('Only temporary E2E accounts are allowed.');
 }
 
-if (account.id !== undefined && (typeof account.id !== 'string' || !uuid.test(account.id))) {
+if (account.id !== undefined && (typeof account.id !== 'string' || !UUID.test(account.id))) {
   throw new Error('The temporary E2E account ID must be a UUID.');
-}
-
-function getLocalDatabaseUrl() {
-  if (!process.env.DATABASE_URL) throw new Error('Missing DATABASE_URL for the local API fixture.');
-  const database = new URL(process.env.DATABASE_URL);
-  if (
-    !['postgres:', 'postgresql:'].includes(database.protocol)
-    || !['localhost', '127.0.0.1', '[::1]'].includes(database.hostname)
-    || process.env.NODE_ENV === 'production'
-  ) {
-    throw new Error('Temporary E2E accounts can only be accessed in a local development database.');
-  }
-
-  return database;
 }
 
 if (process.argv[2] === 'delete') {

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
-import { Button, Spinner } from '@/components/ui';
+import { ActionButton } from '@/components/buttons';
 import { APP_ROUTES } from '@/config/routes';
 import { useActionErrorToast } from '@/hooks/use-action-error-toast';
 import { useProtectedRequest } from '@/hooks/use-protected-request';
@@ -40,23 +40,14 @@ export function CreateRoomButton() {
   }
 
   return (
-    <Button
-      type='button'
+    <ActionButton
       size='lg'
       className='min-h-11 self-start sm:self-center'
       onClick={handleCreateRoom}
-      disabled={isPending}
-      aria-busy={isPending}
+      isPending={isPending}
+      pendingText={t('pending')}
     >
-      {isPending && (
-        <Spinner
-          aria-hidden='true'
-          role='presentation'
-          aria-label={undefined}
-          className='motion-reduce:animate-none'
-        />
-      )}
-      {t(isPending ? 'pending' : 'action')}
-    </Button>
+      {t('action')}
+    </ActionButton>
   );
 }

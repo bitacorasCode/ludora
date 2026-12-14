@@ -1,6 +1,9 @@
+'use client';
+
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Button, Spinner } from '@/components/ui';
+import { useIsHydrated } from '@/hooks';
 
 type ActionButtonProps = Omit<ComponentProps<typeof Button>, 'asChild'> & {
   /** True while this button's own request runs; shows a spinner and disables the button. */
@@ -9,6 +12,7 @@ type ActionButtonProps = Omit<ComponentProps<typeof Button>, 'asChild'> & {
   pendingText?: ReactNode;
 };
 
+/** Stays disabled until hydration, so a click cannot be lost or submit a form before its handler exists. */
 export function ActionButton({
   isPending,
   pendingText,
@@ -17,11 +21,13 @@ export function ActionButton({
   children,
   ...props
 }: ActionButtonProps) {
+  const isHydrated = useIsHydrated();
+
   return (
     <Button
       {...props}
       type={type}
-      disabled={disabled || isPending}
+      disabled={disabled || isPending || !isHydrated}
       aria-busy={isPending}
     >
       {isPending && (

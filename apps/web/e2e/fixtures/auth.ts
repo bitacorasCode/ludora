@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 
-import { expect, test as base } from '@playwright/test';
+import { type APIRequestContext, expect, type PlaywrightWorkerArgs, test as base } from '@playwright/test';
 import { z } from 'zod';
 
 import { MILLISECONDS_PER_SECOND } from '../../src/lib/time/constants';
@@ -26,7 +26,7 @@ export type TestCredentials = {
   nickname: string;
   password: string;
 };
-type TestAccount = TestCredentials & { id: string };
+export type TestAccount = TestCredentials & { id: string };
 type PendingAccount = TestAccount & {
   verificationId: string;
   resendAvailableAt: string;
@@ -47,6 +47,7 @@ const verifiedAccountSchema = z.object({
   absoluteExpiresAt: z.iso.datetime(),
   user: z.object({ id: z.uuid() }),
 });
+type Session = z.infer<typeof verifiedAccountSchema>;
 const accessTokenPayloadSchema = z.object({
   exp: z.number().int().positive(),
 });
@@ -67,13 +68,13 @@ function getTokenExpiresAtSeconds(accessToken: string): number {
   return accessTokenPayloadSchema.parse(data).exp;
 }
 
-function createTestClientIp() {
+export function createTestClientIp() {
   const groups = randomUUID().replaceAll('-', '').match(/.{4}/gu)!;
   return `2001:db8:${groups.slice(2).join(':')}`;
 }
 
 // Playwright loads fixtures as CommonJS, so ESM-only workspace packages are imported dynamically.
-async function createCredentials(): Promise<TestCredentials> {
+export async function createCredentials(): Promise<TestCredentials> {
   const { AUTH_VALIDATION } = await import('@ludora/contracts/auth');
   const identity = randomUUID();
   const nicknameIdLength = AUTH_VALIDATION.nicknameMaxLength - NICKNAME_PREFIX.length;
@@ -90,27 +91,32 @@ async function getInternalApiHeaders() {
   return { [INTERNAL_REQUEST_HEADERS.secret]: E2E_INTERNAL_API_SECRET };
 }
 
-function runAccountFixture(
-  operation: 'delete' | 'expired-token' | 'expire-password-reset',
-  account: Pick<TestCredentials, 'email'> & { id?: string },
-): Promise<string> {
+/** Runs a local database fixture from `apps/api/test/fixtures`. */
+export function runApiFixture(script: string, operation: string, input: Record<string, unknown>): Promise<string> {
   const apiDirectory = path.resolve(process.cwd(), '../api');
   return new Promise((resolve, reject) => {
     const child = execFile(
       process.execPath,
-      [path.join(apiDirectory, 'test/fixtures/auth-fixture.mjs'), operation],
+      [path.join(apiDirectory, 'test/fixtures', script), operation],
       {
         cwd: apiDirectory,
         timeout: ACCOUNT_FIXTURE_TIMEOUT_MS,
       },
       (error, stdout) => {
         if (error)
-          reject(new Error(`Local account fixture failed: ${operation}`));
+          reject(new Error(`Local fixture failed: ${script} ${operation}`));
         else resolve(stdout);
       },
     );
-    child.stdin!.end(JSON.stringify({ id: account.id, email: account.email }));
+    child.stdin!.end(JSON.stringify(input));
   });
+}
+
+function runAccountFixture(
+  operation: 'delete' | 'expired-token' | 'expire-password-reset',
+  account: Pick<TestCredentials, 'email'> & { id?: string },
+) {
+  return runApiFixture('auth-fixture.mjs', operation, { id: account.id, email: account.email });
 }
 
 export function createExpiredToken(account: TestAccount) {
@@ -119,6 +125,61 @@ export function createExpiredToken(account: TestAccount) {
 
 export function expirePasswordReset(account: TestAccount) {
   return runAccountFixture('expire-password-reset', account);
+}
+
+export async function createApiContext(playwright: PlaywrightWorkerArgs['playwright'], clientIp = createTestClientIp()) {
+  return playwright.request.newContext({
+    baseURL: API_URL,
+    extraHTTPHeaders: { [E2E_CLIENT_IP_HEADER]: clientIp, ...(await getInternalApiHeaders()) },
+  });
+}
+
+/** Registers and verifies an account; the verification response already carries its first session. */
+export async function registerVerifiedAccount(api: APIRequestContext, credentials: TestCredentials) {
+  const response = await api.post('/auth/register', { data: credentials });
+  expect(response.status()).toBe(201);
+  const { user, verification } = registrationSchema.parse(await response.json());
+  const { code } = await waitForVerificationEmail(api, credentials.email);
+  const confirmation = await api.post('/auth/verify-email', {
+    data: { verificationId: verification.id, code },
+  });
+  expect(confirmation.status()).toBe(200);
+  const session = verifiedAccountSchema.parse(await confirmation.json());
+  expect(session.user.id).toBe(user.id);
+  return { account: { ...credentials, id: user.id }, session };
+}
+
+/** Deletes a temporary account, by email when registration failed before its ID was known. */
+export async function deleteTestAccount(api: APIRequestContext, account: TestCredentials & { id?: string }) {
+  try {
+    await runAccountFixture('delete', account);
+  } finally {
+    await deleteVerificationEmails(api, account.email);
+  }
+}
+
+export function getSessionCookies(session: Session) {
+  const scope = {
+    domain: 'localhost',
+    path: '/',
+    httpOnly: true,
+    secure: false,
+    sameSite: 'Lax',
+  } as const;
+  return [
+    {
+      ...scope,
+      name: SESSION_COOKIE,
+      value: session.accessToken,
+      expires: getTokenExpiresAtSeconds(session.accessToken),
+    },
+    {
+      ...scope,
+      name: REFRESH_COOKIE,
+      value: session.refreshToken,
+      expires: Date.parse(session.absoluteExpiresAt) / MILLISECONDS_PER_SECOND,
+    },
+  ];
 }
 
 export const test = base.extend<
@@ -150,37 +211,17 @@ export const test = base.extend<
   },
   testAccount: [
     async ({ playwright }, provide) => {
-      const api = await playwright.request.newContext({
-        baseURL: API_URL,
-        extraHTTPHeaders: {
-          [E2E_CLIENT_IP_HEADER]: createTestClientIp(),
-          ...(await getInternalApiHeaders()),
-        },
-      });
+      const api = await createApiContext(playwright);
       const credentials = await createCredentials();
       let id: string | undefined;
       try {
-        const response = await api.post('/auth/register', { data: credentials });
-        expect(response.status()).toBe(201);
-        const { user, verification } = registrationSchema.parse(await response.json());
-        id = user.id;
-        const { code } = await waitForVerificationEmail(api, credentials.email);
-        const confirmation = await api.post('/auth/verify-email', {
-          data: { verificationId: verification.id, code },
-        });
-        expect(confirmation.status()).toBe(200);
-        const authenticated = verifiedAccountSchema.parse(await confirmation.json());
-        expect(authenticated.user.id).toBe(id);
+        ({ account: { id } } = await registerVerifiedAccount(api, credentials));
         await provide({ ...credentials, id });
       } finally {
         try {
-          await runAccountFixture('delete', { ...credentials, id });
+          await deleteTestAccount(api, { ...credentials, id });
         } finally {
-          try {
-            await deleteVerificationEmails(api, credentials.email);
-          } finally {
-            await api.dispose();
-          }
+          await api.dispose();
         }
       }
     },
@@ -194,13 +235,9 @@ export const test = base.extend<
       await provide(credentials);
     } finally {
       try {
-        await runAccountFixture('delete', credentials);
+        await deleteTestAccount(api, credentials);
       } finally {
-        try {
-          await deleteVerificationEmails(api, credentials.email);
-        } finally {
-          await api.dispose();
-        }
+        await api.dispose();
       }
     }
   },
@@ -219,23 +256,13 @@ export const test = base.extend<
     });
   },
 
-  storageState: async ({ playwright, testAccount, extraHTTPHeaders }, provide, testInfo) => {
+  storageState: async ({ playwright, testAccount, clientIp }, provide, testInfo) => {
     if (testInfo.project.name !== 'signed-in') {
       await provide({ cookies: [], origins: [] });
       return;
     }
 
-    const api = await playwright.request.newContext({
-      baseURL: API_URL,
-      extraHTTPHeaders: { ...extraHTTPHeaders, ...(await getInternalApiHeaders()) },
-    });
-    const scope = {
-      domain: 'localhost',
-      path: '/',
-      httpOnly: true,
-      secure: false,
-      sameSite: 'Lax',
-    } as const;
+    const api = await createApiContext(playwright, clientIp);
     try {
       const response = await api.post('/auth/login', {
         data: { email: testAccount.email, password: testAccount.password },
@@ -243,23 +270,7 @@ export const test = base.extend<
       expect(response.status()).toBe(200);
       const session = verifiedAccountSchema.parse(await response.json());
       expect(session.user.id).toBe(testAccount.id);
-      await provide({
-        cookies: [
-          {
-            ...scope,
-            name: SESSION_COOKIE,
-            value: session.accessToken,
-            expires: getTokenExpiresAtSeconds(session.accessToken),
-          },
-          {
-            ...scope,
-            name: REFRESH_COOKIE,
-            value: session.refreshToken,
-            expires: Date.parse(session.absoluteExpiresAt) / MILLISECONDS_PER_SECOND,
-          },
-        ],
-        origins: [],
-      });
+      await provide({ cookies: getSessionCookies(session), origins: [] });
     } finally {
       await api.dispose();
     }
