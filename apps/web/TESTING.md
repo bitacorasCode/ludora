@@ -100,6 +100,21 @@ test checks the guest alias, room progression, stream CORS, color reservations,
 mission notices, opening rolls, and confirmed initial reinforcements. It uses
 the existing signed-in fixture to clean up the host account and room.
 
+The turn scenarios (`defend-the-attack-turns.spec.ts`) start a real match and
+then replace its state with a prepared turn through `room-fixture.mjs`, so each
+test begins where it needs to: an attack within reach, three cards to
+exchange, or the conquest that completes a mission. They cover board zoom,
+panning, and selection, continent bonuses and undo, combat and the dice reveal
+for both players, card exchanges, army movement, victory, and an attack played
+from the territory list. Territories are activated with Enter, since islands
+put the center of some shapes over the sea. Combat uses real dice, so the
+tests check what any roll must satisfy.
+
+`turn-alerts.spec.ts` replaces the Notification API to answer the permission
+prompt and record notifications. It covers turning notifications on, a blocked
+permission, and a player who returns online after their turn started in a
+hidden tab: the notification, the tab title, and the turn on screen.
+
 Disconnections are simulated only in the test proxy: the developer's API is neither stopped nor modified. The proxy returns to normal mode after each test.
 
 The server runs `next dev`. Next's `instant` checks may show development warnings when executing redirects or `notFound()`. For final release validation, repeat the flows against a production build.
@@ -189,3 +204,20 @@ connection.
 `test/fixtures/auth-fixture.mjs` and `room-fixture.mjs` support the browser
 suite. They only touch temporary `e2e-…@example.test` accounts and the rooms
 they host in a loopback database, and are never imported by the application.
+
+## Deferred coverage
+
+Known gaps, to be covered when requested.
+
+**Web**
+
+- Sessions in the browser: matching skeletons during loading and renewal,
+  session reads during partial prefetching, concurrent cookie writes during
+  refresh or password changes, and logout during a refresh.
+- Google sign-in in the browser: interrupted completion and serialization with
+  a concurrent refresh. A live sign-in remains a deployment check.
+
+**API**
+
+- Browsers reconnecting to another API instance after a restart.
+- Shared rate limits enforced across several API replicas.

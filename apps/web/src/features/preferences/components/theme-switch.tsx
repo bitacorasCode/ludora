@@ -21,7 +21,6 @@ export function ThemeSwitch() {
         id={id}
         aria-label={t('label')}
         checked={mounted && isDark}
-        disabled={!mounted}
         onCheckedChange={(checked) =>
           setTheme(checked ? THEME.dark : THEME.light)
         }

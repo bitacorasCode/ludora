@@ -22,13 +22,13 @@ import {
 
 export const roomCopy = messages.Rooms;
 
-type RoomPlayer = { context: BrowserContext; page: Page };
-type SignedInPlayer = RoomPlayer & { account: TestAccount };
-type Players = {
+export type RoomPlayer = { context: BrowserContext; page: Page };
+export type SignedInPlayer = RoomPlayer & { account: TestAccount };
+export type Players = {
   signedIn: () => Promise<SignedInPlayer>;
   guest: () => Promise<RoomPlayer>;
 };
-type HostedRoom = { roomId: string; roomPath: string; invitationUrl: string; hostEmail: string };
+export type HostedRoom = { roomId: string; roomPath: string; invitationUrl: string; hostEmail: string };
 
 /**
  * Every player gets a browser context and its own client IP. Signed-in players use fresh
@@ -91,7 +91,7 @@ export function guestName(page: Page, number: number) {
 }
 
 /** Resolves once the page's room event stream opens, so later changes reach it at once. */
-async function watchEventStream(page: Page) {
+export async function watchEventStream(page: Page) {
   const { EVENT_STREAM_PATH } = await import('@ludora/contracts/events');
   return page.waitForResponse((response) => new URL(response.url()).pathname === EVENT_STREAM_PATH && response.ok());
 }
