@@ -1,6 +1,6 @@
 import { EVENT_PING_INTERVAL_MS, EVENT_TYPE, type MatchUpdatedEvent } from '@ludora/contracts/events';
 import { HttpException, HttpStatus, Injectable, type MessageEvent, type OnModuleDestroy } from '@nestjs/common';
-import { concatMap, filter, finalize, interval, map, merge, type Observable, share, Subject, takeUntil, takeWhile } from 'rxjs';
+import { concatMap, defer, filter, finalize, interval, map, merge, type Observable, ReplaySubject, share, takeUntil, takeWhile } from 'rxjs';
 
 import { RoomsService } from '../rooms/rooms.service.js';
 import { EventTicketService } from './event-ticket.service.js';
@@ -13,7 +13,8 @@ const MAX_STREAMS_PER_MEMBER = 5;
 @Injectable()
 export class EventStreamService implements OnModuleDestroy {
     private readonly openStreams = new Map<string, number>();
-    private readonly shutdown = new Subject<void>();
+    // Setup may finish after shutdown, so retain the signal for late subscribers.
+    private readonly shutdown = new ReplaySubject<void>(1);
 
     constructor(
         private readonly tickets: EventTicketService,
@@ -25,27 +26,31 @@ export class EventStreamService implements OnModuleDestroy {
         const { roomId, memberId, isGuest } = await this.tickets.verify(ticket ?? '');
         await this.rooms.recordStreamPresence(roomId, memberId, isGuest);
 
-        const streamCount = this.openStreams.get(memberId) ?? 0;
-        if (streamCount >= MAX_STREAMS_PER_MEMBER) throw new HttpException('Too many open event streams.', HttpStatus.TOO_MANY_REQUESTS);
-        this.openStreams.set(memberId, streamCount + 1);
+        // Nest may skip the subscription if the client disconnects during setup.
+        return defer(() => {
+            const streamCount = this.openStreams.get(memberId) ?? 0;
+            if (streamCount >= MAX_STREAMS_PER_MEMBER) {
+                throw new HttpException('Too many open event streams.', HttpStatus.TOO_MANY_REQUESTS);
+            }
 
-        // Pings keep proxies from closing an idle stream; each one also records the member's presence
-        // and rechecks the membership, so an open stream keeps its player connected.
-        const membershipChecks = interval(EVENT_PING_INTERVAL_MS).pipe(
-            concatMap(() => this.rooms.recordStreamPresence(roomId, memberId, isGuest).then(() => true, () => false)),
-            share(),
-        );
-        const pings = membershipChecks.pipe(takeWhile(Boolean), map((): MessageEvent => ({ type: EVENT_TYPE.ping, data: '' })));
-        const membershipLost = membershipChecks.pipe(filter((isMember) => !isMember));
-        const roomUpdates = this.roomEvents.events$.pipe(
-            filter((event) => event.roomId === roomId),
-            map(toMessageEvent),
-        );
+            // Pings keep proxies from closing an idle stream and renew presence while the member has access.
+            const membershipChecks = interval(EVENT_PING_INTERVAL_MS).pipe(
+                concatMap(() => this.rooms.recordStreamPresence(roomId, memberId, isGuest).then(() => true, () => false)),
+                share(),
+            );
+            const pings = membershipChecks.pipe(takeWhile(Boolean), map((): MessageEvent => ({ type: EVENT_TYPE.ping, data: '' })));
+            const membershipLost = membershipChecks.pipe(filter((isMember) => !isMember));
+            const roomUpdates = this.roomEvents.events$.pipe(
+                filter((event) => event.roomId === roomId),
+                map(toMessageEvent),
+            );
 
-        return merge(roomUpdates, pings).pipe(
-            takeUntil(merge(membershipLost, this.shutdown)),
-            finalize(() => this.releaseStream(memberId)),
-        );
+            this.openStreams.set(memberId, streamCount + 1);
+            return merge(roomUpdates, pings).pipe(
+                takeUntil(membershipLost),
+                finalize(() => this.releaseStream(memberId)),
+            );
+        }).pipe(takeUntil(this.shutdown));
     }
 
     // An open stream never ends on its own, so the HTTP server would wait for it forever on shutdown.

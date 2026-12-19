@@ -49,7 +49,10 @@ ticket, makes the client request a new URL with backoff.
 - The API pings every 25 seconds (`EVENT_PING_INTERVAL_MS`) and rechecks the
   membership on each ping, closing the stream once the member leaves or is
   removed, or once an account claims the guest seat.
-- A member can hold five open streams, enough for several tabs.
+- A member can hold five subscribed streams per API instance, enough for
+  several tabs. The limit returns `429` before opening another stream. Closing
+  a stream releases its slot, and interrupted setup before subscription takes
+  no slot.
 - Shutting down the API completes every stream, so the HTTP server can stop
   and clients reconnect to the next instance.
 - A connection lost without being closed fires no error for minutes, so the

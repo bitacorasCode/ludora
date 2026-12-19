@@ -219,5 +219,7 @@ Known gaps, to be covered when requested.
 
 **API**
 
+- SSE stream quotas when setup is interrupted before subscription, when the
+  sixth subscription is refused, and when setup finishes after shutdown.
 - Browsers reconnecting to another API instance after a restart.
 - Shared rate limits enforced across several API replicas.
