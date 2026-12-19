@@ -211,6 +211,8 @@ Known gaps, to be covered when requested.
 
 **Web**
 
+- Room roster rate-limit waits across stream notices, reconnects, and
+  visibility changes, including a queued read retried in a hidden tab.
 - Sessions in the browser: matching skeletons during loading and renewal,
   session reads during partial prefetching, concurrent cookie writes during
   refresh or password changes, and logout during a refresh.

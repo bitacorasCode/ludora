@@ -61,19 +61,23 @@ ticket, makes the client request a new URL with backoff.
 
 ### Client behavior
 
-`useRoomEvents` triggers an immediate room read on each event and after each
-(re)connection, when updates may have been missed. Updates that arrive during a
-read queue a single extra read. While the stream is connected, `useRoomRoster`
-polls every 30 seconds as a safety net; when it drops, the room is read at once
-and polling returns to every 8 seconds in the lobby and every 2 seconds during
-a match.
+`useRoomEvents` requests a room read on each event and after each
+(re)connection, when updates may have been missed. All reads in
+`useRoomRoster` share one scheduler. Updates that arrive during a read or a
+`429` wait queue a single extra read. The scheduler respects
+`retryAfterSeconds` for event-driven, periodic, and visibility-triggered
+reads. While the stream is connected, polling runs every 30 seconds as a
+safety net. When it drops, the room is refreshed as soon as allowed and
+polling returns to every 8 seconds in the lobby and every 2 seconds during a
+match.
 
 Because the lobby reads on each notice, a started match takes every member to
 the board at once, and a removed player leaves the room as soon as the host
 removes them.
 
-A hidden tab stops polling but still performs the reads the stream requests,
-so a player in another tab learns that their turn started.
+A hidden tab stops periodic polling and keeps requested reads pending,
+including retries after a `429`, so a player in another tab learns that
+their turn started.
 
 ## Presence
 

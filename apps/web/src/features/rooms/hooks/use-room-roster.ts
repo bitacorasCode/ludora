@@ -60,15 +60,12 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
     let retryAtMs = 0;
     let isRefreshQueued = false;
 
-    // Updates that arrive during a read queue one more read, so a burst costs at most two.
-    refreshNow.current = () => {
-      if (request) {
-        isRefreshQueued = true;
-        return;
-      }
-      window.clearTimeout(timer);
-      void poll({ isRequested: true });
-    };
+    refreshNow.current = requestRefresh;
+
+    function requestRefresh() {
+      isRefreshQueued = true;
+      schedule();
+    }
 
     function stopPolling() {
       window.clearTimeout(timer);
@@ -76,15 +73,22 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
       request = undefined;
     }
 
-    function schedule(delayMs = pollIntervalMs.current, isRequested = false) {
-      const waitMs = Math.max(delayMs, retryAtMs - Date.now());
-      timer = window.setTimeout(() => { void poll({ isRequested }); }, waitMs);
+    function schedule(delayMs = pollIntervalMs.current) {
+      window.clearTimeout(timer);
+      if (request || (!isRefreshQueued && document.visibilityState !== 'visible')) return;
+
+      const waitMs = Math.max(isRefreshQueued ? 0 : delayMs, retryAtMs - Date.now());
+      if (waitMs > 0) {
+        timer = window.setTimeout(() => schedule(0), waitMs);
+        return;
+      }
+
+      void poll();
     }
 
-    // Hidden pages stop polling but still read the updates the event stream announces, so a
-    // player in another tab learns that their turn started.
-    async function poll({ isRequested = false } = {}) {
-      if (!isRequested && document.visibilityState !== 'visible') return;
+    async function poll() {
+      const wasRequested = isRefreshQueued;
+      isRefreshQueued = false;
 
       const controller = new AbortController();
       const { signal } = controller;
@@ -129,24 +133,20 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
         }
         if (statusCode === HTTP_STATUS.tooManyRequests && retryAfterSeconds) {
           retryAtMs = Date.now() + retryAfterSeconds * MILLISECONDS_PER_SECOND;
+          // A refused event-driven read must still retry if the tab is hidden.
+          isRefreshQueued ||= wasRequested;
         }
       }
 
-      if (isRefreshQueued) schedule(0, true);
-      else schedule();
-      isRefreshQueued = false;
+      schedule();
     }
 
-    // A read in flight keeps going while the tab is hidden, since stream updates still need it.
     function onVisibilityChange() {
-      window.clearTimeout(timer);
-      if (document.visibilityState !== 'visible') return;
-
-      if (request) isRefreshQueued = true;
-      else schedule(0);
+      if (document.visibilityState === 'visible') requestRefresh();
+      else schedule();
     }
 
-    if (document.visibilityState === 'visible') schedule();
+    schedule();
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
