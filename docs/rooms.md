@@ -15,6 +15,10 @@ in [api-endpoints.md](api-endpoints.md#rooms).
   hash of each guest credential.
 - Joining locks the room row while checking membership and capacity. Existing
   members can rejoin a full room. Connected guests count toward the capacity.
+- When a guest signs in and joins again through the invitation, their seat in
+  the open lobby becomes an account seat and keeps its place in the join order.
+  If the account already has a seat, it keeps that seat and releases the guest
+  seat. This also works in a full lobby and respects room bans.
 - When the API confirms an invalid invitation, the page explains how to ask the
   host for a new link.
 

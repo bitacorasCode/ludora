@@ -25,7 +25,7 @@ export class EventsController {
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
         await this.rooms.assertMember(roomId, memberId, { userId });
-        return this.tickets.issue({ roomId, memberId });
+        return this.tickets.issue({ roomId, memberId, isGuest: false });
     }
 
     @Post('ticket/guest')
@@ -37,6 +37,6 @@ export class EventsController {
         @Body({ schema: guestRoomMemberSchema }) { memberId, guestCredential }: GuestRoomMemberDto,
     ) {
         await this.rooms.assertMember(roomId, memberId, getGuestIdentity(roomId, guestCredential));
-        return this.tickets.issue({ roomId, memberId });
+        return this.tickets.issue({ roomId, memberId, isGuest: true });
     }
 }

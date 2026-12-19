@@ -12,6 +12,7 @@ const EVENT_TICKET_CONFIG = {
 const eventTicketSchema = z.object({
     roomId: z.uuid(),
     memberId: z.uuid(),
+    isGuest: z.boolean(),
 });
 
 export type EventTicket = z.infer<typeof eventTicketSchema>;

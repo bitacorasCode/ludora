@@ -25,7 +25,8 @@ export async function createRoom() {
 }
 
 export async function joinUserRoom(inviteCode: string) {
-    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/join`, { inviteCode });
+    const guestCredential = await getRoomGuestCredential();
+    const result = await authenticatedApi.post(`${ROOMS_ENDPOINT}/join`, { inviteCode, guestCredential });
 
     return parseApiResponse(result, roomReferenceSchema);
 }

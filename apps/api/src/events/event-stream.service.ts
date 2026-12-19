@@ -22,8 +22,8 @@ export class EventStreamService implements OnModuleDestroy {
     ) {}
 
     async open(ticket: string | undefined): Promise<Observable<MessageEvent>> {
-        const { roomId, memberId } = await this.tickets.verify(ticket ?? '');
-        await this.rooms.recordStreamPresence(roomId, memberId);
+        const { roomId, memberId, isGuest } = await this.tickets.verify(ticket ?? '');
+        await this.rooms.recordStreamPresence(roomId, memberId, isGuest);
 
         const streamCount = this.openStreams.get(memberId) ?? 0;
         if (streamCount >= MAX_STREAMS_PER_MEMBER) throw new HttpException('Too many open event streams.', HttpStatus.TOO_MANY_REQUESTS);
@@ -32,7 +32,7 @@ export class EventStreamService implements OnModuleDestroy {
         // Pings keep proxies from closing an idle stream; each one also records the member's presence
         // and rechecks the membership, so an open stream keeps its player connected.
         const membershipChecks = interval(EVENT_PING_INTERVAL_MS).pipe(
-            concatMap(() => this.rooms.recordStreamPresence(roomId, memberId).then(() => true, () => false)),
+            concatMap(() => this.rooms.recordStreamPresence(roomId, memberId, isGuest).then(() => true, () => false)),
             share(),
         );
         const pings = membershipChecks.pipe(takeWhile(Boolean), map((): MessageEvent => ({ type: EVENT_TYPE.ping, data: '' })));

@@ -6,6 +6,7 @@ import { ROOM_ERROR_CODES } from '@ludora/contracts/rooms';
 import { gameIdSchema } from '@/features/games/schema';
 import { OPERATION_STATUS } from '@/lib/actions';
 import { API_ERROR_CODES } from '@/lib/api/constants';
+import { hasSessionCookie } from '@/lib/session';
 
 import { roomIdSchema, roomInviteCodeSchema, type RoomViewer, roomViewerSchema } from './schema';
 import { ensureRoomGuestCredential, getRoomGuestCredential, rememberGuestRoom } from './server/guest-cookie';
@@ -42,6 +43,8 @@ export async function joinRoomWithAccount(inviteCode: string) {
 }
 
 export async function prepareRoomGuest() {
+    if (await hasSessionCookie()) return;
+
     // Commit the credential to the browser before trying to reserve a seat.
     await ensureRoomGuestCredential();
 }
@@ -52,6 +55,8 @@ export async function joinRoomAsGuest(inviteCode: string) {
     if (!code.success) {
         return { status: OPERATION_STATUS.error, error: { errorCode: ROOM_ERROR_CODES.invitationInvalid } };
     }
+
+    if (await hasSessionCookie()) return joinUserRoom(code.data);
 
     const credential = await getRoomGuestCredential();
 

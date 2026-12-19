@@ -14,7 +14,7 @@ import type { JoinGuestRoomDto, RoomMemberDto } from './room-requests.js';
 import { assertLobbyOpen, getRoomClosure } from './room-state.js';
 import { ROOM_TRANSACTION_OPTIONS } from './room-transaction.js';
 
-type JoiningMember = { userId: string } | { guestCredential: string };
+type JoiningMember = { userId: string; guestCredential?: string } | { guestCredential: string };
 type RoomReadOptions = { matchId?: string };
 
 const FIRST_GUEST_NUMBER = 1;
@@ -35,8 +35,8 @@ export class RoomsService {
         });
     }
 
-    joinAsUser(inviteCode: string, userId: string) {
-        return this.join(inviteCode, { userId });
+    joinAsUser(inviteCode: string, userId: string, guestCredential?: string) {
+        return this.join(inviteCode, { userId, guestCredential });
     }
 
     joinAsGuest({ inviteCode, guestCredential }: JoinGuestRoomDto) {
@@ -79,14 +79,12 @@ export class RoomsService {
         return this.presence.record(roomId, memberId, getGuestIdentity(roomId, guestCredential));
     }
 
-    /** Fails once the member left the room or the room closed, which ends their event stream. */
-    recordStreamPresence(roomId: string, memberId: string) {
-        return this.presence.record(roomId, memberId, { id: memberId });
+    recordStreamPresence(roomId: string, memberId: string, isGuest: boolean) {
+        return this.presence.record(roomId, memberId, { id: memberId, userId: isGuest ? null : { not: null } });
     }
 
-    /** Without an identity, checks only that the member is still in the room. */
-    async assertMember(roomId: string, memberId: string, identity?: RoomMemberIdentity) {
-        const membership = await this.roomRepository.findMemberAccess(roomId, identity ?? { id: memberId });
+    async assertMember(roomId: string, memberId: string, identity: RoomMemberIdentity) {
+        const membership = await this.roomRepository.findMemberAccess(roomId, identity);
         if (membership?.id !== memberId) throw new NotFoundException();
 
         assertRoomAvailable(getRoomClosure(membership.room, getRoomPresenceCutoffs().idleSince));
@@ -130,31 +128,63 @@ export class RoomsService {
 
             const { id, capacity } = room;
             const identity = 'userId' in member
-                ? member
+                ? { userId: member.userId }
                 : getGuestIdentity(id, member.guestCredential);
             await this.assertNotBanned(id, identity, tx);
 
             const existingMembership = await this.roomRepository.findMembership(id, identity, tx);
 
-            if (existingMembership) return { id };
+            if (existingMembership && room.activeMatchId) return { id };
 
             assertLobbyOpen(room.activeMatchId);
 
-            const members = await this.roomRepository.countMembers(id, tx);
+            const claimedGuestSeat = 'userId' in member && member.guestCredential
+                ? await this.claimGuestSeat(
+                    id, member.userId, member.guestCredential, existingMembership?.id, now, tx,
+                )
+                : false;
 
-            if (members >= capacity) {
-                throw new ConflictException('This room is full.', { errorCode: ROOM_ERROR_CODES.full });
+            if (!claimedGuestSeat) {
+                if (existingMembership) return { id };
+                await this.addSeat(id, capacity, identity, tx);
             }
 
-            const newMember = 'userId' in identity
-                ? identity
-                : { ...identity, guestNumber: await this.getAvailableGuestNumber(id, tx) };
-            await this.roomRepository.addMember(id, newMember, tx);
             await this.roomRepository.touchRoom(id, now, tx);
             await this.roomEvents.notifyRoomChanged(id, tx);
 
             return { id };
         }, ROOM_TRANSACTION_OPTIONS);
+    }
+
+    private async claimGuestSeat(
+        roomId: string,
+        userId: string,
+        guestCredential: string,
+        accountMemberId: string | undefined,
+        now: Date,
+        tx: Prisma.TransactionClient,
+    ) {
+        const guestIdentity = getGuestIdentity(roomId, guestCredential);
+        if (!accountMemberId) await this.assertNotBanned(roomId, guestIdentity, tx);
+
+        const guest = await this.roomRepository.findMembership(roomId, guestIdentity, tx);
+        if (!guest) return false;
+
+        if (accountMemberId) await this.roomRepository.removeMember(guest.id, tx);
+        await this.roomRepository.assignMemberAccount(accountMemberId ?? guest.id, userId, now, tx);
+        return true;
+    }
+
+    private async addSeat(roomId: string, capacity: number, identity: RoomMemberIdentity, tx: Prisma.TransactionClient) {
+        const members = await this.roomRepository.countMembers(roomId, tx);
+        if (members >= capacity) {
+            throw new ConflictException('This room is full.', { errorCode: ROOM_ERROR_CODES.full });
+        }
+
+        const newMember = 'userId' in identity
+            ? identity
+            : { ...identity, guestNumber: await this.getAvailableGuestNumber(roomId, tx) };
+        await this.roomRepository.addMember(roomId, newMember, tx);
     }
 
     private async getAvailableGuestNumber(roomId: string, tx: Prisma.TransactionClient) {

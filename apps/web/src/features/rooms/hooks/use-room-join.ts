@@ -66,13 +66,14 @@ export function useRoomJoin(inviteCode: string) {
   }
 
   function joinAsGuest() {
-    submit((isCurrent) => withSessionLock(async () => {
+    submit(async (isCurrent) => {
+      await withSessionLock(async () => {
+        if (isCurrent()) await prepareRoomGuest();
+      });
+
       if (!isCurrent()) return null;
-
-      await prepareRoomGuest();
-
-      return isCurrent() ? joinRoomAsGuest(inviteCode) : null;
-    }));
+      return execute(() => joinRoomAsGuest(inviteCode), { lockSession: true });
+    });
   }
 
   return {

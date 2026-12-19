@@ -63,7 +63,7 @@ export class RoomRepository {
         });
     }
 
-    findMemberAccess(roomId: string, member: RoomMemberIdentity | TicketMemberIdentity) {
+    findMemberAccess(roomId: string, member: RoomMemberIdentity) {
         return this.prisma.roomMember.findFirst({
             where: { roomId, ...member },
             select: { id: true, room: { select: { closedAt: true, closeReason: true, lastActiveAt: true } } },
@@ -95,6 +95,14 @@ export class RoomRepository {
     ) {
         return tx.roomMember.create({
             data: { roomId, ...member },
+            select: { id: true },
+        });
+    }
+
+    assignMemberAccount(memberId: string, userId: string, lastSeenAt: Date, tx: Prisma.TransactionClient) {
+        return tx.roomMember.update({
+            where: { id: memberId },
+            data: { userId, guestCredentialHash: null, guestNumber: null, lastSeenAt },
             select: { id: true },
         });
     }

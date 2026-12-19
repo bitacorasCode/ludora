@@ -39,16 +39,16 @@ the URL. The `connectRoomEvents` Server Action asks the API for one through the
 internal ticket routes, after the API checks the membership, and returns the
 stream URL built from `API_URL`.
 
-The ticket is a JWT with its own audience (`ludora-events`). It carries only
-`roomId` and `memberId` and lasts one hour, so the browser can reconnect with
-the same URL. A refused stream, for example with an expired ticket, makes the
-client request a new URL with backoff.
+The ticket is a JWT with its own audience (`ludora-events`). It carries
+`roomId`, `memberId`, and `isGuest`. It lasts one hour, so the browser can
+reconnect with the same URL. A refused stream, for example with an expired
+ticket, makes the client request a new URL with backoff.
 
 ### Stream lifetime
 
 - The API pings every 25 seconds (`EVENT_PING_INTERVAL_MS`) and rechecks the
   membership on each ping, closing the stream once the member leaves or is
-  removed.
+  removed, or once an account claims the guest seat.
 - A member can hold five open streams, enough for several tabs.
 - Shutting down the API completes every stream, so the HTTP server can stop
   and clients reconnect to the next instance.

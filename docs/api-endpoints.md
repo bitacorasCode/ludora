@@ -52,7 +52,7 @@ member with `guestCredential` instead of a JWT. Member routes take the caller's
 | `POST` | `/rooms` | **JWT.** Creates a room and returns `id`, `capacity`, and `inviteCode` (`201`). |
 | `GET` | `/rooms/:roomId` | **JWT.** Returns the roster, capacity, selected game, and `match`. Only the host of an open lobby sees the invitation code. Accepts `?matchId=`. |
 | `POST` | `/rooms/:roomId/guest-access` | The same read for a guest. |
-| `POST` | `/rooms/join` | **JWT + guest.** Joins with an `inviteCode`. |
+| `POST` | `/rooms/join` | **JWT + guest.** Joins with an `inviteCode`. The JWT route accepts an optional `guestCredential` to claim the corresponding guest seat in the lobby. |
 | `GET` | `/rooms/active/memberships` | **JWT.** Lists the member's active rooms and matches. |
 | `POST` | `/rooms/active/memberships/guest` | Checks up to twelve guest room references. |
 | `POST` | `/rooms/:roomId/leave` | **JWT + guest.** Leaves the room. |

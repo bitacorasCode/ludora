@@ -34,6 +34,7 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
   const router = useRouter();
   const { execute } = useProtectedRequest();
   const [update, setUpdate] = useState<RosterUpdate | null>(null);
+  const roster = update?.initialRoster === initialRoster ? update.roster : initialRoster;
   const refreshNow = useRef<() => void>(undefined);
   const fallbackPollIntervalMs = initialRoster.activeMatchId ? MATCH_POLL_INTERVAL_MS : LOBBY_POLL_INTERVAL_MS;
   const pollIntervalMs = useRef(fallbackPollIntervalMs);
@@ -41,10 +42,10 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
 
   const isStreamConnected = useRoomEvents({
     roomId,
-    viewer: initialRoster.viewer,
+    viewer: roster.viewer,
     onChange: () => refreshNow.current?.(),
   });
-  useRoomPresence({ roomId, viewer: initialRoster.viewer, isEnabled: !isStreamConnected });
+  useRoomPresence({ roomId, viewer: roster.viewer, isEnabled: !isStreamConnected });
 
   useEffect(() => {
     pollIntervalMs.current = isStreamConnected ? STREAM_POLL_INTERVAL_MS : fallbackPollIntervalMs;
@@ -155,5 +156,5 @@ export function useRoomRoster(roomId: string, initialRoster: RoomDetails): RoomD
     };
   }, [errors, execute, initialRoster, roomId, router, t]);
 
-  return update?.initialRoster === initialRoster ? update.roster : initialRoster;
+  return roster;
 }

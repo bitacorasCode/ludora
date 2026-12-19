@@ -72,10 +72,10 @@ export class RoomsController {
     @HttpCode(HttpStatus.OK)
     @Header('Cache-Control', 'no-store')
     joinRoom(
-        @Body({ schema: joinRoomSchema }) { inviteCode }: JoinRoomDto,
+        @Body({ schema: joinRoomSchema }) { inviteCode, guestCredential }: JoinRoomDto,
         @Req() { auth: { userId } }: AuthenticatedRequest,
     ) {
-        return this.roomsService.joinAsUser(inviteCode, userId);
+        return this.roomsService.joinAsUser(inviteCode, userId, guestCredential);
     }
 
     @Post('join/guest')
